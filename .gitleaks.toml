@@ -1,0 +1,11 @@
+[extend]
+useDefault = true
+
+# Public ROS and Ubuntu archive signing fingerprints, pinned for gpgv.
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+condition = "AND"
+paths = ['''^docs/image-notice-evidence\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"key_fingerprint": "(C1CF6E31E6BADE8868B172B4F42ED6FBAB17C654|F6ECB3762474EDA9D21B7022871920D1991BC93C)",\s*$''']
