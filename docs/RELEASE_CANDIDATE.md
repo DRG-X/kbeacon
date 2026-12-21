@@ -1,4 +1,4 @@
-# release candidate
+# Release candidate
 
 [candidate `f0144d7`](https://github.com/DRG-X/roslens/actions/runs/50504766342/job/155835741242) verified the ZIP for 599 packages, 574 installed notices and 25 supplements. Doctor scored 100 and offline Cosign verification passed. Upload was skipped. [Notice archive](IMAGE_NOTICES.md#candidate-notice-archive)
 
@@ -31,3 +31,13 @@ The `ci/editor-remote` job builds the VSIX, installs the official remotes, scope
 Package promotion, a public source repository, registry uploads, package listings and stable signing identity are separate release operations.
 
 The hosted rehearsal at `1125316` verified the current asset manifest offline. The Docker image returned Doctor score 100 under the network-isolated smoke. [Hosted rehearsal](https://github.com/DRG-X/roslens/actions/runs/49239750845/job/151483137349)
+
+## Beta rehearsal and release controls
+
+Use the [candidate workflow](../.github/workflows/release-candidate.yml) on main. Manual dispatch always rehearses without artifact upload or publication. The v* tag trigger also defaults to rehearsal. The install matrix builds the pinned Humble (Ubuntu 22.04), Jazzy (24.04) and Lyrical images, plus native Jazzy ARM64. Each lane exercises an isolated pipx install and a Docker build against its distro, checks the packaged dashboard with the two recorded QoS endpoints within 120 seconds and live talker/listener nodes within 60 seconds, then verifies pipx removal. These timers measure command startup only. Human onboarding remains a separate trial.
+
+The two native candidate jobs run the test suite and build independently. Each exports seven wheels, an installer, beta notes extracted from CHANGELOG.md, an extension, ROS and Action archives, a Jazzy image, three inventories and notices. The jobs sign the checksum manifest with an ephemeral key and verify offline. ARM64 must independently satisfy the image notices check. Any difference from the existing amd64 evidence blocks progress and needs a reviewed inventory.
+
+Leave RELEASE_SHA and IMAGE_SOURCE_REVIEW_SHA unset during development. Keep tag creation restricted. Before setting either repository variable, verify the exact revision, reserve every Python name, confirm the extension publisher and namespace, review the [source mirror](IMAGE_NOTICES.md) for both architectures and confirm recipients can retrieve it. Both values must match the full approved commit. Only a push of v0.1.0 can then stage artifacts for one day. Remove both values after release or cancellation. Configure mandatory reviewers, no self-approval and tag-only deployment rules on both environments before authorizing a tag.
+
+The testpypi environment uses Trusted Publishing for the seven wheels. Confirm TestPyPI installation in isolation before approving production. Production needs distinct Trusted Publishing registrations, VSCE_PAT and OVSX_PAT scoped to the approved extension, GHCR write permission, and GitHub release permission. The production job checks the offline signatures and revisions, signs each manifest with keyless Cosign, publishes the Python wheels, signs image digests and attaches CycloneDX and build records, then submits the VSIX and creates the prerelease. The GitHub bundles omit the Docker archive served via GHCR. Rehearsal signatures alone do not establish production identity. Stop on a partial release and reconcile registry versions and digests before retrying. ROS buildfarm and apt distribution remain separate follow-up work.

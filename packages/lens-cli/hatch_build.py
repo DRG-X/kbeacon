@@ -22,5 +22,13 @@ class CustomBuildHook(BuildHookInterface):
             raise ValueError("Build the RosLens wheel from the complete repository")
         includes = build_data["force_include"]
         includes[str(dashboard)] = "lens_cli/dashboard"
+        for name in ("healthy", "qos_001"):
+            fixture = (
+                packages.parent
+                / "fixtures"
+                / "snapshots"
+                / f"jazzy-fastrtps-{name}.json"
+            )
+            includes[str(fixture)] = f"lens_cli/fixtures/{fixture.name}"
         for source in sorted(agent.glob("*.py")):
             includes[str(source)] = f"lens_agent/{source.name}"

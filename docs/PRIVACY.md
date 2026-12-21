@@ -45,3 +45,7 @@ This can disclose part of the robot's topology. Frame names, positions,
 orientations, log text and timestamps stay local. The next request includes
 the actual tool result for review. A transform read alone cannot support
 a diagnosis without the associated finding evidence.
+
+## Demo and update checks
+
+The demo uses bundled captures on loopback. It needs no provider credentials. The update check runs only when you request `roslens update --check`. It requests public version metadata from `https://pypi.org/pypi/roslens/json`. PyPI can see ordinary connection metadata such as your IP address. The request excludes ROS data, local files and usage counters. The installer contacts package registries when fetching dependencies.

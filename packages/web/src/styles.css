@@ -1394,3 +1394,27 @@ main {
 .setup-content .inspect-actions {
   margin-top: 1rem;
 }
+
+.demo-tour {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border-left: 3px solid var(--accent);
+  background: var(--active);
+}
+.demo-tour > div {
+  flex: 1 1 24rem;
+  min-width: 0;
+}
+.demo-tour strong {
+  font: 600 0.875rem var(--mono);
+  color: var(--accent);
+}
+.demo-tour p {
+  margin: 5px 0 0;
+  line-height: 1.5;
+  font-size: 0.9rem;
+}

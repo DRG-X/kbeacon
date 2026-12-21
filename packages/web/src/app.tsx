@@ -298,8 +298,10 @@ function CommandPalette({
 }
 
 export function App() {
-  const [screen, setScreen] = useState<Screen>("Overview");
-  const [source, setSource] = useState("");
+  const demo = new URLSearchParams(window.location.search).get("demo") === "1";
+  const [tour, setTour] = useState(demo ? 1 : 0);
+  const [screen, setScreen] = useState<Screen>(demo ? "Findings" : "Overview");
+  const [source, setSource] = useState(demo ? "qos_001" : "");
   const [theme, setTheme] = useState<"dark" | "light">(() =>
     localStorage.getItem("roslens-theme") === "light" ? "light" : "dark",
   );
@@ -392,23 +394,36 @@ export function App() {
   const findings = findingsQuery.data ?? report?.findings ?? NO_FINDINGS;
   const logs = logsQuery.data ?? snapshot?.logs ?? NO_LOGS;
   const age = snapshot ? Math.max(0, now - Date.parse(snapshot.ts)) : 0;
-  const stale = !!snapshot && age > STALE_MS;
+  const recorded =
+    demo &&
+    (sourceId === "qos_001" || sourceId === "healthy") &&
+    sourceList.data?.includes("healthy") &&
+    sourceList.data?.includes("qos_001");
+  const fault = findings.find(
+    (finding) =>
+      finding.rule_id === "QOS-001" &&
+      finding.entities.includes("/fixture_qos"),
+  );
+  const stale = !!snapshot && !recorded && age > STALE_MS;
   const disconnected =
     graph.error instanceof ApiError && graph.error.status === 503;
   const status = disconnected
     ? "Disconnected"
     : graph.isError
       ? "Unavailable"
-      : stale
-        ? "Stale"
-        : snapshot
-          ? "Live"
-          : "Connecting";
+      : recorded && snapshot
+        ? "Recorded demo"
+        : stale
+          ? "Stale"
+          : snapshot
+            ? "Live"
+            : "Connecting";
   const sources = [
     ...new Set([...(sourceList.data ?? []), ...(source ? [source] : [])]),
   ].sort();
 
   function go(next: Screen, filter = "") {
+    setTour(0);
     setScreen(next);
     setSelected(undefined);
     setCategory(filter);
@@ -598,6 +613,7 @@ export function App() {
               <select
                 value={source}
                 onChange={(event) => {
+                  setTour(0);
                   setSource(event.target.value);
                   setSelected(undefined);
                   doctor.reset();
@@ -675,6 +691,69 @@ export function App() {
               </button>
             )}
           </div>
+          {tour > 0 && recorded && fault && (
+            <section className="demo-tour" aria-label="Recorded demo tour">
+              <div aria-live="polite">
+                <strong>
+                  Demo · {tour} of 3 ·{" "}
+                  {["Finding", "Graph", "Evidence"][tour - 1]}
+                </strong>
+                <p>
+                  {tour === 1 ? (
+                    <>
+                      The subscriber gets no data on <code>/fixture_qos</code>.
+                      Look for <code>QOS-001</code> in the recorded findings.
+                    </>
+                  ) : tour === 2 ? (
+                    <>
+                      Follow <code>/fixture_qos</code> from publisher to
+                      subscriber. The topic exists even though the endpoints
+                      cannot connect.
+                    </>
+                  ) : (
+                    <>
+                      The publisher offers best effort. The subscriber requires
+                      reliable delivery. Expand Evidence to inspect both
+                      profiles, then compare with a separate healthy recording.
+                    </>
+                  )}
+                </p>
+              </div>
+              <button
+                className="button button-primary"
+                type="button"
+                onClick={() => {
+                  if (tour === 1) {
+                    go("Graph");
+                    setTour(2);
+                  } else if (tour === 2) {
+                    inspect({ kind: "finding", id: fault.id }, true);
+                    setTour(3);
+                  } else {
+                    setSource("healthy");
+                    doctor.reset();
+                    go("Overview");
+                  }
+                }}
+              >
+                {tour === 1
+                  ? "Trace the graph"
+                  : tour === 2
+                    ? "Inspect evidence"
+                    : "Compare healthy graph"}
+              </button>
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => {
+                  setTour(0);
+                  heading.current?.focus();
+                }}
+              >
+                End tour
+              </button>
+            </section>
+          )}
           {stale && usesGraph && (
             <p className="stale-banner">
               <CircleAlert size={16} aria-hidden="true" /> Last snapshot is{" "}
@@ -759,7 +838,10 @@ export function App() {
                 findings={findings}
                 logs={logs}
                 onSelect={inspect}
-                onClose={() => setSelected(undefined)}
+                onClose={() => {
+                  setSelected(undefined);
+                  if (tour === 3) setTour(0);
+                }}
               />
             )}
           </div>

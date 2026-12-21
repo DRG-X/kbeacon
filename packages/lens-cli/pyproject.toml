@@ -19,6 +19,7 @@ migrate = ["lens-migrate"]
 tui = ["textual==8.2.8"]
 
 [project.scripts]
+roslens = "lens_cli.main:main"
 lens = "lens_cli.main:main"
 
 [tool.hatch.build.targets.wheel]

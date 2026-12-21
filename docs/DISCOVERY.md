@@ -24,7 +24,7 @@ Use `--pair-port` on both computers to select another control port. The test use
 
 The peers authenticate the exchange with the single-session code. They share an allowlist of environment observations, including counts of static peers and whether a discovery server was configured. Static peer addresses and discovery server addresses stay local. The probe uses a small number of IPv4 packets and leaves ROS and firewall settings unchanged. A missing datagram records an observed path failure. A socket setup or send failure records unavailable evidence. ROS process startup, DDS participant configuration and IPv6 reachability need separate verification.
 
-The current scope covers domain configuration, paired RMW and distro comparisons, discovery scope, discovery-server and RMW mismatches, and directional multicast and UDP reachability. Independent runtime discovery-mode collection and authenticated NET-006 and NET-007 evidence remain open. [Rule pages](rules/) · [Docker Compose fixture](../fixtures/discovery_chaos/)
+The current scope covers domain configuration, paired RMW and distro comparisons, discovery scope, discovery-server and RMW mismatches, and directional multicast and UDP reachability. Independent runtime discovery-mode collection and authenticated NET-006 and NET-007 evidence remain open. [Rule pages](rules/index.md) · [Docker Compose fixture](../fixtures/discovery_chaos/)
 
 ## Compare a local Fast DDS participant
 

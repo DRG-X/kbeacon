@@ -30,3 +30,7 @@ integration:
 
 kb-refresh:
 	$(UV) run --locked python -m lens_server.documentation
+
+.PHONY: docs
+docs:
+	$(UV) run --no-project --with mkdocs-material==9.6.22 mkdocs build --strict

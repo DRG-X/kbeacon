@@ -1,0 +1,21 @@
+site_name: RosLens
+site_description: Inspect ROS 2 failures with recorded evidence
+theme:
+  name: material
+  font: false
+  palette:
+    scheme: slate
+    primary: black
+    accent: teal
+  features:
+    - content.code.copy
+    - navigation.top
+plugins:
+  - search
+hooks:
+  - tools/docs.py
+markdown_extensions:
+  - fenced_code
+  - tables
+  - toc:
+      permalink: true

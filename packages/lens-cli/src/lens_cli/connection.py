@@ -118,9 +118,16 @@ def load_snapshot(path: Path) -> Snapshot:
 
 @contextmanager
 def ros_process(
-    source: str, *, window: float = 3.0, control: bool = False, once: bool = False
+    source: str,
+    *,
+    window: float = 3.0,
+    control: bool = False,
+    once: bool = False,
+    launch: list[str] | None = None,
 ) -> Iterator[subprocess.Popen]:
-    if (
+    if launch:
+        args = list(launch)
+    elif (
         importlib.util.find_spec("lens_agent") is not None
         and importlib.util.find_spec("rclpy") is not None
     ):

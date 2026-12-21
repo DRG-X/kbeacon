@@ -33,6 +33,10 @@ class FixtureScaffoldProvider:
 fixture = Path("fixtures/snapshots/jazzy-fastrtps-qos_001.json")
 snapshot = Snapshot.model_validate_json(fixture.read_text())
 store = SnapshotStore()
+healthy = Snapshot.model_validate_json(
+    fixture.with_name("jazzy-fastrtps-healthy.json").read_bytes()
+)
+store.record(healthy.model_copy(update={"ts": snapshot.ts - timedelta(seconds=2)}))
 advisor = Path("fixtures/ws_qos_advisor/jazzy-fastrtps-before.json")
 qos_snapshot = Snapshot.model_validate_json(advisor.read_bytes())
 qos_snapshot.ts = snapshot.ts - timedelta(seconds=1)

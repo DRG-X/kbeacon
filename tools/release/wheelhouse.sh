@@ -6,8 +6,9 @@ if [[ $# != 2 ]]; then
   exit 2
 fi
 root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)
-python="$root/.venv/bin/python"
-if [[ ! -x "$python" ]] || ! "$python" -c 'import sys; raise SystemExit(sys.version_info[:2] != (3, 12))'; then
+python=${ROSLENS_WHEELHOUSE_PYTHON:-"$root/.venv/bin/python"}
+if [[ ! -x "$python" ]]; then exit 2; fi
+if [[ -z ${ROSLENS_WHEELHOUSE_PYTHON:-} ]] && ! "$python" -c 'import sys; raise SystemExit(sys.version_info[:2] != (3, 12))'; then
   echo 'Prepare the Jazzy wheelhouse with uv sync --locked --no-dev --python 3.12.' >&2
   exit 2
 fi

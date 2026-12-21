@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Add a guided fixture demo, environment checks, the roslens command and a searchable rule catalog.
 
 - Adopt Apache-2.0 for RosLens, document measured observer limits and add supply chain checks.
 

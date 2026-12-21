@@ -1,4 +1,5 @@
-FROM ros:jazzy-ros-base@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+ARG BASE=ros:jazzy-ros-base@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+FROM ${BASE}
 ARG ROSLENS_REVISION
 LABEL org.opencontainers.image.revision="$ROSLENS_REVISION"
 
@@ -11,5 +12,6 @@ RUN --mount=type=bind,source=wheelhouse,target=/wheelhouse,readonly \
 
 USER 65532:65532
 ENV HOME=/tmp
-ENTRYPOINT ["/ros_entrypoint.sh", "/opt/roslens/venv/bin/lens"]
+ENV PATH=/opt/roslens/venv/bin:$PATH
+ENTRYPOINT ["/ros_entrypoint.sh", "/opt/roslens/venv/bin/roslens"]
 CMD ["--help"]

@@ -76,3 +76,7 @@ local plain-text excerpts with formatting adapted and code and tables omitted.
 Each excerpt includes attribution, license URL and its original page URL.
 Keep those notices if sharing adapted excerpts. The license applies to the
 upstream documentation. RosLens source licensing is unchanged.
+
+## Documentation build
+
+[MkDocs Material 9.6.22](https://github.com/squidfunk/mkdocs-material/tree/9.6.22) and MkDocs use the MIT license. The docs build uses bundled search and system fonts.

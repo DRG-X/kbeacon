@@ -1,5 +1,13 @@
 # RosLens quickstart
 
+## Try the recorded mismatch
+
+From an installed wheel, run `roslens demo`. The default address is `http://127.0.0.1:7777/?demo=1`. Follow the finding, graph and evidence steps. Compare the healthy source with the mismatch. Stop the server with Ctrl+C.
+
+Run `roslens setup` for interpreter, ROS, dashboard and port checks. In a sourced ROS environment, run `roslens up --open`. A demo is recorded data, never proof of a live connection. To remove a pipx installation run `pipx uninstall roslens`.
+
+For live ROS on Windows use a supported Ubuntu environment in WSL2. On macOS use Linux in a container or on a remote host and forward loopback over SSH. Discovery across container networks depends on DDS configuration.
+
 ## Run the checkout
 
 Use Python 3.12, uv, Node.js 24, and Make. The offline fixture uses a captured ROS 2 graph. It runs without a ROS install or AI credentials.
@@ -10,16 +18,16 @@ The optional pre-commit development hooks use Python 3.11 or newer. The Python r
 make setup
 make test
 npm run build --prefix packages/web
-uv run --locked lens doctor --snapshot fixtures/snapshots/jazzy-fastrtps-healthy.json
-uv run --locked lens doctor --snapshot fixtures/snapshots/jazzy-fastrtps-qos_001.json --format sarif
-uv run --locked lens server --snapshot fixtures/snapshots/jazzy-fastrtps-qos_001.json --open
+uv run --locked roslens doctor --snapshot fixtures/snapshots/jazzy-fastrtps-healthy.json
+uv run --locked roslens doctor --snapshot fixtures/snapshots/jazzy-fastrtps-qos_001.json --format sarif
+uv run --locked roslens server --snapshot fixtures/snapshots/jazzy-fastrtps-qos_001.json --open
 ```
 
 The healthy replay exits 0. The mismatch exits 1 at the default error threshold. The browser connects to `127.0.0.1:7777`. The bundled report shows the observed profiles behind QOS-001.
 
 In the Findings inspector, use **Acknowledge** after reviewing an active finding. Use **Clear acknowledgement** to return it to the open state. Continued observations can resolve either state when the condition clears. Load an explicit `--ignore-file` for temporary suppressions with a recorded reason and expiry. [Finding suppressions](FINDING_SUPPRESSIONS.md)
 
-## wheels and live ROS
+## Wheels and live ROS
 
 Build the dashboard before producing the CLI wheel. Build all three wheels from the complete checkout in a local wheel directory.
 
@@ -30,7 +38,7 @@ uv build --package lens-server --wheel --out-dir artifacts/wheels
 uv build --package roslens --wheel --out-dir artifacts/wheels
 ```
 
-The CLI wheel embeds the dashboard and agent module. For live use, source ROS 2 and let pipx use the distro interpreter that matches its `rclpy`, such as `/usr/bin/python3` on Ubuntu with Jazzy. `bash packages/lens-cli/tests/verify-pipx.sh` stages an offline wheelhouse and checks a clean install, the live dashboard startup and an OpenSSH TUI session. In the checkout, source the colcon overlay with `lens_agent`, then use `uv run --locked lens up --open`. [Agent setup and tests](../packages/lens-agent/README.md)
+The CLI wheel embeds the dashboard and agent module. For live use, source ROS 2 and run `roslens setup` to diagnose interpreter compatibility. `bash packages/lens-cli/tests/verify-pipx.sh` stages an offline wheelhouse and checks a clean install, the live dashboard startup and an OpenSSH TUI session. In the checkout, source the colcon overlay with `lens_agent`, then use `uv run --locked roslens up --open`. [Agent setup and tests](../packages/lens-agent/README.md)
 
 Open **Overview → ROS diagnostics** to browse recent component statuses from `/diagnostics` and `/diagnostics_agg`. Expand a component to see its message, observation time and reported values. Component statuses expire 30 seconds after the last update. [Snapshot data handling](PRIVACY.md)
 
@@ -47,23 +55,23 @@ Manage the recording database and other workspace data separately. With `lens up
 ## Offline tools
 
 ```sh
-uv run --locked lens workspace graph fixtures/ws_faults
-uv run --locked lens workspace diagnose fixtures/ws_dep_checks
-uv run --locked lens doctor --workspace fixtures/ws_dep_checks --format sarif
-uv run --locked lens workspace diagnose fixtures/ws_api_deprecation --from humble --to jazzy
-uv run --locked lens workspace conventions fixtures/ws_faults
-uv run --locked lens tui --snapshot fixtures/snapshots/jazzy-fastrtps-qos_001.json
+uv run --locked roslens workspace graph fixtures/ws_faults
+uv run --locked roslens workspace diagnose fixtures/ws_dep_checks
+uv run --locked roslens doctor --workspace fixtures/ws_dep_checks --format sarif
+uv run --locked roslens workspace diagnose fixtures/ws_api_deprecation --from humble --to jazzy
+uv run --locked roslens workspace conventions fixtures/ws_faults
+uv run --locked roslens tui --snapshot fixtures/snapshots/jazzy-fastrtps-qos_001.json
 uv run --locked python fixtures/bags/generate.py artifacts/sample-bags
-uv run --locked lens bag summary artifacts/sample-bags/sample.mcap
-uv run --locked lens doctor --bag artifacts/sample-bags/sample.mcap --fail-on warning
-uv run --locked lens ask 'How many messages were recorded on /reading?' --bag artifacts/sample-bags/sample.mcap --json
-uv run --locked lens bag report artifacts/sample-bags/sample.mcap --format html
-uv run --locked lens ci --help
-uv run --locked lens migrate fixtures/ws_faults --from humble --to jazzy
-uv run --locked lens scaffold node_py example_node --workspace /path/to/workspace
-uv run --locked lens generate 'Create a Python node called status_probe in /lab with a 250 ms heartbeat period.' --workspace /path/to/workspace
-uv run --locked lens scaffold launch_test example_node --workspace /path/to/workspace
-uv run --locked lens scaffold devcontainer example_project --distro jazzy --workspace /path/to/workspace
+uv run --locked roslens bag summary artifacts/sample-bags/sample.mcap
+uv run --locked roslens doctor --bag artifacts/sample-bags/sample.mcap --fail-on warning
+uv run --locked roslens ask 'How many messages were recorded on /reading?' --bag artifacts/sample-bags/sample.mcap --json
+uv run --locked roslens bag report artifacts/sample-bags/sample.mcap --format html
+uv run --locked roslens ci --help
+uv run --locked roslens migrate fixtures/ws_faults --from humble --to jazzy
+uv run --locked roslens scaffold node_py example_node --workspace /path/to/workspace
+uv run --locked roslens generate 'Create a Python node called status_probe in /lab with a 250 ms heartbeat period.' --workspace /path/to/workspace
+uv run --locked roslens scaffold launch_test example_node --workspace /path/to/workspace
+uv run --locked roslens scaffold devcontainer example_project --distro jazzy --workspace /path/to/workspace
 ```
 
 For the Bags dashboard, start `lens server --bag-root /path/to/recordings` and enter a path relative to that directory. Indexing runs locally and can be cancelled.

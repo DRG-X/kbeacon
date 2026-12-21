@@ -3,17 +3,28 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+    tags: ['v*']
 
 permissions:
   contents: read
 
 jobs:
-  candidate:
+  install:
     if: >-
-      github.ref == 'refs/heads/main' &&
+      startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' &&
       (github.event_name == 'workflow_dispatch' ||
        contains(github.event.head_commit.message, '[roslens candidate]'))
-    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - distro: humble
+          - distro: jazzy
+          - distro: lyrical
+          - distro: jazzy
+            runner: ubuntu-24.04-arm
+            arm: true
+    runs-on: ${{ matrix.runner || 'ubuntu-24.04' }}
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
@@ -27,6 +38,41 @@ jobs:
         with:
           node-version: '24.22.3'
           package-manager-cache: false
+      - name: Build integration image and verify live fixtures
+        run: make integration ROS_DISTRO="${{ matrix.distro }}"
+      - name: Verify pipx and Docker demo, live graph and uninstall
+        run: |
+          npm ci --prefix packages/web --ignore-scripts --no-audit --no-fund
+          tools/release/install-smoke.sh "${{ matrix.distro }}"
+
+  candidate:
+    needs: install
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Run full tests
+        run: |
+          make setup
+          make test
       - name: Assemble wheels, ROS source, Action source, and SBOMs
         run: |
           uv sync --locked --no-dev --python 3.12
@@ -71,12 +117,7 @@ jobs:
           docker image save roslens-candidate:jazzy | gzip -n > "$output/roslens-jazzy.image.tar.gz"
       - name: Sign and verify the candidate checksums without network
         run: |
-          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error \
-            --location --max-time 150 --output "$RUNNER_TEMP/cosign" \
-            https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64
-          printf '%s  %s\n' 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6 \
-            "$RUNNER_TEMP/cosign" | sha256sum --check
-          sudo install -m 0755 "$RUNNER_TEMP/cosign" /usr/local/bin/cosign
+          bash tools/release/cosign.sh
           keys=$(mktemp -d -p "$RUNNER_TEMP")
           export COSIGN_PASSWORD
           COSIGN_PASSWORD=$(openssl rand -hex 32)
@@ -85,3 +126,117 @@ jobs:
           sudo --preserve-env=COSIGN_PASSWORD unshare --net --setuid "$(id -u)" --setgid "$(id -g)" \
             tools/release/sign.sh "$RUNNER_TEMP/roslens-candidate" \
             "$keys/candidate.key" "$keys/candidate.pub"
+      - name: Stage reviewed candidate only after distribution clearance
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0' &&
+          vars.RELEASE_SHA == github.sha && vars.IMAGE_SOURCE_REVIEW_SHA == github.sha
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: candidate-${{ matrix.arch }}
+          path: ${{ runner.temp }}/roslens-candidate
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+
+  testpypi:
+    needs: candidate
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0' &&
+      vars.RELEASE_SHA == github.sha && vars.IMAGE_SOURCE_REVIEW_SHA == github.sha
+    environment: testpypi
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          name: candidate-amd64
+      - run: sha256sum --check SHA256SUMS && test "$(cat REVISION)" = "$GITHUB_SHA"
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: wheels/
+          repository-url: https://test.pypi.org/legacy/
+
+  publish:
+    needs: testpypi
+    if: >-
+      github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0' &&
+      vars.RELEASE_SHA == github.sha && vars.IMAGE_SOURCE_REVIEW_SHA == github.sha
+    environment: production
+    runs-on: ubuntu-24.04
+    permissions:
+      id-token: write
+      contents: write
+      packages: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131
+        with:
+          pattern: candidate-*
+          path: release
+      - name: Verify and keylessly sign each approved manifest
+        run: |
+          bash tools/release/cosign.sh
+          for arch in amd64 arm64; do
+            (
+              cd "release/candidate-$arch"
+              test "$(cat REVISION)" = "$GITHUB_SHA"
+              sha256sum --check SHA256SUMS
+              cosign verify-blob --key REHEARSAL-KEY.pub --insecure-ignore-tlog \
+                --bundle SHA256SUMS.sigstore.json SHA256SUMS
+              cosign sign-blob --yes --bundle release.sigstore.json SHA256SUMS
+            )
+          done
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
+        with:
+          packages-dir: release/candidate-amd64/wheels/
+      - name: Publish the reviewed multi-platform image and attach SBOMs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          printf '%s' "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/roslens"
+          refs=()
+          for arch in amd64 arm64; do
+            dir="release/candidate-$arch"
+            docker image load -i "$dir/roslens-jazzy.image.tar.gz"
+            test "$(docker image inspect --format '{{.Architecture}}' roslens-candidate:jazzy)" = "$arch"
+            docker tag roslens-candidate:jazzy "$image:$GITHUB_SHA-$arch"
+            docker push "$image:$GITHUB_SHA-$arch"
+            ref=$(docker image inspect --format '{{index .RepoDigests 0}}' "$image:$GITHUB_SHA-$arch")
+            [[ "$ref" == "$image@sha256:"* ]]
+            refs+=("$ref")
+            cosign sign --yes "$ref"
+            for sbom in "$dir"/*.cdx.json; do
+              cosign attest --yes --type cyclonedx --predicate "$sbom" "$ref"
+            done
+            jq -n --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --arg run "$GITHUB_RUN_ID" '{repository:$repo,revision:$sha,workflowRun:$run}' > provenance.json
+            cosign attest --yes --type "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/attestations/build/v1" --predicate provenance.json "$ref"
+          done
+          docker buildx imagetools create --tag "$image:0.1.0" "${refs[@]}"
+          cosign sign --yes "$image@$(docker buildx imagetools inspect "$image:0.1.0" --format '{{.Manifest.Digest}}')"
+      - name: Submit the verified VSIX
+        env:
+          VSCE_PAT: ${{ secrets.VSCE_PAT }}
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          npm_config_ignore_scripts=true npm exec --yes --package=@vscode/vsce@4.1.1 -- \
+            vsce publish --packagePath release/candidate-amd64/roslens.vsix
+          npm_config_ignore_scripts=true npm exec --yes --package=ovsx@0.10.7 -- \
+            ovsx publish release/candidate-amd64/roslens.vsix
+      - name: Publish the verified beta assets on the existing tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for arch in amd64 arm64; do
+            tar -czf "candidate-$arch.tar.gz" -C "release/candidate-$arch" \
+              --exclude=roslens-jazzy.image.tar.gz .
+          done
+          cd release/candidate-amd64
+          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --notes-file RELEASE.md \
+            ../../candidate-*.tar.gz wheels/*.whl *.cdx.json *.sigstore.json SHA256SUMS roslens.vsix install.sh \
+            roslens-action.zip lens_agent.tar.gz image-notices.zip REVISION REHEARSAL-KEY.pub RELEASE.md runtime.txt

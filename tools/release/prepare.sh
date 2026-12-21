@@ -41,3 +41,4 @@ git archive --format=zip --prefix=roslens-action/ "$revision:packages/lens-ci" \
 python3 tools/release/check_package_licenses.py "$out" "${sources[@]}"
 npm sbom --prefix packages/web --omit=dev --sbom-format=cyclonedx > "$out/dashboard.cdx.json"
 printf '%s\n' "$revision" > "$out/REVISION"
+python3 tools/release/notes.py "$out"

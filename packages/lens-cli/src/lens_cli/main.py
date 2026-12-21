@@ -31,6 +31,7 @@ from lens_server.suppressions import apply_suppressions, load_suppressions
 from lens_server.workspace import WorkspaceService
 from pydantic import ValidationError
 
+from lens_cli import startup
 from lens_cli.connection import (
     DEFAULT_SERVER,
     LOOPBACK,
@@ -138,6 +139,16 @@ def _serve_options(command: argparse.ArgumentParser) -> None:
 def parser() -> argparse.ArgumentParser:
     root = argparse.ArgumentParser(prog="lens", description=__doc__)
     commands = root.add_subparsers(dest="command", required=True)
+    demo = commands.add_parser("demo", help="tour two recorded graphs on loopback")
+    demo.add_argument("--port", type=_port, default=7777)
+    demo.add_argument("--ui-directory", type=Path)
+    demo.add_argument("--open", action=argparse.BooleanOptionalAction, default=True)
+    setup = commands.add_parser(
+        "setup", help="check the local ROS and dashboard environment"
+    )
+    setup.add_argument("--port", type=_port, default=7777)
+    update = commands.add_parser("update", help="check PyPI only on explicit request")
+    update.add_argument("--check", action="store_true", required=True)
     support = commands.add_parser(
         "support-bundle", help="save a redacted local diagnostics archive"
     )
@@ -152,7 +163,8 @@ def parser() -> argparse.ArgumentParser:
     server.add_argument("--host", default="127.0.0.1")
     up = commands.add_parser("up", help="start the ROS observer and local dashboard")
     _serve_options(up)
-    up.set_defaults(host="127.0.0.1")
+    up.add_argument("--no-open", dest="open", action="store_false")
+    up.set_defaults(host="127.0.0.1", open=False)
     up.add_argument("--source", default="local")
     agent = commands.add_parser(
         "agent", help="relay the ROS observer to an authenticated server"
@@ -362,6 +374,20 @@ def _dashboard_path(explicit: Path | None) -> Path | None:
     return None
 
 
+def _demo(args: argparse.Namespace) -> int:
+    # Never pass live roots, writable services, tokens or provider settings into a replay.
+    replay = parser().parse_args(["server"])
+    replay.command = "demo"
+    replay.ui_directory = args.ui_directory
+    replay.port = args.port
+    replay.open = args.open
+    return _serve(replay, None, None, None)
+
+
+class _EmptyGraph(Exception):
+    pass
+
+
 def _run_server(args: argparse.Namespace) -> int:
     access_token = os.environ.get("ROSLENS_ACCESS_TOKEN")
     agent_token = os.environ.get("ROSLENS_AGENT_TOKEN")
@@ -383,8 +409,23 @@ def _run_server(args: argparse.Namespace) -> int:
         )
     if args.anthropic_config and (args.host not in LOOPBACK or access_token):
         raise ValueError("Dashboard provider review requires local dashboard access")
-    with dashboard_provider(args) as reviewed_dashboard:
-        return _serve(args, access_token, agent_token, reviewed_dashboard)
+    if args.command == "up" and args.snapshot is None:
+        args.observer = startup.observer()
+        if not args.observer:
+            print(
+                "No working ROS observer. Run roslens setup for live use. Starting recorded demo.",
+                flush=True,
+            )
+            return _demo(args)
+    try:
+        with dashboard_provider(args) as reviewed_dashboard:
+            return _serve(args, access_token, agent_token, reviewed_dashboard)
+    except _EmptyGraph:
+        print(
+            "No nodes discovered. Check ROS_DOMAIN_ID and run roslens setup. Starting recorded demo.",
+            flush=True,
+        )
+        return _demo(args)
 
 
 def _serve(
@@ -394,7 +435,13 @@ def _serve(
     reviewed_dashboard: ReviewedDashboard | None,
 ) -> int:
     directory = _dashboard_path(args.ui_directory)
-    if args.open and directory is None:
+    demo = args.command == "demo"
+    url = f"http://127.0.0.1:{args.port}" + ("/?demo=1" if demo else "")
+    if args.host in LOOPBACK and not startup.available(args.port):
+        raise ValueError(
+            f"Port {args.port} unavailable. Run roslens setup --port {args.port}"
+        )
+    if (args.open or demo) and directory is None:
         raise ValueError(
             "Build the dashboard with npm run build --prefix packages/web or pass --ui-directory"
         )
@@ -403,13 +450,18 @@ def _serve(
     baseline = (
         RateBaseline(load_snapshot(args.rate_baseline)) if args.rate_baseline else None
     )
-    args.database.parent.mkdir(parents=True, exist_ok=True)
+    if not demo:
+        args.database.parent.mkdir(parents=True, exist_ok=True)
     store = SnapshotStore(
-        args.database,
+        None if demo else args.database,
         extra_rules=rules,
         suppressions=suppressions,
         rate_baseline=baseline,
     )
+    if demo:
+        startup.seed_demo(store)
+    observed = threading.Event()
+    empty = False
     worker = None
     process_lock = threading.Lock()
     collector: subprocess.Popen | None = None
@@ -447,9 +499,11 @@ def _serve(
     )
 
     def collect() -> None:
-        nonlocal collector
+        nonlocal collector, empty
         try:
-            with ros_process(args.source, control=True) as process:
+            with ros_process(
+                args.source, control=True, launch=args.observer
+            ) as process:
                 with process_lock:
                     collector = process
                     if stopping.is_set():
@@ -457,7 +511,11 @@ def _serve(
                 for snapshot in snapshots(process):
                     if stopping.is_set():
                         return
+                    if not observed.is_set() and not snapshot.nodes:
+                        empty = True
+                        return
                     store.record(snapshot)
+                    observed.set()
                     write_controls(process, commands.take(snapshot.source_id))
         except (ConnectionFailure, OSError) as exc:
             if not stopping.is_set():
@@ -466,17 +524,28 @@ def _serve(
         finally:
             with process_lock:
                 collector = None
+            observed.set()
 
     def open_when_ready() -> None:
         while not server.started and not server.should_exit:
             time.sleep(0.05)
         if server.started:
-            webbrowser.open(f"http://127.0.0.1:{args.port}")
+            webbrowser.open(url)
 
     try:
         if args.command == "up" and args.snapshot is None:
             worker = threading.Thread(target=collect, daemon=True)
             worker.start()
+            if not observed.wait(timeout=30):
+                raise ConnectionFailure("ROS discovery timed out. Run roslens setup")
+            if errors:
+                raise ConnectionFailure(errors[0] + ". Run roslens setup")
+            if empty:
+                raise _EmptyGraph
+            if collector is None:
+                raise ConnectionFailure("Observer exited. Run roslens setup")
+        if args.command in {"demo", "up"}:
+            print("Recorded demo:" if demo else "Dashboard:", url, flush=True)
         if args.open:
             threading.Thread(target=open_when_ready, daemon=True).start()
         server.run()
@@ -639,6 +708,12 @@ def execute(args: argparse.Namespace) -> int:
         support_bundle(args.output, args.snapshot)
         print(f"Saved the local support bundle to {args.output}")
         return 0
+    if args.command == "demo":
+        return _demo(args)
+    if args.command == "setup":
+        return startup.setup(args.port, _dashboard_path(None))
+    if args.command == "update":
+        return startup.check_update()
     if args.command in {"server", "up"}:
         return _run_server(args)
     if args.command == "ci" and getattr(args, "anthropic_config", None) is not None:
@@ -745,9 +820,7 @@ def execute(args: argparse.Namespace) -> int:
         try:
             from lens_cli.terminal import LensTerminal
         except ImportError as exc:
-            raise ValueError(
-                "Install the private roslens wheel with its tui extra"
-            ) from exc
+            raise ValueError("Install the roslens wheel with its tui extra") from exc
         snapshot = (
             load_snapshot(args.snapshot) if args.snapshot else api.snapshot(source)
         )
