@@ -1,0 +1,122 @@
+{% if action_client %}
+#include <chrono>
+#include <cstdint>
+{% endif %}
+#include <memory>
+{% if action_client %}
+#include <sstream>
+#include <stdexcept>
+{% endif %}
+
+#include "example_interfaces/action/fibonacci.hpp"
+#include "rclcpp/rclcpp.hpp"
+#include "rclcpp_action/rclcpp_action.hpp"
+
+class {{ node_class }} : public rclcpp::Node
+{
+  using Fibonacci = example_interfaces::action::Fibonacci;
+{% if action_client %}
+  using Client = rclcpp_action::Client<Fibonacci>;
+  using GoalHandle = rclcpp_action::ClientGoalHandle<Fibonacci>;
+{% else %}
+  using GoalHandle = rclcpp_action::ServerGoalHandle<Fibonacci>;
+{% endif %}
+
+public:
+  {{ node_class }}()
+  : Node("{{ node }}")
+  {
+{% if action_client %}
+    const auto period_ms = declare_parameter<std::int64_t>("{{ period_key }}", {{ period_ms }});
+    if (period_ms <= 0) {
+      throw std::invalid_argument("{{ period_key }} must be positive");
+    }
+    client_ = rclcpp_action::create_client<example_interfaces::action::Fibonacci>(
+      this, "fibonacci");
+    timer_ = create_wall_timer(std::chrono::milliseconds(period_ms), [this]() {send_goal();});
+{% else %}
+    auto options = rcl_action_server_get_default_options();
+    options.result_timeout = rcl_duration_t{5'000'000'000};
+    server_ = rclcpp_action::create_server<example_interfaces::action::Fibonacci>(
+      this, "fibonacci",
+      [](const rclcpp_action::GoalUUID &, std::shared_ptr<const Fibonacci::Goal> goal) {
+        if (0 <= goal->order && goal->order <= 20) {
+          return rclcpp_action::GoalResponse::ACCEPT_AND_EXECUTE;
+        }
+        return rclcpp_action::GoalResponse::REJECT;
+      },
+      [](const std::shared_ptr<GoalHandle> &) {
+        return rclcpp_action::CancelResponse::REJECT;
+      },
+      [](const std::shared_ptr<GoalHandle> & handle) {compute(handle);},
+      options);
+{% endif %}
+  }
+
+private:
+{% if action_client %}
+  void send_goal()
+  {
+    if (!client_->action_server_is_ready()) {
+      return;
+    }
+    timer_->cancel();
+    Fibonacci::Goal goal;
+    goal.order = 8;
+    Client::SendGoalOptions options;
+    options.goal_response_callback = [this](GoalHandle::SharedPtr accepted) {
+        if (!accepted) {
+          RCLCPP_WARN(get_logger(), "Fibonacci goal was rejected");
+          return;
+        }
+        goal_handle_ = accepted;
+        client_->async_get_result(accepted, [this](const GoalHandle::WrappedResult & reply) {
+            goal_handle_.reset();
+            if (reply.code != rclcpp_action::ResultCode::SUCCEEDED) {
+              RCLCPP_WARN(get_logger(), "Fibonacci action did not succeed");
+              return;
+            }
+            std::ostringstream sequence;
+            const char * separator = "";
+            for (const auto value : reply.result->sequence) {
+              sequence << separator << value;
+              separator = ",";
+            }
+            RCLCPP_INFO(get_logger(), "Fibonacci result: %s", sequence.str().c_str());
+          });
+      };
+    client_->async_send_goal(goal, options);
+  }
+
+  Client::SharedPtr client_;
+  GoalHandle::SharedPtr goal_handle_;
+  rclcpp::TimerBase::SharedPtr timer_;
+{% else %}
+  static void compute(const std::shared_ptr<GoalHandle> & handle)
+  {
+    const auto order = handle->get_goal()->order;
+    auto result = std::make_shared<Fibonacci::Result>();
+    result->sequence.push_back(0);
+    if (order > 0) {
+      result->sequence.push_back(1);
+    }
+    for (auto index = 2; index <= order; ++index) {
+      result->sequence.push_back(result->sequence[index - 2] + result->sequence[index - 1]);
+    }
+    auto feedback = std::make_shared<Fibonacci::Feedback>();
+    feedback->sequence = result->sequence;
+    handle->publish_feedback(feedback);
+    handle->succeed(result);
+  }
+
+  rclcpp_action::Server<Fibonacci>::SharedPtr server_;
+{% endif %}
+};
+
+int main(int argc, char ** argv)
+{
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared<{{ node_class }}>());
+  rclcpp::shutdown();
+  return 0;
+}

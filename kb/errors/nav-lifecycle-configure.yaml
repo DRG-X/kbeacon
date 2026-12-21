@@ -1,0 +1,19 @@
+id: nav-lifecycle-configure
+title: Nav2 lifecycle manager could not configure a node
+patterns:
+- (?i)Failed to configure all requested nodes
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- A managed server did not complete its configuration phase.
+checks:
+- ros2 lifecycle nodes
+fixes:
+- Read the earlier error for the failed node and verify the relevant plugins, files
+  and parameters.
+related_rules:
+- GRAPH-008
+links:
+- https://github.com/ros-navigation/navigation2/blob/c7046550547d382a5186d106b0895eda02485d7c/nav2_lifecycle_manager/src/lifecycle_manager.cpp

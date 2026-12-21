@@ -1,0 +1,15 @@
+id: net-005
+title: Paired UDP probe did not arrive
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: network
+severity: error
+causes:
+  - The paired TCP session succeeded but the listener did not receive a datagram at the selected UDP port. Routing, loss and filtering can produce the observation.
+checks:
+  - Compare results for the expected UDP port and link. Inspect firewall or interface policy through the network owner.
+fixes:
+  - Check which RTPS ports your DDS profile uses and review the observed path.
+related_rules: [NET-005]
+links:
+  - https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Domain-ID.html

@@ -1,0 +1,4 @@
+/lab/typed_probe:
+  ros__parameters:
+    tics: 4
+    gain: 0.75

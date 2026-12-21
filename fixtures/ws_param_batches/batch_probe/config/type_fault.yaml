@@ -1,0 +1,5 @@
+/lab/batch_probe:
+  ros__parameters:
+    timing:
+      pulse_count: 4.0
+    warmup_s: 2

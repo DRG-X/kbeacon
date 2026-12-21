@@ -1,0 +1,3 @@
+/lab/stale_probe:
+  ros__parameters:
+    pulse_ms: 250

@@ -1,0 +1,23 @@
+id: log-001
+title: Log matches a reviewed knowledge signature
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: logs
+severity: info
+causes:
+- A recent log message matches a reviewed pattern for the observed ROS distribution.
+  The finding cites the matching entry and log line, with severity from the entry
+  or observed message level.
+checks:
+- ros2 node info <node>
+fixes:
+- Read the entry's checks and confirm the explanation with the observed graph or source.
+related_rules:
+- LOG-001
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Logging.html

@@ -1,0 +1,22 @@
+id: tf-006
+title: Transform is observed on the wrong TF topic
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: tf
+severity: warning
+causes:
+- The observed transform channel conflicts with the snapshot's static or dynamic classification.
+  A configured static frame or independently observed motion can establish a single-channel mistake.
+checks:
+- ros2 topic info --verbose /tf_static
+fixes:
+- Check whether the transform can move at runtime, then use the appropriate broadcaster.
+related_rules:
+- TF-006
+links:
+- https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Writing-A-Tf2-Static-Broadcaster-Py.html

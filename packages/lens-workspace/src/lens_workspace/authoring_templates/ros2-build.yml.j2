@@ -1,0 +1,41 @@
+name: ROS 2 build ({{ package }})
+
+{% raw %}on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ros2-build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    if: vars.ROS2_CI_ALLOW_RUN == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build and test the ROS workspace
+        env:
+{% endraw %}          ROS_IMAGE: {{ ros_image }}
+        run: |
+          set -euo pipefail
+          docker run --rm --pull missing --init --network none --read-only \
+            --cap-drop=ALL --security-opt=no-new-privileges \
+            --cpus=2 --memory=4g --memory-swap=4g --pids-limit=256 \
+            --user "$(id -u):$(id -g)" --env HOME=/tmp \
+            --tmpfs /tmp:rw,exec,nodev,nosuid,size=2g --workdir /tmp \
+            --mount "type=bind,source=$GITHUB_WORKSPACE/src,target=/source,readonly" \
+            "$ROS_IMAGE" bash -c '
+              set -eo pipefail
+              cp -a /source ./src
+              packages=$(colcon list --base-paths src --names-only)
+              test -n "$packages"
+              colcon build --base-paths src --executor sequential --cmake-args -DBUILD_TESTING=ON
+              colcon test --base-paths src --executor sequential
+              colcon test-result --all --verbose
+            '

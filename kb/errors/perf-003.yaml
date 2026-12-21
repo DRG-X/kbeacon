@@ -1,0 +1,16 @@
+id: perf-003
+title: Publisher rate below its declared timer cadence
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: performance
+severity: warning
+causes:
+- The observed publication rate is below the matched source timer's cadence.
+checks:
+- Compare the measured window, callback timing and deployed source revision.
+fixes:
+- Profile the timer callback and executor before changing its period or scheduling.
+related_rules: [PERF-003]
+links:
+- https://github.com/ros2/demos/blob/37e25e0dece32f972b3cc8677b6aab3e891a9365/demo_nodes_py/demo_nodes_py/topics/talker.py
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Topic-Statistics.html

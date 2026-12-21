@@ -1,0 +1,15 @@
+id: bag-008
+title: Expected recording topic is missing
+patterns: []
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: bags
+severity: warning
+causes:
+- "An explicitly expected topic or a topic with messages in a selected reference bag has no recorded messages in the analyzed bag. The evidence covers the recording range."
+checks:
+- Inspect the bag_range evidence in lens bag analyze output.
+fixes:
+- "Check the recording profile, topic spelling, QoS and publisher availability before recording again."
+related_rules: [BAG-008]
+links:
+- https://docs.ros.org/en/jazzy/p/rosbag2/#recording-data

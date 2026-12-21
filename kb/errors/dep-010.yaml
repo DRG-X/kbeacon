@@ -1,0 +1,18 @@
+id: dep-010
+title: Parameter key or node section mismatch
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: config
+severity: warning
+causes:
+- The override YAML names a parameter absent from the target node's literal declarations.
+- A launch passes a parameter file whose sole node section names a different node.
+checks:
+- Check the exact node namespace and compare the YAML key with the node's declarations, including any prefix supplied to declare_parameters.
+- Compare the fully qualified launch node name with the key above ros__parameters.
+fixes:
+- Correct the YAML key or declare the intended parameter in the node.
+- Rename a stale node section to the intended fully qualified name.
+related_rules: [DEP-010]
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Basic/About-Parameters.html

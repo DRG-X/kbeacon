@@ -1,0 +1,362 @@
+[
+  {
+    "id": "python-node-basic",
+    "prompt": "Create a Python node named inventory_peer.",
+    "expected": {
+      "template": "node_py",
+      "package_name": "inventory_peer",
+      "language": null,
+      "namespace": "",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "python-node-scoped",
+    "prompt": "Please generate me a rclpy node called `meter_reader` in the namespace `/warehouse/cell_2`, with a 250 ms heartbeat period.",
+    "expected": {
+      "template": "node_py",
+      "package_name": "meter_reader",
+      "language": null,
+      "namespace": "/warehouse/cell_2",
+      "period_ms": 250
+    },
+    "kind": "package"
+  },
+  {
+    "id": "python-node-reversed",
+    "prompt": "Build a node in Python named 'camera_status' with a heartbeat every 375 milliseconds and under /bench/front.",
+    "expected": {
+      "template": "node_py",
+      "package_name": "camera_status",
+      "language": null,
+      "namespace": "/bench/front",
+      "period_ms": 375
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-node-basic",
+    "prompt": "Make a C++ node called map_receiver.",
+    "expected": {
+      "template": "node_cpp",
+      "package_name": "map_receiver",
+      "language": null,
+      "namespace": "",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-node-scoped",
+    "prompt": "Add an rclcpp node named clock_audit under namespace /Lab/Sim, period of 180 ms.",
+    "expected": {
+      "template": "node_cpp",
+      "package_name": "clock_audit",
+      "language": null,
+      "namespace": "/Lab/Sim",
+      "period_ms": 180
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-node-shorthand",
+    "prompt": "Scaffold node_cpp sensor_heartbeat every 420ms, and in /.",
+    "expected": {
+      "template": "node_cpp",
+      "package_name": "sensor_heartbeat",
+      "language": null,
+      "namespace": "/",
+      "period_ms": 420
+    },
+    "kind": "package"
+  },
+  {
+    "id": "python-lifecycle-basic",
+    "prompt": "Create a Python lifecycle node named relay_status.",
+    "expected": {
+      "template": "lifecycle_py",
+      "package_name": "relay_status",
+      "language": null,
+      "namespace": "",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "python-lifecycle-namespace",
+    "prompt": "Generate a lifecycle node using rclpy called station_guard with namespace /line/inspection and with period 850 milliseconds.",
+    "expected": {
+      "template": "lifecycle_py",
+      "package_name": "station_guard",
+      "language": null,
+      "namespace": "/line/inspection",
+      "period_ms": 850
+    },
+    "kind": "package"
+  },
+  {
+    "id": "python-lifecycle-shorthand",
+    "prompt": "Lifecycle_py monitors_axis in /assembly, with a heartbeat period of 120 ms.",
+    "expected": {
+      "template": "lifecycle_py",
+      "package_name": "monitors_axis",
+      "language": null,
+      "namespace": "/assembly",
+      "period_ms": 120
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-lifecycle-basic",
+    "prompt": "Make a C++ lifecycle node called vision_checkpoint.",
+    "expected": {
+      "template": "lifecycle_cpp",
+      "package_name": "vision_checkpoint",
+      "language": null,
+      "namespace": "",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-lifecycle-namespace",
+    "prompt": "Scaffold a lifecycle node in cpp named pilot_health every 600 ms under /mission/diagnostics.",
+    "expected": {
+      "template": "lifecycle_cpp",
+      "package_name": "pilot_health",
+      "language": null,
+      "namespace": "/mission/diagnostics",
+      "period_ms": 600
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-lifecycle-shorthand",
+    "prompt": "Build lifecycle_cpp status_stage in namespace /simulation and with a 175 millisecond period.",
+    "expected": {
+      "template": "lifecycle_cpp",
+      "package_name": "status_stage",
+      "language": null,
+      "namespace": "/simulation",
+      "period_ms": 175
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-component-basic",
+    "prompt": "Create a C++ component named readings_component.",
+    "expected": {
+      "template": "composable_cpp",
+      "package_name": "readings_component",
+      "language": null,
+      "namespace": "",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-component-scoped",
+    "prompt": "Please add a composable node in C++ called gauge_component using namespace /assembly/metrology, with a heartbeat every 300 ms.",
+    "expected": {
+      "template": "composable_cpp",
+      "package_name": "gauge_component",
+      "language": null,
+      "namespace": "/assembly/metrology",
+      "period_ms": 300
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-component-shorthand",
+    "prompt": "Scaffold composable_cpp fixture_component with a period of 950 ms in /fleet/unit_2.",
+    "expected": {
+      "template": "composable_cpp",
+      "package_name": "fixture_component",
+      "language": null,
+      "namespace": "/fleet/unit_2",
+      "period_ms": 950
+    },
+    "kind": "package"
+  },
+  {
+    "id": "python-service-server",
+    "prompt": "Generate a Python service server named sample_lookup in namespace /sensors.",
+    "expected": {
+      "template": "service_server",
+      "package_name": "sample_lookup",
+      "language": "python",
+      "namespace": "/sensors",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-service-server",
+    "prompt": "Make a service server using rclcpp called bin_lookup under /warehouse/picking.",
+    "expected": {
+      "template": "service_server",
+      "package_name": "bin_lookup",
+      "language": "cpp",
+      "namespace": "/warehouse/picking",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "default-service-server",
+    "prompt": "Create service_server check_reader in the namespace /inspection.",
+    "expected": {
+      "template": "service_server",
+      "package_name": "check_reader",
+      "language": null,
+      "namespace": "/inspection",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "python-service-client",
+    "prompt": "Please scaffold a Python service client named run_query with a request every 500 ms in /inspection.",
+    "expected": {
+      "template": "service_client",
+      "package_name": "run_query",
+      "language": "python",
+      "namespace": "/inspection",
+      "period_ms": 500
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-service-client",
+    "prompt": "Build a C++ service client called path_probe under /planning with a 325 ms request period.",
+    "expected": {
+      "template": "service_client",
+      "package_name": "path_probe",
+      "language": "cpp",
+      "namespace": "/planning",
+      "period_ms": 325
+    },
+    "kind": "package"
+  },
+  {
+    "id": "default-service-client",
+    "prompt": "Service_client device_probe in /lab, period 775 milliseconds.",
+    "expected": {
+      "template": "service_client",
+      "package_name": "device_probe",
+      "language": null,
+      "namespace": "/lab",
+      "period_ms": 775
+    },
+    "kind": "package"
+  },
+  {
+    "id": "python-action-server",
+    "prompt": "Create an action server in Python named count_samples using namespace /sensors/window.",
+    "expected": {
+      "template": "action_server",
+      "package_name": "count_samples",
+      "language": "python",
+      "namespace": "/sensors/window",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-action-server",
+    "prompt": "Scaffold a cpp action server called collect_audit in /fleet.",
+    "expected": {
+      "template": "action_server",
+      "package_name": "collect_audit",
+      "language": "cpp",
+      "namespace": "/fleet",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "default-action-server",
+    "prompt": "Generate action_server progress_observer under /operations.",
+    "expected": {
+      "template": "action_server",
+      "package_name": "progress_observer",
+      "language": null,
+      "namespace": "/operations",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "python-action-client",
+    "prompt": "Build an rclpy action client called audit_request in the namespace /fleet/status, with a polling period of 550ms.",
+    "expected": {
+      "template": "action_client",
+      "package_name": "audit_request",
+      "language": "python",
+      "namespace": "/fleet/status",
+      "period_ms": 550
+    },
+    "kind": "package"
+  },
+  {
+    "id": "cpp-action-client",
+    "prompt": "Please make an action client using C++ named sample_request with a 245 millisecond request period and in /sensors/window.",
+    "expected": {
+      "template": "action_client",
+      "package_name": "sample_request",
+      "language": "cpp",
+      "namespace": "/sensors/window",
+      "period_ms": 245
+    },
+    "kind": "package"
+  },
+  {
+    "id": "default-action-client",
+    "prompt": "Add action_client check_progress with a request every 680 milliseconds.",
+    "expected": {
+      "template": "action_client",
+      "package_name": "check_progress",
+      "language": null,
+      "namespace": "",
+      "period_ms": 680
+    },
+    "kind": "package"
+  },
+  {
+    "id": "interface-neutral",
+    "prompt": "Generate a ROS 2 interface package named station_interfaces.",
+    "expected": {
+      "template": "interfaces_pkg",
+      "package_name": "station_interfaces",
+      "language": null,
+      "namespace": "",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "interface-quoted",
+    "prompt": "Create an interfaces package called \"plant_interfaces\".",
+    "expected": {
+      "template": "interfaces_pkg",
+      "package_name": "plant_interfaces",
+      "language": null,
+      "namespace": "",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  },
+  {
+    "id": "interface-shorthand",
+    "prompt": "Scaffold interfaces_pkg warehouse_interfaces.",
+    "expected": {
+      "template": "interfaces_pkg",
+      "package_name": "warehouse_interfaces",
+      "language": null,
+      "namespace": "",
+      "period_ms": 1000
+    },
+    "kind": "package"
+  }
+]

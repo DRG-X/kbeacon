@@ -1,0 +1,10 @@
+{
+  "name": "{{ package }}",
+  "build": {"dockerfile": "Dockerfile"},
+  "containerUser": "ros",
+  "remoteUser": "ros",
+  "updateRemoteUserUID": true,
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspace,type=bind",
+  "workspaceFolder": "/workspace",
+  "runArgs": ["--init", "--cap-drop=ALL", "--security-opt=no-new-privileges"]
+}

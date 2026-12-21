@@ -1,0 +1,128 @@
+[
+  {
+    "id": "JL-FASTDDS-PACKAGE",
+    "title": "Fast DDS package rename",
+    "kind": "package_rename",
+    "detect": {
+      "syntax": "dependency",
+      "symbols": [
+        "fastrtps"
+      ]
+    },
+    "disposition": "needs_review",
+    "fix": "manual",
+    "confidence": 1.0,
+    "source_url": "https://github.com/ros2/ros2_documentation/blob/66362947b5b6e69ef260f2af953316db086c24f1/source/Releases/Release-Kilted-Kaiju.rst#L446-L453",
+    "distro_range": [
+      "jazzy",
+      "lyrical"
+    ],
+    "recommendation": "Review direct fastrtps dependencies and imports for the fastdds package rename. Keep rmw_fastrtps identifiers as documented."
+  },
+  {
+    "id": "JL-AMENT-TARGET-DEPENDENCIES",
+    "title": "Legacy ament target dependency macro",
+    "kind": "cmake",
+    "detect": {
+      "syntax": "cmake_command",
+      "symbols": [
+        "ament_target_dependencies"
+      ]
+    },
+    "disposition": "needs_review",
+    "fix": "manual",
+    "confidence": 1.0,
+    "source_url": "https://github.com/ros2/ros2_documentation/blob/66362947b5b6e69ef260f2af953316db086c24f1/source/Releases/Release-Kilted-Kaiju.rst#L455-L483",
+    "distro_range": [
+      "jazzy",
+      "lyrical"
+    ],
+    "recommendation": "Select the exported CMake targets before migrating to target_link_libraries. Preserve the target link signature style and verify visibility."
+  },
+  {
+    "id": "JL-CXX20",
+    "title": "Lyrical C++ standard requirement",
+    "kind": "cmake",
+    "detect": {
+      "syntax": "cmake_standard",
+      "symbols": [
+        "98",
+        "11",
+        "14",
+        "17"
+      ]
+    },
+    "disposition": "needs_review",
+    "fix": "manual",
+    "confidence": 1.0,
+    "source_url": "https://github.com/ros2/ros2_documentation/blob/66362947b5b6e69ef260f2af953316db086c24f1/source/Releases/lyrical/supported-platforms.rst#L41-L45",
+    "distro_range": [
+      "jazzy",
+      "lyrical"
+    ],
+    "recommendation": "Review target compile features and host compiler support for C++20. Validate all configured targets in the destination environment."
+  },
+  {
+    "id": "JL-ACTIONLIB-MSGS",
+    "title": "Removed actionlib_msgs compatibility package",
+    "kind": "removed_api",
+    "detect": {
+      "syntax": "dependency",
+      "symbols": [
+        "actionlib_msgs"
+      ]
+    },
+    "disposition": "manual",
+    "fix": "manual",
+    "confidence": 1.0,
+    "source_url": "https://github.com/ros2/ros2_documentation/blob/66362947b5b6e69ef260f2af953316db086c24f1/source/Releases/Lyrical-Luth-Complete-Changelog.rst#L524",
+    "distro_range": [
+      "jazzy",
+      "lyrical"
+    ],
+    "recommendation": "Inspect action message usage and update the affected interfaces. Review any ROS 1 bridge assumptions separately."
+  },
+  {
+    "id": "JL-STATIC-EXECUTOR",
+    "title": "Removed StaticSingleThreadedExecutor",
+    "kind": "removed_api",
+    "detect": {
+      "syntax": "cpp_symbol",
+      "symbols": [
+        "rclcpp::executors::StaticSingleThreadedExecutor",
+        "rclcpp::StaticSingleThreadedExecutor"
+      ],
+      "query": "(qualified_identifier) @usage"
+    },
+    "disposition": "manual",
+    "fix": "manual",
+    "confidence": 1.0,
+    "source_url": "https://github.com/ros2/ros2_documentation/blob/66362947b5b6e69ef260f2af953316db086c24f1/source/Releases/Lyrical-Luth-Complete-Changelog.rst#L1709",
+    "distro_range": [
+      "jazzy",
+      "lyrical"
+    ],
+    "recommendation": "Select a supported executor and validate its callback scheduling and timing against the original application."
+  },
+  {
+    "id": "JL-STATIC-EXECUTOR-HEADER",
+    "title": "Removed static executor header",
+    "kind": "header_rename",
+    "detect": {
+      "syntax": "cpp_include",
+      "symbols": [
+        "rclcpp/executors/static_single_threaded_executor.hpp"
+      ],
+      "query": "(preproc_include path: [(system_lib_string) (string_literal)] @usage)"
+    },
+    "disposition": "manual",
+    "fix": "manual",
+    "confidence": 1.0,
+    "source_url": "https://github.com/ros2/ros2_documentation/blob/66362947b5b6e69ef260f2af953316db086c24f1/source/Releases/Lyrical-Luth-Complete-Changelog.rst#L1709",
+    "distro_range": [
+      "jazzy",
+      "lyrical"
+    ],
+    "recommendation": "Select a supported executor and validate its callback scheduling and timing against the original application."
+  }
+]

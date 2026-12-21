@@ -1,0 +1,10 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>typed_probe</name>
+  <version>0.0.1</version>
+  <description>Fixture for ROS explicit numeric parameter types</description>
+  <maintainer email="fixtures@example.invalid">RosLens fixtures</maintainer>
+  <license>Apache-2.0</license>
+  <exec_depend>rclpy</exec_depend>
+  <export><build_type>ament_python</build_type></export>
+</package>

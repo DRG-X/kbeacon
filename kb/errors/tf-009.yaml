@@ -1,0 +1,15 @@
+id: tf-009
+title: High dynamic transform traffic
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: tf
+severity: info
+causes:
+  - Dynamic transforms have a high measured update rate or dominate comparable topic measurements.
+checks:
+  - Compare the measured rate with transform consumer requirements.
+fixes:
+  - Reduce redundant dynamic updates where consumer timing permits it.
+related_rules: [TF-009]
+links:
+  - https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Tf2.html

@@ -1,0 +1,12 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lens-migrate"
+version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+description = "ROS 2 migration planning and reviewed workspace patches for RosLens"
+requires-python = ">=3.10"
+dependencies = ["lens-workspace", "PyYAML==6.0.4", "tree-sitter==0.25.2", "tree-sitter-cpp==0.23.4"]

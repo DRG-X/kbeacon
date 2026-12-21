@@ -1,0 +1,794 @@
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import {
+  Activity,
+  Box,
+  FolderSearch,
+  GitPullRequest,
+  CircleAlert,
+  ClipboardList,
+  Database,
+  Command,
+  LayoutDashboard,
+  Network,
+  PlugZap,
+  Radio,
+  RotateCw,
+  ScrollText,
+  Search,
+  Settings,
+  Timer,
+  ShieldCheck,
+  Waypoints,
+} from "lucide-react";
+
+import {
+  api,
+  ApiError,
+  displayAge,
+  logKey,
+  matchesSearch,
+  readApi,
+  readFindings,
+  readGraph,
+  readLogs,
+  runDoctor,
+  STALE_MS,
+  type Finding,
+  type LogEntry,
+  type Snapshot,
+} from "./data";
+import { CopilotControl } from "./copilot";
+import { Inspector } from "./inspector";
+import { count } from "./local-diagnostics";
+import { SetupWizard } from "./onboarding";
+import { SearchField } from "./ui";
+import type { ScaffoldReceipt } from "./workspaces";
+import {
+  FindingsView,
+  FramesView,
+  LogsView,
+  NodesView,
+  Overview,
+  SettingsView,
+  TopicsView,
+  type Entity,
+} from "./views";
+
+const GraphView = lazy(() => import("./graph"));
+const BagsView = lazy(() => import("./bags"));
+const PipelinesView = lazy(() => import("./pipelines"));
+const WorkspaceView = lazy(async () => ({
+  default: (await import("./workspaces")).WorkspaceView,
+}));
+const MigrateView = lazy(async () => ({
+  default: (await import("./workspaces")).MigrateView,
+}));
+const PRODUCT_NAME = __PRODUCT_NAME__;
+const POLL_MS = 2_000;
+const NO_FINDINGS: readonly Finding[] = [];
+const NO_LOGS: readonly LogEntry[] = [];
+
+const NAV = [
+  { name: "Overview", icon: LayoutDashboard },
+  { name: "Graph", icon: Network },
+  { name: "Topics", icon: Radio },
+  { name: "TF", icon: Waypoints },
+  { name: "Nodes", icon: Box },
+  { name: "Logs", icon: ScrollText },
+  { name: "Findings", icon: ClipboardList },
+  { name: "Bags", icon: Database },
+  { name: "Workspace", icon: FolderSearch },
+  { name: "Migrate", icon: GitPullRequest },
+  { name: "Pipelines", icon: Timer },
+  { name: "Settings", icon: Settings },
+] as const;
+type Screen = (typeof NAV)[number]["name"];
+
+const DESCRIPTIONS: Record<Screen, string> = {
+  Overview: "Health and activity from the current ROS 2 source.",
+  Graph: "Follow publishers, topics, and subscribers across the ROS graph.",
+  Topics: "Inspect message rates, endpoint counts, and QoS.",
+  TF: "Inspect frame hierarchy, transform age, and conflicting parents.",
+  Nodes: "Explore observed processes, endpoints, and parameters.",
+  Logs: "Review captured messages from /rosout.",
+  Findings: "Review deterministic rules, evidence, and fix hints.",
+  Bags: "Index a recording, inspect its timeline, and export a local report.",
+  Workspace: "Inspect declared packages, code and the observed runtime graph.",
+  Migrate: "Preview sourced changes between supported ROS 2 releases.",
+  Pipelines:
+    "Compare stage latency with observed correlation and timing evidence.",
+  Settings: "Change appearance and inspect the local server.",
+};
+
+function Loading() {
+  return (
+    <div className="panel loading" role="status">
+      <span>Loading diagnostics…</span>
+      <div aria-hidden="true" />
+      <div aria-hidden="true" />
+      <div aria-hidden="true" />
+    </div>
+  );
+}
+
+function SourceUnavailable({
+  disconnected,
+  reload,
+  openSetup,
+  setupComplete,
+}: {
+  disconnected: boolean;
+  reload: () => void;
+  openSetup: () => void;
+  setupComplete: boolean;
+}) {
+  const [showChecks, setShowChecks] = useState(false);
+  const Icon = disconnected ? PlugZap : CircleAlert;
+  return (
+    <section className="panel source-unavailable" aria-label="Source status">
+      <div className="source-icon">
+        <Icon size={27} aria-hidden="true" />
+      </div>
+      <h2>
+        {disconnected ? "No ROS graph found" : "Could not load the ROS graph"}
+      </h2>
+      <p>
+        {disconnected
+          ? "Start the observer in a sourced ROS 2 environment, then check the source again."
+          : "Check that the local server is running and retry the request."}
+      </p>
+      <div className="inspect-actions">
+        <button
+          type="button"
+          className="button button-primary"
+          onClick={reload}
+        >
+          <RotateCw size={16} aria-hidden="true" /> Check source
+        </button>
+        {disconnected && !setupComplete && (
+          <button type="button" className="button" onClick={openSetup}>
+            First-run setup
+          </button>
+        )}
+        {disconnected && (
+          <button
+            type="button"
+            className="button"
+            aria-expanded={showChecks}
+            onClick={() => setShowChecks(!showChecks)}
+          >
+            Discovery checklist
+          </button>
+        )}
+      </div>
+      {disconnected && showChecks && (
+        <ol className="discovery">
+          <li>
+            Source the ROS 2 distribution and start <code>lens up</code>.
+          </li>
+          <li>
+            Match <code>ROS_DOMAIN_ID</code> and <code>RMW_IMPLEMENTATION</code>{" "}
+            with the ROS processes.
+          </li>
+          <li>
+            Check discovery range or <code>ROS_LOCALHOST_ONLY</code>.
+          </li>
+          <li>Check the observer logs for connection errors.</li>
+        </ol>
+      )}
+    </section>
+  );
+}
+
+function CommandPalette({
+  dialog,
+  snapshot,
+  findings,
+  go,
+  inspect,
+  doctor,
+}: {
+  dialog: React.RefObject<HTMLDialogElement>;
+  snapshot: Snapshot | undefined;
+  findings: readonly Finding[];
+  go: (screen: Screen) => void;
+  inspect: (entity: Entity, navigate?: boolean) => void;
+  doctor: () => void;
+}) {
+  const [search, setSearch] = useState("");
+  const options: { title: string; kind: string; execute: () => void }[] =
+    NAV.map(({ name }) => ({
+      title: name,
+      kind: "Screen",
+      execute: () => go(name),
+    }));
+  if (snapshot) {
+    const entities: { kind: Entity["kind"]; id: string; title: string }[] = [
+      ...(snapshot.nodes?.map(({ fqn }) => ({
+        kind: "node" as const,
+        id: fqn,
+        title: fqn,
+      })) ?? []),
+      ...(snapshot.topics?.map(({ name }) => ({
+        kind: "topic" as const,
+        id: name,
+        title: name,
+      })) ?? []),
+      ...(snapshot.tf?.frames?.map(({ id }) => ({
+        kind: "frame" as const,
+        id,
+        title: id,
+      })) ?? []),
+      ...findings.map(({ id, title, rule_id }) => ({
+        kind: "finding" as const,
+        id,
+        title: `${rule_id} · ${title}`,
+      })),
+    ];
+    options.push({ title: "Run Doctor", kind: "Action", execute: doctor });
+    for (const { kind, id, title } of entities) {
+      if (search && matchesSearch(title, search))
+        options.push({
+          title,
+          kind,
+          execute: () => inspect({ kind, id }, true),
+        });
+      if (options.length > 80) break;
+    }
+  }
+  const matches = options
+    .filter(({ title }) => matchesSearch(title, search))
+    .slice(0, 40);
+  function execute(option: (typeof matches)[number]) {
+    dialog.current?.close();
+    setSearch("");
+    option.execute();
+  }
+  return (
+    <dialog
+      className="palette"
+      aria-label="Command palette"
+      ref={dialog}
+      onClose={() => setSearch("")}
+    >
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (matches[0]) execute(matches[0]);
+        }}
+      >
+        <SearchField
+          label="Find a screen, node, topic, or rule"
+          value={search}
+          onChange={setSearch}
+        />
+        {matches.length ? (
+          <ul className="palette-menu">
+            {matches.map((option, index) => (
+              <li key={option.title + index}>
+                <button type="button" onClick={() => execute(option)}>
+                  <span>{option.title}</span>
+                  <small>{option.kind}</small>
+                </button>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="muted">No matching commands or entities.</p>
+        )}
+        <button
+          className="text-button palette-close"
+          type="button"
+          onClick={() => dialog.current?.close()}
+        >
+          Close <kbd>Esc</kbd>
+        </button>
+      </form>
+    </dialog>
+  );
+}
+
+export function App() {
+  const [screen, setScreen] = useState<Screen>("Overview");
+  const [source, setSource] = useState("");
+  const [theme, setTheme] = useState<"dark" | "light">(() =>
+    localStorage.getItem("roslens-theme") === "light" ? "light" : "dark",
+  );
+  const [selected, setSelected] = useState<Entity | undefined>();
+  const [category, setCategory] = useState("");
+  const [now, setNow] = useState(Date.now);
+  const [setupComplete, setSetupComplete] = useState(
+    () => localStorage.getItem("roslens-setup") === "complete",
+  );
+  const [scaffoldReceipts, setScaffoldReceipts] = useState<ScaffoldReceipt[]>(
+    [],
+  );
+  const dialog = useRef<HTMLDialogElement>(null);
+  const setup = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    localStorage.setItem("roslens-theme", theme);
+  }, [theme]);
+
+  useEffect(() => {
+    document.title = PRODUCT_NAME + " · ROS 2 diagnostics";
+    const timer = setInterval(() => setNow(Date.now()), 1_000);
+    function keyboard(event: KeyboardEvent) {
+      if (!(event.ctrlKey || event.metaKey) || event.key.toLowerCase() !== "k")
+        return;
+      event.preventDefault();
+      if (dialog.current?.open) dialog.current.close();
+      else dialog.current?.showModal();
+    }
+    window.addEventListener("keydown", keyboard);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("keydown", keyboard);
+    };
+  }, []);
+  useEffect(() => {
+    const browserError = () => count("browser_error");
+    const unhandledRejection = () => count("unhandled_rejection");
+    window.addEventListener("error", browserError);
+    window.addEventListener("unhandledrejection", unhandledRejection);
+    return () => {
+      window.removeEventListener("error", browserError);
+      window.removeEventListener("unhandledrejection", unhandledRejection);
+    };
+  }, []);
+
+  const graph = useQuery({
+    queryKey: ["graph", source],
+    queryFn: () => readGraph(source),
+    refetchInterval: POLL_MS,
+  });
+  const snapshot = graph.data;
+  const checkSource = async () => {
+    count("source_check");
+    const result = await graph.refetch();
+    return !result.isError && (result.data?.nodes?.length ?? 0) > 0;
+  };
+  const openSetup = () => setup.current?.showModal();
+  const sourceList = useQuery({
+    queryKey: ["sources"],
+    queryFn: () => readApi(api.GET("/api/v1/sources")),
+    refetchInterval: POLL_MS,
+  });
+  const version = useQuery({
+    queryKey: ["version"],
+    queryFn: () => readApi(api.GET("/api/v1/version")),
+    staleTime: Infinity,
+  });
+  const sourceId = snapshot?.source_id ?? source;
+  const findingsQuery = useQuery({
+    queryKey: ["findings", sourceId],
+    queryFn: () => readFindings(sourceId),
+    enabled: !!snapshot,
+    refetchInterval: POLL_MS,
+  });
+  const logsQuery = useQuery({
+    queryKey: ["logs", sourceId],
+    queryFn: () => readLogs(sourceId),
+    enabled: !!snapshot,
+    refetchInterval: POLL_MS,
+  });
+  const doctor = useMutation({
+    mutationFn: runDoctor,
+    onSuccess: () => void findingsQuery.refetch(),
+  });
+  const report =
+    doctor.data?.source_id === snapshot?.source_id ? doctor.data : undefined;
+  const findings = findingsQuery.data ?? report?.findings ?? NO_FINDINGS;
+  const logs = logsQuery.data ?? snapshot?.logs ?? NO_LOGS;
+  const age = snapshot ? Math.max(0, now - Date.parse(snapshot.ts)) : 0;
+  const stale = !!snapshot && age > STALE_MS;
+  const disconnected =
+    graph.error instanceof ApiError && graph.error.status === 503;
+  const status = disconnected
+    ? "Disconnected"
+    : graph.isError
+      ? "Unavailable"
+      : stale
+        ? "Stale"
+        : snapshot
+          ? "Live"
+          : "Connecting";
+  const sources = [
+    ...new Set([...(sourceList.data ?? []), ...(source ? [source] : [])]),
+  ].sort();
+
+  function go(next: Screen, filter = "") {
+    setScreen(next);
+    setSelected(undefined);
+    setCategory(filter);
+    requestAnimationFrame(() => heading.current?.focus());
+  }
+
+  function inspect(entity: Entity, navigate = false) {
+    const page: Record<Entity["kind"], Screen> = {
+      node: "Nodes",
+      topic: "Topics",
+      frame: "TF",
+      finding: "Findings",
+      log: "Logs",
+    };
+    if (navigate) go(page[entity.kind]);
+    setSelected(entity);
+  }
+
+  const selectedId = selected?.id;
+  const inspectGraph = useCallback((kind: "node" | "topic", id: string) => {
+    setSelected({ kind, id });
+  }, []);
+  const usesGraph = ![
+    "Settings",
+    "Bags",
+    "Pipelines",
+    "Workspace",
+    "Migrate",
+  ].includes(screen);
+  let content: ReactNode;
+  if (screen === "Bags")
+    content = (
+      <Suspense fallback={<Loading />}>
+        <BagsView />
+      </Suspense>
+    );
+  else if (screen === "Pipelines")
+    content = (
+      <Suspense fallback={<Loading />}>
+        <PipelinesView />
+      </Suspense>
+    );
+  else if (screen === "Workspace")
+    content = (
+      <Suspense fallback={<Loading />}>
+        <WorkspaceView
+          source={sourceId}
+          live={!!snapshot}
+          receipts={scaffoldReceipts}
+          setReceipts={setScaffoldReceipts}
+        />
+      </Suspense>
+    );
+  else if (screen === "Migrate")
+    content = (
+      <Suspense fallback={<Loading />}>
+        <MigrateView />
+      </Suspense>
+    );
+  else if (screen === "Settings")
+    content = (
+      <SettingsView
+        theme={theme}
+        onTheme={setTheme}
+        version={version.data?.version}
+        snapshot={snapshot}
+        onSetup={openSetup}
+      />
+    );
+  else if (!snapshot)
+    content = graph.isPending ? (
+      <Loading />
+    ) : (
+      <SourceUnavailable
+        disconnected={disconnected}
+        reload={checkSource}
+        openSetup={openSetup}
+        setupComplete={setupComplete}
+      />
+    );
+  else {
+    switch (screen) {
+      case "Overview":
+        content = (
+          <Overview
+            snapshot={snapshot}
+            findings={findings.filter(
+              (finding) =>
+                finding.status === "open" || finding.status === "ack",
+            )}
+            logs={logs}
+            report={report}
+            onSelect={inspect}
+            onOpenGraph={() => go("Graph")}
+            onOpenFindings={(filter) => go("Findings", filter)}
+          />
+        );
+        break;
+      case "Graph":
+        content = (
+          <Suspense fallback={<Loading />}>
+            <GraphView
+              snapshot={snapshot}
+              findings={findings}
+              onSelect={inspectGraph}
+            />
+          </Suspense>
+        );
+        break;
+      case "Topics":
+        content = (
+          <TopicsView
+            snapshot={snapshot}
+            onSelect={inspect}
+            selected={selectedId}
+          />
+        );
+        break;
+      case "TF":
+        content = (
+          <FramesView
+            frames={snapshot.tf?.frames ?? []}
+            source={snapshot.source_id}
+            onSelect={inspect}
+            selected={selectedId}
+          />
+        );
+        break;
+      case "Nodes":
+        content = (
+          <NodesView
+            nodes={snapshot.nodes ?? []}
+            findings={findings}
+            onSelect={inspect}
+            selected={selectedId}
+          />
+        );
+        break;
+      case "Logs":
+        content = (
+          <LogsView
+            logs={logs}
+            onSelect={inspect}
+            selected={
+              selected?.kind === "log" &&
+              logs.some((log) => logKey(log) === selectedId)
+                ? selectedId
+                : undefined
+            }
+          />
+        );
+        break;
+      case "Findings":
+        content = (
+          <FindingsView
+            findings={findings}
+            category={category}
+            onCategory={setCategory}
+            onSelect={inspect}
+            selected={selectedId}
+          />
+        );
+        break;
+    }
+  }
+
+  return (
+    <div className="app-shell">
+      <a className="skip-link" href="#main">
+        Skip to diagnostics
+      </a>
+      <header className="topbar">
+        <button className="brand" type="button" onClick={() => go("Overview")}>
+          <span className="brand-icon">
+            <Activity size={22} aria-hidden="true" />
+          </span>
+          {PRODUCT_NAME}
+        </button>
+        <div className="source-bar">
+          <span className="connection" data-status={status}>
+            <span className="status-dot" aria-hidden="true" />
+            {status}
+          </span>
+          {sources.length > 0 && (
+            <label className="select-source">
+              <span className="sr-only">ROS source</span>
+              <select
+                value={source}
+                onChange={(event) => {
+                  setSource(event.target.value);
+                  setSelected(undefined);
+                  doctor.reset();
+                }}
+              >
+                <option value="">Latest source</option>
+                {sources.map((item) => (
+                  <option key={item}>{item}</option>
+                ))}
+              </select>
+            </label>
+          )}
+          {snapshot && (
+            <div className="source-meta">
+              <span title="Source">{snapshot.source_id}</span>
+              <span>Domain {snapshot.domain_id}</span>
+              <span>{snapshot.ros_distro}</span>
+              <span title="ROS middleware">{snapshot.rmw}</span>
+            </div>
+          )}
+        </div>
+        <CopilotControl
+          key={sourceId}
+          source={sourceId}
+          available={!!snapshot}
+        />
+        <button
+          type="button"
+          className="button palette-trigger"
+          onClick={() => dialog.current?.showModal()}
+          aria-label="Search K"
+          aria-keyshortcuts="Control+K"
+        >
+          <Search size={16} aria-hidden="true" />
+          <span>Search</span>
+          <kbd aria-hidden="true">
+            <Command size={12} aria-hidden="true" /> K
+          </kbd>
+        </button>
+      </header>
+      <div className="app-body">
+        <nav className="navigation" aria-label="Dashboard screens">
+          {NAV.map(({ name, icon: Icon }) => (
+            <button
+              key={name}
+              type="button"
+              aria-current={screen === name ? "page" : undefined}
+              onClick={() => go(name)}
+            >
+              <Icon size={18} aria-hidden="true" />
+              <span>{name}</span>
+            </button>
+          ))}
+        </nav>
+        <main id="main" tabIndex={-1}>
+          <div className="page-heading">
+            <div>
+              <h1 tabIndex={-1} ref={heading}>
+                {screen}
+              </h1>
+              <p>{DESCRIPTIONS[screen]}</p>
+            </div>
+            {snapshot && usesGraph && (
+              <button
+                type="button"
+                className="button button-primary run-doctor"
+                onClick={() => {
+                  count("doctor_run");
+                  doctor.mutate(sourceId);
+                }}
+                disabled={doctor.isPending}
+              >
+                <Activity size={16} aria-hidden="true" />{" "}
+                {doctor.isPending ? "Checking…" : "Run Doctor"}
+              </button>
+            )}
+          </div>
+          {stale && usesGraph && (
+            <p className="stale-banner">
+              <CircleAlert size={16} aria-hidden="true" /> Last snapshot is{" "}
+              {displayAge(age)} old.
+            </p>
+          )}
+          {snapshot && graph.isError && (
+            <p className="inline-error" role="status">
+              Live updates stopped. Showing the latest available snapshot.{" "}
+              <button
+                className="text-button"
+                type="button"
+                onClick={checkSource}
+              >
+                Retry
+              </button>
+            </p>
+          )}
+          {findingsQuery.isError &&
+            (screen === "Findings" || screen === "Overview") && (
+              <p className="inline-error" role="alert">
+                Could not load findings.{" "}
+                <button
+                  className="text-button"
+                  type="button"
+                  onClick={() => void findingsQuery.refetch()}
+                >
+                  Retry
+                </button>
+              </p>
+            )}
+          {logsQuery.isError && screen === "Logs" && (
+            <p className="inline-error" role="alert">
+              Could not refresh logs.{" "}
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => void logsQuery.refetch()}
+              >
+                Retry
+              </button>
+            </p>
+          )}
+          {doctor.isError && (
+            <p className="inline-error" role="alert">
+              Doctor could not evaluate this snapshot.{" "}
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => doctor.mutate(sourceId)}
+              >
+                Retry
+              </button>
+            </p>
+          )}
+          {doctor.isSuccess && report && screen !== "Overview" && (
+            <p className="stale-banner" role="status">
+              Doctor score {report.score}/100 · {report.findings.length}{" "}
+              {report.findings.length === 1 ? "finding" : "findings"}{" "}
+              <button
+                className="text-button"
+                type="button"
+                onClick={() => go("Findings")}
+              >
+                Open findings
+              </button>
+            </p>
+          )}
+          <div
+            className="workspace"
+            data-inspecting={!!(snapshot && selected)}
+            data-stale={stale}
+          >
+            <div className="view" key={screen}>
+              {content}
+            </div>
+            {selected && snapshot && (
+              <Inspector
+                key={selected.kind + selected.id}
+                entity={selected}
+                snapshot={snapshot}
+                findings={findings}
+                logs={logs}
+                onSelect={inspect}
+                onClose={() => setSelected(undefined)}
+              />
+            )}
+          </div>
+          <footer className="footer">
+            <ShieldCheck size={16} aria-hidden="true" /> Read-only ROS 2
+            development and diagnostics. Use dedicated systems for
+            safety-critical monitoring.
+          </footer>
+        </main>
+      </div>
+      <CommandPalette
+        dialog={dialog}
+        snapshot={snapshot}
+        findings={findings}
+        go={go}
+        inspect={inspect}
+        doctor={() => {
+          count("doctor_run");
+          doctor.mutate(sourceId);
+        }}
+      />
+      <SetupWizard
+        dialog={setup}
+        checkSource={checkSource}
+        onFinish={() => {
+          localStorage.setItem("roslens-setup", "complete");
+          setSetupComplete(true);
+        }}
+      />
+    </div>
+  );
+}

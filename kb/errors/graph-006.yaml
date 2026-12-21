@@ -1,0 +1,24 @@
+id: graph-006
+title: Competing command topic publishers
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: connectivity
+severity: warning
+causes:
+- A configured command topic has multiple publisher endpoints without an identified
+  configured multiplexer on its route. The finding records publisher names and recognized
+  multiplexer names.
+checks:
+- ros2 topic info --verbose <topic>
+fixes:
+- Review the command routes and funnel competing producers through a multiplexer or
+  select one source.
+related_rules:
+- GRAPH-006
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Basic/About-Topics.html

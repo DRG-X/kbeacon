@@ -1,0 +1,18 @@
+id: tf-self-transform
+title: Transform links a frame to itself
+patterns:
+- (?i)TF_SELF_TRANSFORM
+distros:
+- jazzy
+category: tf
+severity: error
+causes:
+- A broadcaster supplied identical parent and child names, so tf2 refused the transform.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Check parent and child configuration and assign distinct frames.
+related_rules:
+- TF-007
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/buffer_core.cpp

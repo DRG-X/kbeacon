@@ -1,0 +1,18 @@
+id: component-library-unavailable
+title: Component shared library could not load
+patterns:
+- (?i)Failed to load library(?::|$)
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The loader could not open the registered component library or one of its dependencies.
+checks:
+- ros2 component types
+fixes:
+- Inspect the accompanying loader error and verify the installed library path and
+  dependency resolution.
+related_rules: []
+links:
+- https://github.com/ros2/rclcpp/blob/a40ddea4f38672f1e2c27cf8b497f2d80754f3dd/rclcpp_components/src/component_manager.cpp

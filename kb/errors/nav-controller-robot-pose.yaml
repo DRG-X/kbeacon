@@ -1,0 +1,21 @@
+id: nav-controller-robot-pose
+title: Nav2 controller cannot obtain the robot pose
+patterns:
+- (?i)Failed to obtain robot pose
+distros:
+- jazzy
+category: tf
+severity: error
+causes:
+- The controller cannot resolve the robot pose through its configured transform source.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Verify the configured frames and timing, then check TF from the controller's global
+  frame to its robot base frame.
+related_rules:
+- TF-001
+- TF-002
+- TF-003
+links:
+- https://github.com/ros-navigation/navigation2/blob/c7046550547d382a5186d106b0895eda02485d7c/nav2_controller/src/controller_server.cpp

@@ -1,0 +1,26 @@
+cmake_minimum_required(VERSION 3.16)
+project({{ package }})
+
+find_package(ament_cmake REQUIRED)
+find_package(builtin_interfaces REQUIRED)
+find_package(rosidl_default_generators REQUIRED)
+
+rosidl_generate_interfaces(${PROJECT_NAME}
+  "msg/StatusSample.msg"
+  "srv/GetStatus.srv"
+  "action/CollectStatus.action"
+  DEPENDENCIES builtin_interfaces
+)
+ament_export_dependencies(rosidl_default_runtime)
+
+if(BUILD_TESTING)
+  enable_testing()
+  add_test(
+    NAME scaffold_interface_install
+    COMMAND ${CMAKE_COMMAND}
+      "-Dshare=${CMAKE_INSTALL_PREFIX}/share/${PROJECT_NAME}"
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/{{ test_layout }}/verify_interfaces.cmake"
+  )
+endif()
+
+ament_package()

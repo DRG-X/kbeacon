@@ -1,0 +1,20 @@
+id: tf-filter-queue-full
+title: Message-filter waiting queue is full
+patterns:
+- (?i)discarding message because the queue is full
+distros:
+- jazzy
+category: tf
+severity: warning
+causes:
+- Messages arrived faster than the filter could pair them with available transforms
+  or dispatch them.
+checks:
+- ros2 topic hz /tf
+fixes:
+- Check TF arrival and callback capacity before increasing queue capacity.
+related_rules:
+- TF-003
+- PERF-002
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2_ros/include/tf2_ros/message_filter.hpp

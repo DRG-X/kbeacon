@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 3.8)
+project(healthy_cpp)
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+find_package(std_msgs REQUIRED)
+find_package(std_srvs REQUIRED)
+
+add_executable(callbacks cases.cpp)
+target_compile_features(callbacks PRIVATE cxx_std_17)
+target_compile_options(callbacks PRIVATE -Wall -Wextra -Wpedantic -Werror)
+ament_target_dependencies(callbacks rclcpp std_msgs std_srvs)
+install(TARGETS callbacks DESTINATION lib/${PROJECT_NAME})
+ament_package()

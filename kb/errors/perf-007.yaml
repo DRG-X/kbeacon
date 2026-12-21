@@ -1,0 +1,21 @@
+id: perf-007
+title: Observed host pressure and CPU throttling
+patterns: []
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: performance
+severity: warning
+causes:
+- Linux memory counters exceed the configured utilization threshold or show swap pages in use.
+- The observer's cgroup exceeded its visible CPU quota in measured scheduling periods.
+- Intel core or package thermal throttle counters increased between host samples.
+checks:
+- Review total memory, available memory and swap use on the observed host.
+- Check the cgroup quota and recorded throttle delta.
+- Check cooling and CPU temperature for the listed logical CPUs on the observed host.
+fixes:
+- Review memory usage and swap activity before increasing the workload.
+- Profile CPU demand within the measured cgroup.
+- Reduce sustained load or restore cooling if thermal throttling persists.
+related_rules: [PERF-007]
+links:
+- https://github.com/torvalds/linux/blob/v6.18/Documentation/admin-guide/cgroup-v2.rst

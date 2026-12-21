@@ -1,0 +1,60 @@
+name: Discovery Doctor acceptance
+
+on:
+  push:
+    branches: [main, ci/discovery-acceptance]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: discovery-acceptance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  discovery:
+    if: >-
+      contains(github.event.head_commit.message, '[roslens discovery]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.13.9'
+          python-version: '3.12'
+          enable-cache: false
+      - name: Build the simulation fixtures
+        run: |
+          docker build -f docker/m0.Dockerfile -t roslens-m0-jazzy:test docker
+          docker build --pull=false -f fixtures/discovery_chaos/firewall.Dockerfile \
+            -t roslens-discovery-firewall:local fixtures/discovery_chaos
+      - name: Verify both multicast controls and all five faults
+        env:
+          ROSLENS_DISCOVERY_REQUIRE_ALL: '1'
+          ROSLENS_FIREWALL_IMAGE: roslens-discovery-firewall:local
+        run: bash fixtures/discovery_chaos/run.sh
+
+  mixed-distro:
+    if: >-
+      contains(github.event.head_commit.message, '[roslens mixed distro]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.13.9'
+          python-version: '3.12'
+          enable-cache: false
+      - name: Build the pinned Jazzy and Humble fixtures
+        run: |
+          docker build -f docker/m0.Dockerfile -t roslens-m0-jazzy:test docker
+          docker build -f docker/m0.Dockerfile -t roslens-m0-humble:test \
+            --build-arg ROS_IMAGE=ros:humble-ros-base@sha256:a18afd4a42ad603579d03b9012385dfeaf2e848423f0a6c41699766e7849c86c docker
+      - name: Verify live same-distro and mixed-distro DDS pairs
+        run: uv run --locked python fixtures/discovery_chaos/verify_mixed_distro.py

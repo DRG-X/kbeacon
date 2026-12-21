@@ -1,0 +1,17 @@
+id: bag-004
+title: Non-finite or constant sensor values
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: bags
+severity: warning
+causes:
+- A recorded numeric field contains NaN or infinity.
+- A field explicitly selected for variation stayed constant over a measured interval.
+checks:
+- Inspect the observed samples and timestamps and compare the interval with the producer's expected activity.
+fixes:
+- Check sensor and driver inputs and verify whether the signal should vary during the interval.
+related_rules: [BAG-004]
+links:
+- https://docs.ros.org/en/jazzy/p/rosbag2/#recording-data
+- https://www.ros.org/reps/rep-0117.html

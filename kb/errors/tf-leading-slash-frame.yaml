@@ -1,0 +1,18 @@
+id: tf-leading-slash-frame
+title: Transform query uses a leading slash
+patterns:
+- (?i)in tf2 frame_ids cannot start with a
+distros:
+- jazzy
+category: tf
+severity: error
+causes:
+- The supplied lookup frame is slash-prefixed, which tf2's frame validation rejects.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Use the frame identifier without a leading slash in TF lookups.
+related_rules:
+- TF-002
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/buffer_core.cpp

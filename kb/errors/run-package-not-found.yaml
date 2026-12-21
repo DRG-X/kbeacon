@@ -1,0 +1,18 @@
+id: run-package-not-found
+title: Requested ROS package is unavailable
+patterns:
+- (?i)Package '[^'\n]+' not found
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The current environment cannot resolve the named package through its ament index.
+checks:
+- ros2 pkg list
+fixes:
+- Verify the package name, build/install it, and source the intended overlay in the
+  calling shell.
+related_rules: []
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2run/ros2run/command/run.py

@@ -1,0 +1,41 @@
+{
+  "observable": {
+    "snapshot": {
+      "source_id": "fixture",
+      "ts": "2026-02-02T00:00:01Z",
+      "ros_distro": "jazzy",
+      "rmw": "rmw_cyclonedds_cpp",
+      "domain_id": 0,
+      "nodes": [],
+      "topics": [],
+      "host": {
+        "interfaces": [
+          {
+            "name": "eth0",
+            "received_bytes": "750000000",
+            "transmitted_bytes": "9000000"
+          },
+          {
+            "name": "eth1",
+            "received_bytes": "280000000",
+            "transmitted_bytes": "15000000"
+          }
+        ]
+      }
+    },
+    "discovery": {
+      "multicast_received": true,
+      "udp_received": true,
+      "multicast_port": 17774,
+      "udp_port": 17775
+    }
+  },
+  "fault_ground_truth": {
+    "expected_dds_interface": "eth0",
+    "observed_dds_interface": "eth1"
+  },
+  "control_ground_truth": {
+    "expected_dds_interface": "eth0",
+    "observed_dds_interface": "eth0"
+  }
+}

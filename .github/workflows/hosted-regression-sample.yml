@@ -1,0 +1,106 @@
+name: Hosted RosLens regression sample
+
+on:
+  workflow_dispatch:
+    inputs:
+      sample_pr:
+        description: "Post a synthetic regression comment to this open same-repository sample PR"
+        required: true
+        type: string
+
+permissions: {}
+
+concurrency:
+  group: roslens-regression-sample
+  cancel-in-progress: false
+
+jobs:
+  regression-sample:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: write
+    env:
+      SAMPLE_PR: ${{ inputs.sample_pr }}
+    steps:
+      - name: Require an open sample PR in this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$SAMPLE_PR" =~ ^[1-9][0-9]*$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$SAMPLE_PR" |
+            jq -e --arg repo "$GITHUB_REPOSITORY" '
+              .state == "open" and .head.repo.full_name == $repo and
+              .head.ref == "ci/hosted-regression-sample" and .base.ref == "main" and
+              (.title | startswith("RosLens hosted sample:"))' >/dev/null
+      # Build only the trusted dispatch commit. Never run code from the target PR.
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.13.9'
+          python-version: '3.12'
+          enable-cache: false
+      - name: Install the locked checkout and record the healthy baseline
+        run: |
+          git rev-parse HEAD
+          uv sync --locked
+          echo "$GITHUB_WORKSPACE/.venv/bin" >> "$GITHUB_PATH"
+          bash fixtures/ci_action/prepare.sh "$RUNNER_TEMP/roslens-sample"
+      - name: Compare the healthy sample
+        id: healthy
+        uses: ./packages/lens-ci
+        with:
+          baseline: ${{ runner.temp }}/roslens-sample/baseline.json
+          report: ${{ runner.temp }}/roslens-sample/healthy-report.json
+          output-directory: ${{ runner.temp }}/roslens-sample/healthy
+      - name: Record existing GitHub Actions bot comment IDs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$SAMPLE_PR/comments?per_page=100" |
+            jq -cs 'add // [] | map(select(.user.login == "github-actions[bot]") | .id)' \
+            > "$RUNNER_TEMP/roslens-sample/comment-ids-before.json"
+      - name: Capture the live QoS fault and post the regression report
+        id: fault
+        continue-on-error: true
+        uses: ./packages/lens-ci
+        with:
+          baseline: ${{ runner.temp }}/roslens-sample/baseline.json
+          scenario: ${{ runner.temp }}/roslens-sample/fault.json
+          output-directory: ${{ runner.temp }}/roslens-sample/fault
+          comment: 'true'
+          pull-request: ${{ inputs.sample_pr }}
+      - name: Read the GitHub Actions bot comments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$SAMPLE_PR/comments?per_page=100" |
+            jq -cs 'add // [] | map(select(.user.login == "github-actions[bot]") | {id, body})' \
+            > "$RUNNER_TEMP/roslens-sample/comments-after.json"
+      - name: Verify the healthy pass, regression failure and new PR comment
+        env:
+          HEALTHY_CODE: ${{ steps.healthy.outputs.exit-code }}
+          FAULT_CODE: ${{ steps.fault.outputs.exit-code }}
+          FAULT_OUTCOME: ${{ steps.fault.outcome }}
+        run: |
+          test "$HEALTHY_CODE" = 0
+          test "$FAULT_CODE" = 1
+          test "$FAULT_OUTCOME" = failure
+          python fixtures/ci_action/verify.py "$RUNNER_TEMP/roslens-sample" --check-comment
+      - name: Retain the verified synthetic reports
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: roslens-regression-sample
+          retention-days: 1
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/roslens-sample/baseline.json
+            ${{ runner.temp }}/roslens-sample/healthy-report.json
+            ${{ runner.temp }}/roslens-sample/healthy/
+            ${{ runner.temp }}/roslens-sample/fault/
+      - name: Fail on the verified injected regression
+        run: exit 1

@@ -1,0 +1,23 @@
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directories:
+      - /packages/web
+      - /packages/lens-vscode
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directories:
+      - /docker
+      - /fixtures/*
+      - /packages/lens-cli/tests
+    schedule:
+      interval: weekly

@@ -1,0 +1,16 @@
+id: dep-004
+title: CMake dependency missing from package.xml
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: build
+severity: error
+causes:
+  - A literal CMake lookup for a known ROS package has no matching package manifest declaration.
+checks:
+  - Inspect the reported find_package call and its owning package.xml.
+fixes:
+  - Add the appropriate manifest dependency tag for the package's role.
+related_rules: [DEP-004]
+links:
+  - https://github.com/ros-infrastructure/rep/blob/master/rep-0149.rst
+  - https://cmake.org/cmake/help/latest/command/find_package.html

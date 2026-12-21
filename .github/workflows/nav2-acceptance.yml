@@ -1,0 +1,97 @@
+name: Nav2 health and resource acceptance
+
+on:
+  push:
+    branches: [main, ci/nav2-acceptance, ci/nav2-performance]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nav2-acceptance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  nav2:
+    if: >-
+      (contains(github.event.head_commit.message, '[roslens nav2]') ||
+       ((github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ci/nav2-acceptance') &&
+        contains(github.event.head_commit.message, '[roslens nav2 payload]')) ||
+       (github.ref == 'refs/heads/ci/nav2-acceptance' &&
+        (contains(github.event.head_commit.message, '[roslens nav2 profile]') ||
+         contains(github.event.head_commit.message, '[roslens nav2 autonomous]') ||
+         contains(github.event.head_commit.message, '[roslens nav2 mission]') ||
+         contains(github.event.head_commit.message, '[roslens nav2 amcl]') ||
+         contains(github.event.head_commit.message, '[roslens nav2 mux]') ||
+         contains(github.event.head_commit.message, '[roslens nav2 clock]'))) ||
+       (github.ref == 'refs/heads/ci/nav2-performance' &&
+        contains(github.event.head_commit.message, '[roslens nav2 compare]')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: ${{ (github.ref == 'refs/heads/ci/nav2-performance' || contains(github.event.head_commit.message, '[roslens nav2 clock]')) && '0' || '1' }}
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - name: Measure the isolated Jazzy TurtleBot3 fixture
+        if: contains(github.event.head_commit.message, '[roslens nav2]')
+        run: bash docker/test-nav2.sh --check-resources --include-snapshot
+      - name: Profile observer CPU in the isolated Jazzy TurtleBot3 fixture
+        if: >-
+          github.ref == 'refs/heads/ci/nav2-acceptance' &&
+          contains(github.event.head_commit.message, '[roslens nav2 profile]')
+        run: bash docker/test-nav2.sh --phase-profile
+      - name: Measure the autonomous Jazzy TurtleBot3 fixture
+        if: >-
+          github.ref == 'refs/heads/ci/nav2-acceptance' &&
+          contains(github.event.head_commit.message, '[roslens nav2 autonomous]')
+        run: bash docker/test-nav2.sh --autonomous-fixture --check-resources --include-snapshot
+      - name: Navigate a real goal in the autonomous Jazzy TurtleBot3 fixture
+        if: >-
+          github.ref == 'refs/heads/ci/nav2-acceptance' &&
+          contains(github.event.head_commit.message, '[roslens nav2 mission]')
+        run: bash docker/test-nav2.sh --autonomous-fixture --navigation-smoke --check-resources --include-snapshot
+      - name: Verify navigation with a 200 ms AMCL transform tolerance
+        if: >-
+          github.ref == 'refs/heads/ci/nav2-acceptance' &&
+          contains(github.event.head_commit.message, '[roslens nav2 amcl]')
+        run: >-
+          bash docker/test-nav2.sh --autonomous-fixture --navigation-smoke
+          --amcl-transform-tolerance 0.2 --check-resources --include-snapshot
+      - name: Verify the simulated velocity route through Collision Monitor
+        if: >-
+          github.ref == 'refs/heads/ci/nav2-acceptance' &&
+          contains(github.event.head_commit.message, '[roslens nav2 mux]')
+        run: >-
+          bash docker/test-nav2.sh --autonomous-fixture --velocity-mux
+          --amcl-transform-tolerance 0.2 --check-resources --include-snapshot
+      - name: Verify the payload footprint and simulated navigation
+        if: >-
+          (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ci/nav2-acceptance') &&
+          contains(github.event.head_commit.message, '[roslens nav2 payload]')
+        run: >-
+          bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint
+          --staged-bringup --amcl-transform-tolerance 0.09 --simulated-lidar-rate 20
+          --check-resources --full-refresh --include-snapshot
+      - name: Compare observer CPU on the same runner
+        if: >-
+          github.ref == 'refs/heads/ci/nav2-performance' &&
+          contains(github.event.head_commit.message, '[roslens nav2 compare]')
+        run: |
+          baseline=$(git merge-base origin/main HEAD)
+          test "$baseline" != "$GITHUB_SHA"
+          printf 'Baseline %s, candidate %s\n' "$baseline" "$GITHUB_SHA"
+          python3 docker/compare-nav2-observers.py "$baseline"
+      - name: Compare raw and generated clock decoding on the same runner
+        if: >-
+          github.ref == 'refs/heads/ci/nav2-acceptance' &&
+          contains(github.event.head_commit.message, '[roslens nav2 clock]')
+        run: |
+          baseline=$(git merge-base origin/main HEAD)
+          test "$baseline" != "$GITHUB_SHA"
+          printf 'Baseline %s, candidate %s\n' "$baseline" "$GITHUB_SHA"
+          python3 docker/compare-nav2-observers.py "$baseline"

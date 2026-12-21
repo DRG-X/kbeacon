@@ -1,0 +1,6 @@
+version: 1
+suppressions:
+  - rule_id: QOS-001
+    entity: /fixture_qos
+    reason: Temporary migration test using deliberately mismatched QoS.
+    expires_at: 2030-01-02T00:00:00Z

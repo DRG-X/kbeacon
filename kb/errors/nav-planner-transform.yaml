@@ -1,0 +1,21 @@
+id: nav-planner-transform
+title: Nav2 planner cannot transform poses into the global frame
+patterns:
+- (?i)Unable to transform poses to global frame
+distros:
+- jazzy
+category: tf
+severity: error
+causes:
+- The planner cannot resolve input poses in the global costmap frame.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Compare the incoming pose's frame and timestamp with the global frame and available
+  TF cache.
+related_rules:
+- TF-001
+- TF-002
+- TF-003
+links:
+- https://github.com/ros-navigation/navigation2/blob/c7046550547d382a5186d106b0895eda02485d7c/nav2_planner/src/planner_server.cpp

@@ -1,0 +1,18 @@
+id: action-fill-goal-failed
+title: Action goal payload does not match the interface
+patterns:
+- (?i)Failed to populate message fields
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The goal mapping cannot be assigned to the installed generated action fields.
+checks:
+- ros2 interface show <interface>
+fixes:
+- Check field names, nested structures and concrete value types against the goal section
+  of the interface.
+related_rules: []
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2action/ros2action/verb/send_goal.py

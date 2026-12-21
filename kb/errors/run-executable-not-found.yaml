@@ -1,0 +1,17 @@
+id: run-executable-not-found
+title: Requested package executable is missing
+patterns:
+- (?i)No executable found
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The package resolved, but its install tree does not expose the requested executable.
+checks:
+- ros2 pkg executables <package>
+fixes:
+- Verify its console script or CMake install rule and rebuild the package.
+related_rules: []
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2run/ros2run/command/run.py

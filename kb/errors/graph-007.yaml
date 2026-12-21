@@ -1,0 +1,22 @@
+id: graph-007
+title: Node parameter service repeatedly times out
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: connectivity
+severity: warning
+causes:
+- A node remains in discovery while its parameter service requests time out consecutively.
+  The default threshold is three. The observation suggests the node may be stalled.
+checks:
+- ros2 node info <node>
+fixes:
+- Inspect process state, recent errors and executor callbacks serving parameter requests.
+related_rules:
+- GRAPH-007
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Basic/About-Parameters.html

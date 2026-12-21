@@ -1,0 +1,15 @@
+id: net-010
+title: Different ROS distributions share a domain
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: network
+severity: info
+causes:
+  - Two paired environments report different ROS distributions on the same domain.
+checks:
+  - Check the sourced underlay and DDS domain on each host.
+fixes:
+  - Use separate domains unless the specific mixed deployment has been verified.
+related_rules: [NET-010]
+links:
+  - https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Domain-ID.html

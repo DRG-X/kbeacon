@@ -1,0 +1,9 @@
+version: 1
+id: CUSTOM-SCAN-RATE
+title: Scan rate below the configured floor
+severity: warning
+metric: topic_rate_hz
+topic: /scan
+compare: below
+limit: 10
+check: Inspect the scanner publishing period and recorder load.

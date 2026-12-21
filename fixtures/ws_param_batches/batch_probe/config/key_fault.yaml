@@ -1,0 +1,8 @@
+/lab/batch_probe:
+  ros__parameters:
+    timing:
+      pusle_count: 4
+    qos_overrides:
+      /batch_status:
+        publisher:
+          depth: 7

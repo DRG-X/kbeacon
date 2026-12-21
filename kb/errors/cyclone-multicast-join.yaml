@@ -1,0 +1,17 @@
+id: cyclone-multicast-join
+title: Cyclone DDS could not join multicast groups
+patterns:
+- '(?i)rtps_init: failed to join multicast groups'
+distros: []
+category: network
+severity: error
+causes:
+- The selected interface or network did not permit receiving on the configured groups.
+checks:
+- ip link show
+fixes:
+- Verify the interface's multicast capacity and its routing within the same network
+  namespace.
+related_rules: []
+links:
+- https://github.com/eclipse-cyclonedds/cyclonedds/blob/a34b8238c9e03e1fec07664c0281f79a530adfe8/src/core/ddsi/src/ddsi_init.c

@@ -1,0 +1,19 @@
+FROM {{ ros_image }}
+
+LABEL org.opencontainers.image.title="{{ package }}"
+
+# Reuse Ubuntu's default UID when the base image already reserves it.
+RUN if [ "$(id -u ubuntu 2>/dev/null)" = 1000 ] \
+        && [ "$(id -g ubuntu)" = 1000 ] && [ "$(id -gn ubuntu)" = ubuntu ]; then \
+        usermod --login ros --home /home/ros --move-home --shell /bin/bash --groups '' ubuntu \
+        && groupmod --new-name ros ubuntu; \
+    else \
+        groupadd --gid 10001 ros \
+        && useradd --uid 10001 --gid ros --create-home --shell /bin/bash ros; \
+    fi \
+    && install -d -o ros -g ros /workspace
+
+USER ros
+RUN printf '\n. "/opt/ros/$ROS_DISTRO/setup.bash"\n' >> /home/ros/.bashrc
+WORKDIR /workspace
+CMD ["bash"]

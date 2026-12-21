@@ -1,0 +1,161 @@
+[
+  {
+    "id": "HJ-TF2-HEADERS",
+    "title": "Removed geometry2 compatibility headers",
+    "kind": "header_rename",
+    "detect": {
+      "syntax": "cpp_include",
+      "symbols": [
+        "tf2_bullet/tf2_bullet.h",
+        "tf2_eigen/tf2_eigen.h",
+        "tf2_geometry_msgs/tf2_geometry_msgs.h",
+        "tf2_kdl/tf2_kdl.h",
+        "tf2_sensor_msgs/tf2_sensor_msgs.h"
+      ],
+      "query": "(preproc_include path: [(system_lib_string) (string_literal)] @usage)",
+      "replacements": {
+        "tf2_bullet/tf2_bullet.h": "tf2_bullet/tf2_bullet.hpp",
+        "tf2_eigen/tf2_eigen.h": "tf2_eigen/tf2_eigen.hpp",
+        "tf2_geometry_msgs/tf2_geometry_msgs.h": "tf2_geometry_msgs/tf2_geometry_msgs.hpp",
+        "tf2_kdl/tf2_kdl.h": "tf2_kdl/tf2_kdl.hpp",
+        "tf2_sensor_msgs/tf2_sensor_msgs.h": "tf2_sensor_msgs/tf2_sensor_msgs.hpp"
+      }
+    },
+    "disposition": "auto_fixable",
+    "fix": "replace_include",
+    "confidence": 1.0,
+    "source_url": "https://github.com/ros2/ros2_documentation/blob/aa1ff893b00b7c4b7ee46a89de9c7ae072d7afe4/source/Releases/Release-Jazzy-Jalisco.rst#L546-L553",
+    "distro_range": [
+      "humble",
+      "jazzy"
+    ],
+    "recommendation": "Use the documented .hpp header and review the target build."
+  },
+  {
+    "id": "HJ-RCLCPP-EVENT-HEADER",
+    "title": "Removed rclcpp QoS event header",
+    "kind": "header_rename",
+    "detect": {
+      "syntax": "cpp_include",
+      "symbols": [
+        "rclcpp/qos_event.hpp"
+      ],
+      "query": "(preproc_include path: [(system_lib_string) (string_literal)] @usage)",
+      "replacements": {
+        "rclcpp/qos_event.hpp": "rclcpp/event_handler.hpp"
+      }
+    },
+    "disposition": "auto_fixable",
+    "fix": "replace_include",
+    "confidence": 1.0,
+    "source_url": "https://github.com/ros2/ros2_documentation/blob/aa1ff893b00b7c4b7ee46a89de9c7ae072d7afe4/source/Releases/Release-Jazzy-Jalisco.rst#L617-L621",
+    "distro_range": [
+      "humble",
+      "jazzy"
+    ],
+    "recommendation": "Include rclcpp/event_handler.hpp and review the target build."
+  },
+  {
+    "id": "HJ-RCLCPP-TYPESUPPORT",
+    "title": "Deprecated rclcpp message type support helper",
+    "kind": "removed_api",
+    "detect": {
+      "syntax": "cpp_symbol",
+      "symbols": [
+        "rclcpp::get_typesupport_handle"
+      ],
+      "query": "(qualified_identifier) @usage"
+    },
+    "disposition": "needs_review",
+    "fix": "manual",
+    "confidence": 1.0,
+    "source_url": "https://github.com/ros2/ros2_documentation/blob/aa1ff893b00b7c4b7ee46a89de9c7ae072d7afe4/source/Releases/Release-Jazzy-Jalisco.rst#L609-L615",
+    "distro_range": [
+      "humble",
+      "jazzy"
+    ],
+    "recommendation": "Review the call signature and migrate message type support lookups to rclcpp::get_message_typesupport_handle."
+  },
+  {
+    "id": "HJ-TF2-PYTHON-FUTURES",
+    "title": "Changed transform waiter return values",
+    "kind": "python_api",
+    "detect": {
+      "syntax": "python_tf2",
+      "symbols": [
+        "wait_for_transform_async",
+        "wait_for_transform_full_async"
+      ]
+    },
+    "disposition": "needs_review",
+    "fix": "manual",
+    "confidence": 0.8,
+    "source_url": "https://github.com/ros2/ros2_documentation/blob/aa1ff893b00b7c4b7ee46a89de9c7ae072d7afe4/source/Releases/Release-Jazzy-Jalisco.rst#L555-L559",
+    "distro_range": [
+      "humble",
+      "jazzy"
+    ],
+    "recommendation": "Review how the future result is consumed. The new result is a transform, so code expecting a boolean may need to change."
+  },
+  {
+    "id": "HJ-GAZEBO-CLASSIC",
+    "title": "Gazebo Classic integration dependency",
+    "kind": "package_rename",
+    "detect": {
+      "syntax": "dependency",
+      "symbols": [
+        "gazebo_ros_pkgs",
+        "gazebo_ros"
+      ]
+    },
+    "disposition": "manual",
+    "fix": "manual",
+    "confidence": 1.0,
+    "source_url": "https://github.com/gazebosim/docs/blob/d131322d282fe55dddb692a104c58372e60f4acf/common/migrating_gazebo_classic_ros2_packages.md#L91-L102",
+    "distro_range": [
+      "humble",
+      "jazzy"
+    ],
+    "recommendation": "Review the simulation integration and select the required ros_gz packages. Validate any bridges, launch interfaces and simulator plugins."
+  },
+  {
+    "id": "HJ-GAZEBO-LAUNCH",
+    "title": "Gazebo Classic launch package lookup",
+    "kind": "launch",
+    "detect": {
+      "syntax": "launch_package_lookup",
+      "symbols": [
+        "gazebo_ros"
+      ]
+    },
+    "disposition": "manual",
+    "fix": "manual",
+    "confidence": 1.0,
+    "source_url": "https://github.com/gazebosim/docs/blob/d131322d282fe55dddb692a104c58372e60f4acf/common/migrating_gazebo_classic_ros2_packages.md#L142-L161",
+    "distro_range": [
+      "humble",
+      "jazzy"
+    ],
+    "recommendation": "Review use of the returned launch path. The Gazebo guide uses ros_gz_sim with its own launch files and arguments."
+  },
+  {
+    "id": "HJ-NAV2-BT-ERROR-CODES",
+    "title": "Nav2 BT Navigator error code schema",
+    "kind": "param_schema",
+    "detect": {
+      "syntax": "ros_parameter",
+      "symbols": [
+        "bt_navigator.error_code_names"
+      ]
+    },
+    "disposition": "manual",
+    "fix": "manual",
+    "confidence": 1.0,
+    "source_url": "https://github.com/ros-navigation/docs.nav2.org/blob/9ca9a28ae7019f254f4268c0e3a193821f3bc041/docs/configuration_and_development/migration_guides/jazzy/Jazzy.md#L17-L46",
+    "distro_range": [
+      "humble",
+      "jazzy"
+    ],
+    "recommendation": "Migrate to error_code_name_prefixes and update behavior-tree output ports for error_code_id and error_msg. Verify the prefix mapping for custom actions."
+  }
+]

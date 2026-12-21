@@ -1,0 +1,17 @@
+id: cyclone-participant-index
+title: Cyclone DDS could not allocate a participant index
+patterns:
+- (?i)Failed to find a free participant index for domain
+distros: []
+category: network
+severity: error
+causes:
+- Cyclone DDS could not allocate discovery unicast ports for a participant in the
+  requested domain.
+checks:
+- ss -lun
+fixes:
+- Inspect process count, port occupation and the selected Cyclone discovery settings.
+related_rules: []
+links:
+- https://github.com/eclipse-cyclonedds/cyclonedds/blob/a34b8238c9e03e1fec07664c0281f79a530adfe8/src/core/ddsi/src/ddsi_init.c

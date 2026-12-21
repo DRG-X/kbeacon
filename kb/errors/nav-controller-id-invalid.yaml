@@ -1,0 +1,17 @@
+id: nav-controller-id-invalid
+title: Nav2 FollowPath references an unknown controller
+patterns:
+- (?i)FollowPath called with controller name
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The action specified a controller ID that is not configured in the controller server.
+checks:
+- ros2 param get /controller_server controller_plugins
+fixes:
+- Compare the requested ID with the configured controller plugin IDs.
+related_rules: []
+links:
+- https://github.com/ros-navigation/navigation2/blob/c7046550547d382a5186d106b0895eda02485d7c/nav2_controller/src/controller_server.cpp

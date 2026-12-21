@@ -1,0 +1,15 @@
+id: net-004
+title: Paired multicast probe did not arrive
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: network
+severity: error
+causes:
+  - The initiator sent a link-local multicast probe and the paired listener did not observe it within its measurement window.
+checks:
+  - Check the selected IPv4 interfaces and subnet. Repeat on a known-good link.
+fixes:
+  - Check multicast forwarding and membership or configure static peers.
+related_rules: [NET-004]
+links:
+  - https://docs.ros.org/en/jazzy/How-To-Guides/Installation-Troubleshooting.html

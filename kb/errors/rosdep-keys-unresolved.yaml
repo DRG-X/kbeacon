@@ -1,0 +1,18 @@
+id: rosdep-keys-unresolved
+title: rosdep could not resolve workspace dependencies
+patterns:
+- (?i)packages/stacks could not have their rosdep keys resolved
+distros: []
+category: config
+severity: error
+causes:
+- One or more dependency keys cannot be resolved for the selected platform or ROS
+  distro.
+checks:
+- rosdep check --from-paths src --ignore-src
+fixes:
+- Inspect the reported keys, refresh the available rosdep data, then confirm package.xml
+  names and platform support.
+related_rules: []
+links:
+- https://github.com/ros-infrastructure/rosdep/blob/f073f7ffddf7ca0c9f7971e42ba8aa52a4fa21a7/src/rosdep2/main.py

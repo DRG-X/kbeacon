@@ -1,0 +1,26 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lens-bags"
+version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+description = "Read-only ROS-independent rosbag2 analysis"
+requires-python = ">=3.10"
+dependencies = [
+    "apsw==3.54.0.0; python_version < '3.11'",
+    "apsw==3.54.1.0; python_version >= '3.11'",
+    "duckdb==1.5.5",
+    "lens-core",
+    "lz4==4.4.5",
+    "mcap==1.6.0",
+    "mcap-ros2-support==0.6.0",
+    "numpy==2.2.6; python_version < '3.11'",
+    "numpy==2.4.6; python_version == '3.11'",
+    "numpy==2.5.5; python_version >= '3.12'",
+    "rosbags==0.11.11",
+    "ruamel-yaml==0.19.1",
+    "zstandard==0.25.0",
+]

@@ -1,0 +1,16 @@
+id: perf-005
+title: Pipeline latency budget exceeded
+patterns: []
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: performance
+severity: error
+causes:
+- At least one complete correlated trace exceeded its end-to-end latency budget after accounting for timestamp uncertainty.
+checks:
+- Inspect the confirmed overrun and its stage waterfall in the capture clock domain.
+fixes:
+- Profile the stage transitions contributing to the overrun.
+related_rules: [PERF-005]
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Topic-Statistics.html
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Executors.html

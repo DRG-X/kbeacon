@@ -1,0 +1,18 @@
+id: component-ament-resource-absent
+title: Component is missing from the ament resource index
+patterns:
+- (?i)Could not find requested resource in ament index
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The component manager cannot find a registration for the requested component package.
+checks:
+- ros2 component types
+fixes:
+- Verify component registration, rebuild the package and source the same overlay in
+  the container process.
+related_rules: []
+links:
+- https://github.com/ros2/rclcpp/blob/a40ddea4f38672f1e2c27cf8b497f2d80754f3dd/rclcpp_components/src/component_manager.cpp

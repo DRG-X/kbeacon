@@ -1,0 +1,248 @@
+{
+  "schema_version": 1,
+  "source_id": "cmake-launch-join-fixture",
+  "ts": "2026-12-04T16:03:57.380732Z",
+  "ros_distro": "jazzy",
+  "rmw": "rmw_fastrtps_cpp",
+  "domain_id": 0,
+  "env": {
+    "ROS_AUTOMATIC_DISCOVERY_RANGE": "LOCALHOST"
+  },
+  "nodes": [
+    {
+      "fqn": "/lab/stream",
+      "name": "stream",
+      "namespace": "/lab",
+      "pid": null,
+      "pid_confidence": null,
+      "lifecycle_state": null,
+      "endpoints": [
+        {
+          "node_fqn": "/lab/stream",
+          "topic": "/lab/telemetry",
+          "type": "std_msgs/msg/String",
+          "kind": "pub",
+          "gid": "010f7f01a90005e20000000000001403",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "volatile",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "deadline_infinite": true,
+            "lifespan_ms": null,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null,
+            "liveliness_lease_infinite": true
+          },
+          "source_anchor": null
+        },
+        {
+          "node_fqn": "/lab/stream",
+          "topic": "/parameter_events",
+          "type": "rcl_interfaces/msg/ParameterEvent",
+          "kind": "pub",
+          "gid": "010f7f01a90005e20000000000001003",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "volatile",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "deadline_infinite": true,
+            "lifespan_ms": null,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null,
+            "liveliness_lease_infinite": true
+          },
+          "source_anchor": null
+        },
+        {
+          "node_fqn": "/lab/stream",
+          "topic": "/parameter_events",
+          "type": "rcl_interfaces/msg/ParameterEvent",
+          "kind": "sub",
+          "gid": "010f7f01a90005e20000000000001104",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "volatile",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "deadline_infinite": true,
+            "lifespan_ms": null,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null,
+            "liveliness_lease_infinite": true
+          },
+          "source_anchor": null
+        },
+        {
+          "node_fqn": "/lab/stream",
+          "topic": "/rosout",
+          "type": "rcl_interfaces/msg/Log",
+          "kind": "pub",
+          "gid": "010f7f01a90005e20000000000000303",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "transient_local",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "deadline_infinite": true,
+            "lifespan_ms": 10000.0,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null,
+            "liveliness_lease_infinite": true
+          },
+          "source_anchor": null
+        }
+      ],
+      "services": [
+        {
+          "name": "/lab/stream/describe_parameters",
+          "types": [
+            "rcl_interfaces/srv/DescribeParameters"
+          ]
+        },
+        {
+          "name": "/lab/stream/get_parameter_types",
+          "types": [
+            "rcl_interfaces/srv/GetParameterTypes"
+          ]
+        },
+        {
+          "name": "/lab/stream/get_parameters",
+          "types": [
+            "rcl_interfaces/srv/GetParameters"
+          ]
+        },
+        {
+          "name": "/lab/stream/get_type_description",
+          "types": [
+            "type_description_interfaces/srv/GetTypeDescription"
+          ]
+        },
+        {
+          "name": "/lab/stream/list_parameters",
+          "types": [
+            "rcl_interfaces/srv/ListParameters"
+          ]
+        },
+        {
+          "name": "/lab/stream/set_parameters",
+          "types": [
+            "rcl_interfaces/srv/SetParameters"
+          ]
+        },
+        {
+          "name": "/lab/stream/set_parameters_atomically",
+          "types": [
+            "rcl_interfaces/srv/SetParametersAtomically"
+          ]
+        }
+      ],
+      "clients": [],
+      "action_servers": [],
+      "action_clients": [],
+      "source_anchor": null,
+      "parameters": [],
+      "cpu_percent": null,
+      "memory_bytes": null,
+      "cpu_samples": null
+    }
+  ],
+  "topics": [
+    {
+      "name": "/lab/telemetry",
+      "types": [
+        "std_msgs/msg/String"
+      ],
+      "stats": null,
+      "windows": [],
+      "samples": []
+    },
+    {
+      "name": "/parameter_events",
+      "types": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "stats": null,
+      "windows": [],
+      "samples": []
+    },
+    {
+      "name": "/rosout",
+      "types": [
+        "rcl_interfaces/msg/Log"
+      ],
+      "stats": null,
+      "windows": [],
+      "samples": []
+    }
+  ],
+  "services": [
+    {
+      "name": "/lab/stream/describe_parameters",
+      "types": [
+        "rcl_interfaces/srv/DescribeParameters"
+      ]
+    },
+    {
+      "name": "/lab/stream/get_parameter_types",
+      "types": [
+        "rcl_interfaces/srv/GetParameterTypes"
+      ]
+    },
+    {
+      "name": "/lab/stream/get_parameters",
+      "types": [
+        "rcl_interfaces/srv/GetParameters"
+      ]
+    },
+    {
+      "name": "/lab/stream/get_type_description",
+      "types": [
+        "type_description_interfaces/srv/GetTypeDescription"
+      ]
+    },
+    {
+      "name": "/lab/stream/list_parameters",
+      "types": [
+        "rcl_interfaces/srv/ListParameters"
+      ]
+    },
+    {
+      "name": "/lab/stream/set_parameters",
+      "types": [
+        "rcl_interfaces/srv/SetParameters"
+      ]
+    },
+    {
+      "name": "/lab/stream/set_parameters_atomically",
+      "types": [
+        "rcl_interfaces/srv/SetParametersAtomically"
+      ]
+    }
+  ],
+  "actions": [],
+  "tf": {
+    "frames": []
+  },
+  "clock": {
+    "sim_time_nodes": [],
+    "system_time_nodes": [],
+    "clock_publisher": null,
+    "clock_present": null,
+    "backward_jump": null
+  },
+  "observations": {
+    "unpublished_since": {},
+    "unsubscribed_since": {},
+    "unserved_since": {},
+    "parameter_service_timeouts": {},
+    "disappeared_since": {}
+  },
+  "logs": [],
+  "monitoring": null
+}

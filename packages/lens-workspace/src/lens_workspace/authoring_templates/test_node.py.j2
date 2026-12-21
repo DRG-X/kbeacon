@@ -1,0 +1,32 @@
+"""Check the generated {{ 'action node' if action else 'service node' if service else "node's default heartbeat configuration" }}."""
+
+{% if package < 'rclpy' %}
+from {{ package }}.{{ source }} import {{ node_class }}
+import rclpy
+{% else %}
+import rclpy
+from {{ package }}.{{ source }} import {{ node_class }}
+{% endif %}
+
+
+def {{ 'test_service_node_configuration' if service else 'test_default_heartbeat_configuration' }}():
+    """Create the node and inspect its {{ 'service' if service else 'declared period' }}."""
+    rclpy.init(args=[])
+    node = None
+    try:
+        node = {{ node_class }}()
+        assert node.get_name() == '{{ node }}'
+{% if with_params %}
+        assert node.get_parameter('{{ period_key }}').value == {{ period_ms }}
+{% endif %}
+{% if service %}
+        endpoint = node.{{ '_client' if service_client else '_service' }}
+        assert endpoint.srv_name == 'ready'
+{% endif %}
+{% if lifecycle %}
+        assert not node._status.is_activated
+{% endif %}
+    finally:
+        if node is not None:
+            node.destroy_node()
+        rclpy.try_shutdown()

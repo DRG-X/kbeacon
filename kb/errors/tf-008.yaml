@@ -1,0 +1,15 @@
+id: tf-008
+title: TF lookup failure in an observed log
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: tf
+severity: warning
+causes:
+  - A lookup names an unknown frame or requests a time outside the observed cache boundary.
+checks:
+  - Compare the request time, reported cache boundary and any frame names in the diagnostic.
+fixes:
+  - Check frame spelling, clock settings and transport delay before changing tolerances.
+related_rules: [TF-008]
+links:
+  - https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Tf2/Debugging-Tf2-Problems.html

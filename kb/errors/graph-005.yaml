@@ -1,0 +1,22 @@
+id: graph-005
+title: Duplicate fully qualified node name
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: connectivity
+severity: error
+causes:
+- Discovery reports more than one instance of the same fully qualified node name.
+  Instance counts and fully qualified names are the evidence.
+checks:
+- ros2 node list
+fixes:
+- Give each instance a distinct node name or namespace.
+related_rules:
+- GRAPH-005
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Basic/About-Nodes.html

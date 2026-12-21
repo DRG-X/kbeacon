@@ -1,0 +1,18 @@
+id: nav-goal-checker-id-invalid
+title: Nav2 FollowPath references an unknown goal checker
+patterns:
+- (?i)FollowPath called with goal_checker name
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The action's goal-checker ID is absent from the loaded goal-checker plugins.
+checks:
+- ros2 param get /controller_server goal_checker_plugins
+fixes:
+- Check the goal-checker ID in the action against the controller server's parameter
+  values.
+related_rules: []
+links:
+- https://github.com/ros-navigation/navigation2/blob/c7046550547d382a5186d106b0895eda02485d7c/nav2_controller/src/controller_server.cpp

@@ -1,0 +1,103 @@
+{
+  "observable": {
+    "snapshot": {
+      "source_id": "fixture",
+      "ts": "2026-02-02T00:00:01Z",
+      "ros_distro": "jazzy",
+      "rmw": "rmw_cyclonedds_cpp",
+      "domain_id": 0,
+      "nodes": [
+        {
+          "fqn": "/producer",
+          "name": "producer",
+          "namespace": "/",
+          "endpoints": [
+            {
+              "node_fqn": "/producer",
+              "kind": "pub",
+              "gid": "01",
+              "topic": "/measurements",
+              "type": "std_msgs/msg/ByteMultiArray",
+              "qos": {
+                "history": "keep_last",
+                "depth": 8,
+                "reliability": "reliable",
+                "durability": "volatile"
+              }
+            }
+          ]
+        },
+        {
+          "fqn": "/target",
+          "name": "target",
+          "namespace": "/",
+          "endpoints": [
+            {
+              "node_fqn": "/target",
+              "kind": "sub",
+              "gid": "02",
+              "topic": "/measurements",
+              "type": "std_msgs/msg/ByteMultiArray",
+              "qos": {
+                "history": "keep_last",
+                "depth": 8,
+                "reliability": "reliable",
+                "durability": "volatile"
+              }
+            }
+          ]
+        }
+      ],
+      "topics": [
+        {
+          "name": "/measurements",
+          "types": [
+            "std_msgs/msg/ByteMultiArray"
+          ],
+          "stats": {
+            "topic": "/measurements",
+            "window_s": 10,
+            "hz_avg": 10,
+            "hz_min": 0.1,
+            "hz_max": 20,
+            "jitter_cv": 0.85,
+            "bw_bytes_s": 6000000,
+            "msg_count": 100,
+            "last_msg_age_ms": 2,
+            "monitor_mode": "rate_only"
+          }
+        }
+      ],
+      "host": {
+        "interfaces": [
+          {
+            "name": "eth0",
+            "received_bytes": "750000000",
+            "transmitted_bytes": "9000000"
+          },
+          {
+            "name": "wlan0",
+            "received_bytes": "280000000",
+            "transmitted_bytes": "15000000"
+          }
+        ]
+      }
+    },
+    "discovery": {
+      "multicast_received": true,
+      "udp_received": true,
+      "multicast_port": 17774,
+      "udp_port": 17775
+    }
+  },
+  "fault_ground_truth": {
+    "dds_interface": "wlan0",
+    "dds_retransmits": 180,
+    "sender_blocked": false
+  },
+  "control_ground_truth": {
+    "dds_interface": "eth0",
+    "dds_retransmits": 0,
+    "sender_blocked": true
+  }
+}

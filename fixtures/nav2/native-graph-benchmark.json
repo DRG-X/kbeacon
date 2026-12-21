@@ -1,0 +1,63 @@
+{
+  "candidate": "fdd37c2",
+  "baseline": "0644baa",
+  "ros_distro": "jazzy",
+  "results": {
+    "rmw_fastrtps_cpp": {
+      "runs_per_version": 6,
+      "snapshots_per_run": 30,
+      "nodes": 8,
+      "topics": 97,
+      "visible_endpoints": 200,
+      "own_topic_subscriptions": 96,
+      "equivalent_snapshots_excluding_capture_time": true,
+      "publisher_replacement": true,
+      "baseline_cpu_ms_per_snapshot": [
+        10.267854099999996,
+        9.535031066666674,
+        11.418837866666673,
+        10.431714733333338,
+        12.50909306666667,
+        9.87949893333333
+      ],
+      "current_cpu_ms_per_snapshot": [
+        3.7173545666666716,
+        5.387695166666662,
+        4.123883266666661,
+        4.190967666666667,
+        6.419414199999999,
+        4.170300066666662
+      ],
+      "baseline_median": 10.349784416666667,
+      "current_median": 4.180633866666664
+    },
+    "rmw_cyclonedds_cpp": {
+      "runs_per_version": 6,
+      "snapshots_per_run": 30,
+      "nodes": 8,
+      "topics": 97,
+      "visible_endpoints": 200,
+      "own_topic_subscriptions": 96,
+      "equivalent_snapshots_excluding_capture_time": true,
+      "publisher_replacement": true,
+      "baseline_cpu_ms_per_snapshot": [
+        9.900952833333337,
+        9.53372843333334,
+        14.031594066666667,
+        11.072900266666666,
+        8.47973116666667,
+        12.598295633333317
+      ],
+      "current_cpu_ms_per_snapshot": [
+        3.572504366666666,
+        4.760417366666666,
+        4.582695266666666,
+        4.3334541000000115,
+        5.377453433333335,
+        4.013725166666656
+      ],
+      "baseline_median": 10.486926550000002,
+      "current_median": 4.458074683333338
+    }
+  }
+}

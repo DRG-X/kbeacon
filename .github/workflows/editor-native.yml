@@ -1,0 +1,107 @@
+name: Native VS Code Copilot smoke
+
+on:
+  push:
+    branches: [ci/editor-native, ci/editor-remote, main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: editor-native-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  editor:
+    if: >-
+      ((github.ref == 'refs/heads/ci/editor-native' &&
+        contains(github.event.head_commit.message, '[roslens editor]')) ||
+       (github.ref == 'refs/heads/main' &&
+        (contains(github.event.head_commit.message, '[roslens editor package]') ||
+         contains(github.event.head_commit.message, '[roslens generated editor]'))) ||
+       (github.ref == 'refs/heads/ci/editor-remote' &&
+        contains(github.event.head_commit.message, '[roslens editor remotes]')))
+    runs-on: ubuntu-24.04
+    timeout-minutes: ${{ (github.ref == 'refs/heads/ci/editor-remote' || contains(github.event.head_commit.message, '[roslens generated editor]')) && 17 || 10 }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Build the extension and its webview
+        run: |
+          npm ci --prefix packages/web --ignore-scripts --no-audit --no-fund
+          npm ci --prefix packages/lens-vscode --ignore-scripts --no-audit --no-fund
+          npm run build --prefix packages/lens-vscode
+      - name: Launch the official VS Code extension development host
+        env:
+          INSTALL_PRIVATE_VSIX: ${{ github.ref == 'refs/heads/ci/editor-remote' || contains(github.event.head_commit.message, '[roslens editor package]') || contains(github.event.head_commit.message, '[roslens generated editor]') }}
+        run: |
+          stage=$(mktemp -d -p "$RUNNER_TEMP")
+          printf 'ROSLENS_EDITOR_STAGE=%s\n' "$stage" >> "$GITHUB_ENV"
+          version=1.149.0
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error \
+            --location --max-time 150 --dump-header "$stage/headers" \
+            --output "$stage/code.deb" \
+            "https://update.code.visualstudio.com/$version/linux-deb-x64/stable"
+          checksum=$(awk 'tolower($1) == "x-sha256:" {sub(/\r$/, "", $2); hash=$2} END {print hash}' "$stage/headers")
+          [[ "$checksum" =~ ^[a-fA-F0-9]{64}$ ]]
+          printf '%s  %s\n' "$checksum" "$stage/code.deb" | sha256sum --check
+          [[ "$(dpkg-deb -f "$stage/code.deb" Package)" == code ]]
+          [[ "$(dpkg-deb -f "$stage/code.deb" Version)" == "$version"-* ]]
+          sudo dpkg --install "$stage/code.deb"
+          code --version
+          development="$GITHUB_WORKSPACE/packages/lens-vscode"
+          if [[ "$INSTALL_PRIVATE_VSIX" == true ]]; then
+            (
+              cd "$development"
+              npm_config_ignore_scripts=true npm exec --yes --package=@vscode/vsce@4.1.1 -- \
+                vsce package --allow-missing-repository --no-dependencies \
+                --baseContentUrl "https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/packages/lens-vscode/" \
+                --baseImagesUrl "https://github.com/$GITHUB_REPOSITORY/raw/$GITHUB_SHA/packages/lens-vscode/" \
+                --out "$stage/roslens.vsix"
+            )
+            python3 -m zipfile -t "$stage/roslens.vsix"
+            code --disable-telemetry --user-data-dir "$stage/user" \
+              --extensions-dir "$stage/extensions" --install-extension "$stage/roslens.vsix"
+            development="$stage/test-host"
+            mkdir -- "$development"
+            printf '%s\n' '{"name":"roslens-test-host","publisher":"roslens-private","version":"0.0.0","engines":{"vscode":"^1.95.0"},"main":"./extension.js","activationEvents":[]}' > "$development/package.json"
+            printf '%s\n' 'exports.activate = () => {};' > "$development/extension.js"
+            export ROSLENS_TEST_INSTALLED_EXTENSION_ROOT="$stage/extensions"
+          fi
+          timeout 120s xvfb-run -a /usr/share/code/code \
+            --disable-telemetry --disable-gpu --skip-welcome --skip-release-notes \
+            --user-data-dir "$stage/user" --extensions-dir "$stage/extensions" \
+            --extensionDevelopmentPath "$development" \
+            --extensionTestsPath "$GITHUB_WORKSPACE/packages/lens-vscode/test/native-smoke.cjs"
+
+      - name: Install disposable desktop diagnostics
+        if: github.ref == 'refs/heads/ci/editor-remote' || contains(github.event.head_commit.message, '[roslens generated editor]')
+        run: |
+          if ! command -v tesseract >/dev/null || ! command -v import >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends imagemagick tesseract-ocr
+          fi
+      - name: Attach to disposable SSH and Dev Container workspace hosts
+        if: github.ref == 'refs/heads/ci/editor-remote'
+        run: |
+          ssh_result=0
+          container_result=0
+          xvfb-run -a bash fixtures/editor_remote/verify.sh ssh "$ROSLENS_EDITOR_STAGE" || ssh_result=$?
+          xvfb-run -a bash fixtures/editor_remote/verify.sh container "$ROSLENS_EDITOR_STAGE" || container_result=$?
+          printf 'Remote-SSH exit %s, Dev Container exit %s\n' "$ssh_result" "$container_result"
+          test "$ssh_result" -eq 0 && test "$container_result" -eq 0
+
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        if: contains(github.event.head_commit.message, '[roslens generated editor]')
+        with:
+          version: '0.13.9'
+          python-version: '3.12'
+          enable-cache: false
+      - name: Attach to the generated Jazzy Dev Container workspace
+        if: contains(github.event.head_commit.message, '[roslens generated editor]')
+        run: xvfb-run -a bash fixtures/editor_remote/verify.sh container-generated "$ROSLENS_EDITOR_STAGE"

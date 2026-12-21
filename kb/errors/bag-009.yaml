@@ -1,0 +1,15 @@
+id: bag-009
+title: Unusual recorded message size
+patterns: []
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: bags
+severity: info
+causes:
+- "For a topic and message type with at least 20 samples, the recorded payload size differs from its approximate median by more than the maximum of 128 bytes, half the median and four interquartile ranges. The detector measures serialized payload lengths."
+checks:
+- Inspect the bag_range evidence in lens bag analyze output.
+fixes:
+- "Inspect the message shape, sensor mode and recorder behavior for changes near the sampled range."
+related_rules: [BAG-009]
+links:
+- https://docs.ros.org/en/jazzy/p/rosbag2/#recording-data

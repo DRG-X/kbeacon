@@ -1,0 +1,17 @@
+id: bag-010
+title: Recording integrity error
+patterns: []
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: bags
+severity: error
+causes:
+- A recording can be truncated, have a damaged MCAP chunk or invalid SQLite storage, or lack required metadata.
+- A readable recording can have a missing index or an undecodable message.
+checks:
+- Check the indexing error or inspect the time range in the BAG-010 finding.
+- Review recorder logs and verify that all split files and metadata belong to the same recording.
+fixes:
+- Preserve the original recording and use the appropriate storage recovery or reindexing tool on a copy.
+related_rules: [BAG-010]
+links:
+- https://mcap.dev/spec

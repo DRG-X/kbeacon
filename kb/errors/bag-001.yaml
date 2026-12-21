@@ -1,0 +1,16 @@
+id: bag-001
+title: Long topic gap in a recording
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: bags
+severity: warning
+causes:
+- Adjacent recorded messages are separated by more than one second and five nominal periods.
+checks:
+- Inspect the publisher and recorder near the observed start and end of the gap.
+fixes:
+- Verify expected traffic and recording configuration around the gap.
+related_rules: [BAG-001]
+links:
+- https://docs.ros.org/en/jazzy/p/rosbag2/#recording-data
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Topic-Statistics.html

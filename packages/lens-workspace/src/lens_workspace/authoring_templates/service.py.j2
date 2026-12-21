@@ -1,0 +1,73 @@
+"""{{ 'Check the readiness service periodically' if service_client else 'Answer readiness requests' }}."""
+
+{% if service_client %}
+from time import monotonic
+
+{% endif %}
+import rclpy
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+from std_srvs.srv import Trigger
+
+
+class {{ node_class }}(Node):
+    """{{ 'Call the readiness service without blocking the executor' if service_client else 'Report that the node is available' }}."""
+
+    def __init__(self):
+        """{{ 'Set up the client and its request timer' if service_client else 'Register the local readiness service' }}."""
+        super().__init__('{{ node }}')
+{% if service_client %}
+        period_ms = self.declare_parameter('{{ period_key }}', {{ period_ms }}).value
+        if type(period_ms) is not int or period_ms <= 0:
+            raise ValueError('{{ period_key }} must be a positive integer')
+        self._client = self.create_client(Trigger, 'ready')
+        self._pending = None
+        self._deadline = 0.0
+        self._timer = self.create_timer(period_ms / 1000.0, self._check_ready)
+
+    def _check_ready(self):
+        now = monotonic()
+        if self._pending is not None:
+            if now < self._deadline:
+                return
+            self._client.remove_pending_request(self._pending)
+            self._pending = None
+            self.get_logger().warning('Ready service request timed out')
+        if self._client.service_is_ready():
+            future = self._client.call_async(Trigger.Request())
+            self._pending = future
+            self._deadline = now + 2.0
+            future.add_done_callback(self._on_reply)
+
+    def _on_reply(self, future):
+        if self._pending is not future:
+            return
+        self._pending = None
+        response = future.result()
+        if response.success:
+            self.get_logger().info('Ready service confirmed')
+        else:
+            self.get_logger().warning('Ready service reported failure')
+{% else %}
+        self._service = self.create_service(Trigger, 'ready', self._on_request)
+
+    def _on_request(self, _request, response):
+        response.success = True
+        response.message = 'ready'
+        return response
+{% endif %}
+
+
+def main(args=None):
+    """Run the node and release its ROS resources on shutdown."""
+    rclpy.init(args=args)
+    node = None
+    try:
+        node = {{ node_class }}()
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node is not None:
+            node.destroy_node()
+        rclpy.try_shutdown()

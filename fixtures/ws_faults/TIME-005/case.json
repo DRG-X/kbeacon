@@ -1,0 +1,137 @@
+{
+  "observable": {
+    "snapshot": {
+      "source_id": "fixture",
+      "ts": "2026-02-02T00:00:01Z",
+      "ros_distro": "jazzy",
+      "rmw": "rmw_cyclonedds_cpp",
+      "domain_id": 0,
+      "nodes": [
+        {
+          "fqn": "/producer_0",
+          "name": "producer_0",
+          "namespace": "/",
+          "endpoints": [
+            {
+              "node_fqn": "/producer_0",
+              "kind": "pub",
+              "gid": "01",
+              "topic": "/pose_left",
+              "type": "geometry_msgs/msg/PoseStamped",
+              "qos": {
+                "history": "keep_last",
+                "depth": 8,
+                "reliability": "reliable",
+                "durability": "volatile"
+              }
+            }
+          ]
+        },
+        {
+          "fqn": "/producer_1",
+          "name": "producer_1",
+          "namespace": "/",
+          "endpoints": [
+            {
+              "node_fqn": "/producer_1",
+              "kind": "pub",
+              "gid": "02",
+              "topic": "/pose_right",
+              "type": "geometry_msgs/msg/PoseStamped",
+              "qos": {
+                "history": "keep_last",
+                "depth": 8,
+                "reliability": "reliable",
+                "durability": "volatile"
+              }
+            }
+          ]
+        }
+      ],
+      "topics": [
+        {
+          "name": "/pose_left",
+          "types": [
+            "geometry_msgs/msg/PoseStamped"
+          ],
+          "stats": {
+            "topic": "/pose_left",
+            "window_s": 10,
+            "hz_avg": 200,
+            "hz_min": 200,
+            "hz_max": 200,
+            "jitter_cv": 0,
+            "bw_bytes_s": 6400,
+            "msg_count": 2000,
+            "last_msg_age_ms": 2,
+            "monitor_mode": "header_latency",
+            "latency_ms": {
+              "p50": 200,
+              "p95": 200,
+              "p99": 200
+            },
+            "header_samples": [
+              {
+                "stamp_ns": 1770000000000000000,
+                "clock_ns": 1770000000200000000
+              },
+              {
+                "stamp_ns": 1770000000005000000,
+                "clock_ns": 1770000000205000000
+              },
+              {
+                "stamp_ns": 1770000000010000000,
+                "clock_ns": 1770000000210000000
+              }
+            ]
+          }
+        },
+        {
+          "name": "/pose_right",
+          "types": [
+            "geometry_msgs/msg/PoseStamped"
+          ],
+          "stats": {
+            "topic": "/pose_right",
+            "window_s": 10,
+            "hz_avg": 200,
+            "hz_min": 200,
+            "hz_max": 200,
+            "jitter_cv": 0,
+            "bw_bytes_s": 6400,
+            "msg_count": 2000,
+            "last_msg_age_ms": 2,
+            "monitor_mode": "header_latency",
+            "latency_ms": {
+              "p50": 200,
+              "p95": 200,
+              "p99": 200
+            },
+            "header_samples": [
+              {
+                "stamp_ns": 1770000000000000000,
+                "clock_ns": 1770000000200000000
+              },
+              {
+                "stamp_ns": 1770000000005000000,
+                "clock_ns": 1770000000205000000
+              },
+              {
+                "stamp_ns": 1770000000010000000,
+                "clock_ns": 1770000000210000000
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "fault_ground_truth": {
+    "publisher_clock_offset_ms": -200,
+    "acquisition_delay_ms": 0
+  },
+  "control_ground_truth": {
+    "publisher_clock_offset_ms": 0,
+    "acquisition_delay_ms": 200
+  }
+}

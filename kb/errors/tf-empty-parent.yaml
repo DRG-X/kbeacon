@@ -1,0 +1,18 @@
+id: tf-empty-parent
+title: Transform has no parent frame
+patterns:
+- (?i)TF_NO_FRAME_ID
+distros:
+- jazzy
+category: tf
+severity: error
+causes:
+- A transform was rejected because its parent frame ID was empty.
+checks:
+- ros2 topic echo --once /tf
+fixes:
+- Populate header.frame_id with the intended nonempty parent ID.
+related_rules:
+- TF-002
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/buffer_core.cpp

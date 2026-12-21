@@ -1,0 +1,161 @@
+{
+  "candidate": "f511465",
+  "ros_distro": "jazzy",
+  "idle_topics": 80,
+  "scheduled_log_hz": 60,
+  "counter_sampling_seconds": 0.25,
+  "runs": [
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "scheduled-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 175.4804700570208,
+          "observed_hz": 177.55384615384617
+        },
+        "/tf": {
+          "published_hz": 41.43913882527591,
+          "observed_hz": 41.80769230769231
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 659,
+      "cpu_mean_percent": 42.425342060668164,
+      "cpu_peak_percent": 61.573106278574144
+    },
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "standard-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 145.77944836177434,
+          "observed_hz": 146.40714285714284
+        },
+        "/tf": {
+          "published_hz": 39.052677626570485,
+          "observed_hz": 39.73571428571429
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 730,
+      "cpu_mean_percent": 41.61278782636606,
+      "cpu_peak_percent": 111.01734445197286
+    },
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "standard-2",
+      "measurements": {
+        "/clock": {
+          "published_hz": 171.48776454906778,
+          "observed_hz": 171.89285714285714
+        },
+        "/tf": {
+          "published_hz": 45.22591408791968,
+          "observed_hz": 45.471428571428575
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 827,
+      "cpu_mean_percent": 37.02486377101962,
+      "cpu_peak_percent": 69.95341315572358
+    },
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "scheduled-2",
+      "measurements": {
+        "/clock": {
+          "published_hz": 259.08811053321125,
+          "observed_hz": 260.35714285714283
+        },
+        "/tf": {
+          "published_hz": 49.47323733371074,
+          "observed_hz": 49.97142857142857
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 872,
+      "cpu_mean_percent": 28.414814549767517,
+      "cpu_peak_percent": 38.90338119626214
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "scheduled-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 240.5369428795614,
+          "observed_hz": 241.87857142857143
+        },
+        "/tf": {
+          "published_hz": 48.73663448442745,
+          "observed_hz": 49.02142857142857
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 882,
+      "cpu_mean_percent": 26.306734795100937,
+      "cpu_peak_percent": 43.26103763572823
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "standard-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 215.75730609919754,
+          "observed_hz": 216.2357142857143
+        },
+        "/tf": {
+          "published_hz": 48.46433765286252,
+          "observed_hz": 48.82857142857143
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 885,
+      "cpu_mean_percent": 33.27162124549029,
+      "cpu_peak_percent": 51.0408061800821
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "standard-2",
+      "measurements": {
+        "/clock": {
+          "published_hz": 237.86699086020926,
+          "observed_hz": 242.05714285714285
+        },
+        "/tf": {
+          "published_hz": 48.96257095515316,
+          "observed_hz": 49.857142857142854
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 881,
+      "cpu_mean_percent": 32.53220216608475,
+      "cpu_peak_percent": 42.46892650161407
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "scheduled-2",
+      "measurements": {
+        "/clock": {
+          "published_hz": 241.55264580457808,
+          "observed_hz": 243.57142857142858
+        },
+        "/tf": {
+          "published_hz": 49.149775814647846,
+          "observed_hz": 49.65714285714286
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 888,
+      "cpu_mean_percent": 31.376662772105483,
+      "cpu_peak_percent": 41.91960153575778
+    }
+  ]
+}

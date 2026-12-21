@@ -1,0 +1,24 @@
+id: tf-003
+title: Dynamic transform is stale
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: tf
+severity: warning
+causes:
+- A dynamic transform with a measured rate is older than the greater of one second
+  and five measured periods. These limits are configurable. Required frames can raise
+  the severity to error.
+checks:
+- ros2 run tf2_ros tf2_monitor <parent_frame> <child_frame>
+fixes:
+- Inspect the broadcaster's update rate, transform stamps and use_sim_time before
+  changing tolerances.
+related_rules:
+- TF-003
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Tf2.html

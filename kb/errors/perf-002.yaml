@@ -1,0 +1,24 @@
+id: perf-002
+title: Periodic topic has excessive inter-arrival jitter
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: performance
+severity: warning
+causes:
+- A topic known to be periodic has a measured coefficient of variation above 0.3 by
+  default. This rule needs enough messages to estimate more than one inter-arrival
+  interval.
+checks:
+- ros2 topic hz <topic>
+fixes:
+- Measure callback schedules and execution time. Move interfering work away from the
+  publisher's timing path where appropriate.
+related_rules:
+- PERF-002
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Executors.html

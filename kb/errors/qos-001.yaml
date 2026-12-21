@@ -1,0 +1,16 @@
+id: qos-reliability-incompatible
+title: Incompatible DDS reliability on a ROS 2 topic
+patterns:
+  - '(?i)incompatible QoS.*RELIABILITY'
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: qos
+causes:
+  - A publisher offers BEST_EFFORT but a subscription to the same message type requires RELIABLE.
+checks:
+  - 'ros2 topic info --verbose <topic>'
+fixes:
+  - Use BEST_EFFORT at the subscriber when its consumers can tolerate missing messages.
+  - Consider RELIABLE at the publisher when the application requires reliable delivery.
+related_rules: [QOS-001]
+links:
+  - https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html#qos-compatibilities

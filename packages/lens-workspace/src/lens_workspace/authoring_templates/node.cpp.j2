@@ -1,0 +1,91 @@
+#include <chrono>
+#include <cstdint>
+#include <memory>
+#include <stdexcept>
+{% if heartbeat_cycle_length %}
+#include <string>
+{% endif %}
+
+#include "rclcpp/rclcpp.hpp"
+{% if composable %}
+#include "rclcpp_components/register_node_macro.hpp"
+{% endif %}
+{% if lifecycle %}
+#include "rclcpp_lifecycle/lifecycle_node.hpp"
+{% endif %}
+#include "std_msgs/msg/string.hpp"
+
+{% if composable %}
+namespace {{ package }}
+{
+{% endif %}
+class {{ node_class }} : public {{ 'rclcpp_lifecycle::LifecycleNode' if lifecycle else 'rclcpp::Node' }}
+{
+public:
+{% if composable %}
+  explicit {{ node_class }}(const rclcpp::NodeOptions & options)
+  : Node("{{ node }}", options)
+{% elif lifecycle %}
+  {{ node_class }}()
+  : LifecycleNode("{{ node }}")
+{% else %}
+  {{ node_class }}()
+  : Node("{{ node }}")
+{% endif %}
+  {
+    const auto period_ms = declare_parameter<std::int64_t>("{{ period_key }}", {{ period_ms }});
+    if (period_ms <= 0) {
+      throw std::invalid_argument("{{ period_key }} must be positive");
+    }
+    publisher_ = create_publisher<std_msgs::msg::String>("~/status", {{ publisher_depth }});
+    timer_ = create_wall_timer(
+      std::chrono::milliseconds(period_ms), [this]() {
+{% if lifecycle %}
+        if (!publisher_->is_activated()) {
+          return;
+        }
+{% endif %}
+        std_msgs::msg::String message;
+{% if heartbeat_cycle_length %}
+        // TODO(lens): cyclic heartbeat payload
+        heartbeat_tick_ = heartbeat_tick_ % {{ heartbeat_cycle_length }} + 1;
+        const std::string prefix = {{ heartbeat_text | cpp_string }};
+        message.data = prefix + ':' + std::to_string(heartbeat_tick_);
+        // END TODO(lens)
+{% else %}
+        message.data = {{ heartbeat_text | cpp_string }};
+{% endif %}
+        publisher_->publish(message);
+      });
+  }
+
+private:
+{% if heartbeat_cycle_length %}
+  std::int64_t heartbeat_tick_{0};
+{% endif %}
+{% if lifecycle %}
+  rclcpp_lifecycle::LifecyclePublisher<std_msgs::msg::String>::SharedPtr publisher_;
+{% else %}
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr publisher_;
+{% endif %}
+  rclcpp::TimerBase::SharedPtr timer_;
+};
+
+{% if composable %}
+}  // namespace {{ package }}
+
+RCLCPP_COMPONENTS_REGISTER_NODE({{ package }}::{{ node_class }});
+{% else %}
+int main(int argc, char ** argv)
+{
+  rclcpp::init(argc, argv);
+{% if lifecycle %}
+  auto node = std::make_shared<{{ node_class }}>();
+  rclcpp::spin(node->get_node_base_interface());
+{% else %}
+  rclcpp::spin(std::make_shared<{{ node_class }}>());
+{% endif %}
+  rclcpp::shutdown();
+  return 0;
+}
+{% endif %}

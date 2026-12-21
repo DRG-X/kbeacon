@@ -1,0 +1,17 @@
+id: cyclone-port-mapping
+title: Cyclone DDS rejected its port mapping
+patterns:
+- '(?i)Invalid port mapping:'
+distros: []
+category: network
+severity: error
+causes:
+- The configured discovery/data port mapping is invalid for the chosen Cyclone DDS
+  settings.
+checks:
+- ss -lun
+fixes:
+- Compare domain and port mapping bounds with the local transport configuration.
+related_rules: []
+links:
+- https://github.com/eclipse-cyclonedds/cyclonedds/blob/a34b8238c9e03e1fec07664c0281f79a530adfe8/src/core/ddsi/src/ddsi_init.c

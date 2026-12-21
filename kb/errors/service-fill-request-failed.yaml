@@ -1,0 +1,17 @@
+id: service-fill-request-failed
+title: ROS request or message field assignment failed
+patterns:
+- (?i)Failed to populate field
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- YAML input includes a field or type the generated interface cannot accept.
+checks:
+- ros2 interface show <interface>
+fixes:
+- Compare the request or message payload with the installed interface definition.
+related_rules: []
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2service/ros2service/verb/call.py

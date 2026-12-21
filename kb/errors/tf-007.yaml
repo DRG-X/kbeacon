@@ -1,0 +1,22 @@
+id: tf-007
+title: Transform parent links form a cycle
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: tf
+severity: error
+causes:
+- Following reported parent links revisits a frame already in the path. The evidence
+  shows the closed chain.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Correct the parent assignments to remove the loop.
+related_rules:
+- TF-007
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Tf2.html

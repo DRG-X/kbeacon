@@ -1,0 +1,17 @@
+id: net-006
+title: Reliable DDS traffic stalls on Wi-Fi
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: net
+severity: warning
+causes:
+  - The affected DDS stream uses Wi-Fi and correlated retransmissions stall delivery.
+checks:
+  - Check which interface carries the stream, then compare DDS transport statistics with the affected time range.
+fixes:
+  - Tune transport and sensor QoS after confirming wireless loss and app delivery requirements.
+related_rules: [NET-006]
+links:
+  - https://github.com/eProsima/Fast-DDS-docs/blob/ab4e82b1e894e4c3ab0a6c351b5847d1929bcd5d/docs/fastdds/transport/interfaces.rst
+  - https://github.com/eclipse-cyclonedds/cyclonedds/blob/42aa6b6043308e8c23598fcee4d6f888a34e4604/docs/manual/config/network_interfaces.rst
+  - https://github.com/eProsima/Fast-DDS-docs/blob/ab4e82b1e894e4c3ab0a6c351b5847d1929bcd5d/docs/fastdds/statistics/dds_layer/topic_names.rst

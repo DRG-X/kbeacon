@@ -1,0 +1,948 @@
+[
+  {
+    "id": "ros2-demos-jazzy-healthy",
+    "snapshot": "../snapshots/jazzy-fastrtps-healthy.json",
+    "upstream": "https://github.com/ros2/demos",
+    "capture_revision": "c2591a89546732232741bc86ef0cb9b709f0ab72",
+    "public_stack": true,
+    "labels": [],
+    "sha256": "c5cf678620c99345705b37079f70e52bb289c929eaa63672f7936bfba34090fd"
+  },
+  {
+    "id": "qos-fault-control",
+    "snapshot": "../snapshots/jazzy-fastrtps-qos_001.json",
+    "upstream": "../ws_faults/QOS-001/",
+    "capture_revision": "c2591a89546732232741bc86ef0cb9b709f0ab72",
+    "public_stack": false,
+    "labels": [
+      {
+        "rule_id": "QOS-001",
+        "entities": [
+          "/fixture_qos",
+          "/fixture_qos_publisher",
+          "/fixture_qos_subscriber"
+        ],
+        "classification": "confirmed",
+        "reason": "The publisher offers BEST_EFFORT while the subscription requests RELIABLE."
+      }
+    ],
+    "sha256": "b65109cf43b1db57f358dd5d1752bb8de9e5ddaa455e1045c8a01506f2c541b0"
+  },
+  {
+    "id": "nav2-configured-turtlebot3-jazzy",
+    "snapshot": "nav2.snapshot.json",
+    "upstream": "https://github.com/ros-navigation/navigation2",
+    "capture_revision": "f4b126b",
+    "public_stack": true,
+    "labels": [
+      {
+        "rule_id": "GRAPH-007",
+        "entities": [
+          "/bt_navigator_navigate_to_pose_rclcpp_node"
+        ],
+        "classification": "benign",
+        "reason": "Helper parameter service timed out while the staged NavigateToPose mission succeeded."
+      },
+      {
+        "rule_id": "GRAPH-007",
+        "entities": [
+          "/bt_navigator_navigate_through_poses_rclcpp_node"
+        ],
+        "classification": "benign",
+        "reason": "Helper parameter service timed out while the staged NavigateToPose mission succeeded."
+      },
+      {
+        "rule_id": "GRAPH-008",
+        "entities": [
+          "/fromLL",
+          "/waypoint_follower"
+        ],
+        "classification": "benign",
+        "reason": "The pose navigation profile did not use the optional GPS conversion service."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/global_costmap/static_layer_raw",
+          "/global_costmap/global_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/collision_monitor/collision_points_marker",
+          "/collision_monitor"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/transformed_global_plan",
+          "/controller_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/trajectories",
+          "/controller_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/filtered_dock_pose",
+          "/docking_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/global_costmap/static_layer_updates",
+          "/global_costmap/global_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/plan",
+          "/planner_server",
+          "/route_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/plan_smoothed",
+          "/smoother_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/local_costmap/voxel_layer_raw",
+          "/local_costmap/local_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/dock_pose",
+          "/docking_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/docking_server/transition_event",
+          "/docking_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/local_costmap/costmap",
+          "/local_costmap/local_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/collision_monitor_state",
+          "/collision_monitor"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/behavior_server/transition_event",
+          "/behavior_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/particle_cloud",
+          "/amcl"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/local_costmap/voxel_grid",
+          "/local_costmap/local_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/global_costmap/static_layer",
+          "/global_costmap/global_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/bt_navigator/transition_event",
+          "/bt_navigator"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/planner_server/transition_event",
+          "/planner_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/amcl/transition_event",
+          "/amcl"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/velocity_smoother/transition_event",
+          "/velocity_smoother"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/local_costmap/local_costmap/transition_event",
+          "/local_costmap/local_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/route_server/transition_event",
+          "/route_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/robot_description",
+          "/robot_state_publisher"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/local_costmap/voxel_layer",
+          "/local_costmap/local_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/local_costmap/voxel_layer_raw_updates",
+          "/local_costmap/local_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/behavior_tree_log",
+          "/bt_navigator_navigate_through_poses_rclcpp_node",
+          "/bt_navigator_navigate_to_pose_rclcpp_node"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/staging_pose",
+          "/docking_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/global_costmap/obstacle_layer",
+          "/global_costmap/global_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/map_server/transition_event",
+          "/map_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/global_costmap/obstacle_layer_raw",
+          "/global_costmap/global_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/local_costmap/clearing_endpoints",
+          "/local_costmap/local_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/controller_server/transition_event",
+          "/controller_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/imu",
+          "/ros_gz_bridge"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/docking_trajectory",
+          "/docking_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/waypoint_follower/transition_event",
+          "/waypoint_follower"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/global_costmap/static_layer_raw_updates",
+          "/global_costmap/global_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/local_costmap/costmap_updates",
+          "/local_costmap/local_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/collision_monitor/transition_event",
+          "/collision_monitor"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/optimal_trajectory",
+          "/controller_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/global_costmap/costmap",
+          "/global_costmap/global_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/global_costmap/obstacle_layer_raw_updates",
+          "/global_costmap/global_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/route_graph",
+          "/route_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/local_costmap/voxel_layer_updates",
+          "/local_costmap/local_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/global_costmap/obstacle_layer_updates",
+          "/global_costmap/global_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/global_costmap/costmap_updates",
+          "/global_costmap/global_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/global_costmap/global_costmap/transition_event",
+          "/global_costmap/global_costmap"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/smoother_server/transition_event",
+          "/smoother_server"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/clock"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      },
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/tf"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/global_costmap/obstacle_layer"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/amcl_pose"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/behavior_tree_log"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/global_costmap/published_footprint"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/local_costmap/published_footprint"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/amcl/transition_event"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/behavior_server/transition_event"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/local_costmap/costmap_raw"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/scan"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/global_costmap/obstacle_layer_raw"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/global_costmap/costmap"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/joint_states"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/local_costmap/voxel_layer"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/global_costmap/static_layer"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/backup/_action/feedback"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/global_costmap/static_layer_raw"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/local_costmap/voxel_grid"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/backup/_action/status"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/global_costmap/costmap_raw"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/local_costmap/costmap"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/odom"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/local_costmap/voxel_layer_raw"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/bond"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "PERF-008",
+        "entities": [
+          "/imu"
+        ],
+        "classification": "confirmed",
+        "reason": "The snapshot records a sampling demotion by the observer governor."
+      },
+      {
+        "rule_id": "QOS-008",
+        "entities": [
+          "/tf",
+          "/amcl",
+          "/robot_state_publisher",
+          "/ros_gz_bridge"
+        ],
+        "classification": "confirmed",
+        "reason": "Different publisher policies are retained in the recorded endpoint graph."
+      },
+      {
+        "rule_id": "QOS-008",
+        "entities": [
+          "/plan",
+          "/planner_server",
+          "/route_server"
+        ],
+        "classification": "confirmed",
+        "reason": "Different publisher policies are retained in the recorded endpoint graph."
+      },
+      {
+        "rule_id": "TF-009",
+        "entities": [
+          "/tf"
+        ],
+        "classification": "confirmed",
+        "reason": "The recorded transform sample meets the configured rate or bandwidth predicate."
+      }
+    ],
+    "sha256": "970fdda0cfed48032fab442c21822458f34714df93b048a7edfa0c67ef253a3b"
+  },
+  {
+    "id": "diagnostic-aggregator",
+    "snapshot": "captures/diagnostic-aggregator.json",
+    "upstream": "https://github.com/ros/diagnostics",
+    "capture_revision": "7a98caa",
+    "public_stack": true,
+    "package_version": "4.2.7-1noble.20261105.090239",
+    "readiness": "A submitted healthy sensor status appears in the aggregate array.",
+    "labels": [
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/diagnostics_toplevel_state",
+          "/analyzers"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      },
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/diagnostics"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      }
+    ],
+    "sha256": "bcf4f6ce7724bc78c95972dc86eb8728c5d4395a8125f868164cd72d2f144e46"
+  },
+  {
+    "id": "imu-filter",
+    "snapshot": "captures/imu-filter.json",
+    "upstream": "https://github.com/CCNYRoboticsLab/imu_tools",
+    "capture_revision": "7a98caa",
+    "public_stack": true,
+    "package_version": "2.1.6-1noble.20261105.110849",
+    "readiness": "A stationary IMU yields a normalized orientation on the filtered stream.",
+    "labels": [
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/fixture_output"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      },
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/fixture_input"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      }
+    ],
+    "sha256": "7c772db132156ee5ddc52c3c5122f684da9371ac8789193fdbc9ca8c2e1e37ad"
+  },
+  {
+    "id": "joint-state",
+    "snapshot": "captures/joint-state.json",
+    "upstream": "https://github.com/ros/joint_state_publisher",
+    "capture_revision": "7a98caa",
+    "public_stack": true,
+    "package_version": "2.4.3-1noble.20261105.091206",
+    "readiness": "The declared revolute joint appears in a published JointState.",
+    "labels": [
+      {
+        "rule_id": "GRAPH-001",
+        "entities": [
+          "/robot_description",
+          "/joint_state_publisher"
+        ],
+        "classification": "benign",
+        "reason": "The application exposes an input outside the observed fixture role. The declared output completed with the recorded topology."
+      }
+    ],
+    "sha256": "93c11da44fbea81c621b07ab6e9e0629f33256fbc6510b0916eb69842838f7e4"
+  },
+  {
+    "id": "laser-filter",
+    "snapshot": "captures/laser-filter.json",
+    "upstream": "https://github.com/ros-perception/laser_filters",
+    "capture_revision": "7a98caa",
+    "public_stack": true,
+    "package_version": "2.0.10-5noble.20261105.111804",
+    "readiness": "The range filter replaces an out-of-range reading and preserves the valid one.",
+    "labels": [
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/fixture_output"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      },
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/fixture_input"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      }
+    ],
+    "sha256": "8ae5211dc9f4ad6a2b23ad186b3f1a359e5dccfa60ca1794d458f830c2113276"
+  },
+  {
+    "id": "pointcloud-scan",
+    "snapshot": "captures/pointcloud-scan.json",
+    "upstream": "https://github.com/ros-perception/pointcloud_to_laserscan",
+    "capture_revision": "7a98caa",
+    "public_stack": true,
+    "package_version": "2.0.2-3noble.20261105.112224",
+    "readiness": "A point one meter in front of the sensor yields a one-meter laser reading.",
+    "labels": [],
+    "sha256": "fa89c80ce40e1d367189f5987157b4dbb4b19200e501d91ebf2124b27574f481"
+  },
+  {
+    "id": "robot-state",
+    "snapshot": "captures/robot-state.json",
+    "upstream": "https://github.com/ros/robot_state_publisher",
+    "capture_revision": "7a98caa",
+    "public_stack": true,
+    "package_version": "3.3.4-1noble.20261105.103958",
+    "readiness": "A fixed sensor transform has base_link as its parent.",
+    "labels": [
+      {
+        "rule_id": "GRAPH-001",
+        "entities": [
+          "/joint_states",
+          "/robot_state_publisher"
+        ],
+        "classification": "benign",
+        "reason": "The application exposes an input outside the observed fixture role. The declared output completed with the recorded topology."
+      },
+      {
+        "rule_id": "GRAPH-002",
+        "entities": [
+          "/robot_description",
+          "/robot_state_publisher"
+        ],
+        "classification": "benign",
+        "reason": "The recorded publisher remains unmatched after the observation window. The captured workload does not require a consumer for the reported output."
+      }
+    ],
+    "sha256": "94c8386f0f617f34f99d47212075ec7356219f127ab108e8e406eacac9b78548"
+  },
+  {
+    "id": "topic-relay",
+    "snapshot": "captures/topic-relay.json",
+    "upstream": "https://github.com/ros-tooling/topic_tools",
+    "capture_revision": "7a98caa",
+    "public_stack": true,
+    "package_version": "1.3.4-1noble.20261105.101901",
+    "readiness": "A fixture String arrives unchanged on the relay output.",
+    "labels": [
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/fixture_output"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      },
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/fixture_input"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      }
+    ],
+    "sha256": "d02e31081dc58eabc93cbfe394f70edc43802c08a7bee82bd4763df29049616c"
+  },
+  {
+    "id": "twist-mux",
+    "snapshot": "captures/twist-mux.json",
+    "upstream": "https://github.com/ros-teleop/twist_mux",
+    "capture_revision": "7a98caa",
+    "public_stack": true,
+    "package_version": "4.5.0-1noble.20261105.114808",
+    "readiness": "The configured simulated Twist source reaches the output.",
+    "labels": [
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/fixture_output"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      },
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/fixture_input"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      },
+      {
+        "rule_id": "PERF-004",
+        "entities": [
+          "/diagnostics"
+        ],
+        "classification": "benign",
+        "reason": "This stream contributes the reported share of the observed local topic bandwidth. The fixture verifies normal operation of the path."
+      }
+    ],
+    "sha256": "739596a3a6143cd43484626bf5118eb976b66c6fb27bb843d382700bcf659676"
+  }
+]

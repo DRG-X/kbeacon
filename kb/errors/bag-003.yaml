@@ -1,0 +1,16 @@
+id: bag-003
+title: Timestamp inconsistency in a recording
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: bags
+severity: warning
+causes:
+- Adjacent message log timestamps or valid header stamps repeat or reverse in recording order.
+- The logged timestamp and decoded header stamp differ repeatedly or have a large mean offset.
+checks:
+- Inspect the flagged log intervals for header order changes and for headers ahead of or behind log time.
+fixes:
+- Check the source of message stamps and verify that the publisher and recorder use the intended clocks.
+related_rules: [BAG-003]
+links:
+- https://docs.ros.org/en/jazzy/p/rosbag2/#simulation-time

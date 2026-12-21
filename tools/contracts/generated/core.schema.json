@@ -1,0 +1,1946 @@
+{
+  "$defs": {
+    "Action": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Types",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "types"
+      ],
+      "title": "Action",
+      "type": "object"
+    },
+    "BagIndex": {
+      "properties": {
+        "bag_id": {
+          "title": "Bag Id",
+          "type": "string"
+        },
+        "duration_s": {
+          "minimum": 0,
+          "title": "Duration S",
+          "type": "number"
+        },
+        "end_ns": {
+          "title": "End Ns",
+          "type": "integer"
+        },
+        "health": {
+          "anyOf": [
+            {
+              "maximum": 100,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Health"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "size_bytes": {
+          "minimum": 0,
+          "title": "Size Bytes",
+          "type": "integer"
+        },
+        "start_ns": {
+          "title": "Start Ns",
+          "type": "integer"
+        },
+        "topics": {
+          "items": {
+            "$ref": "#/$defs/BagTopic"
+          },
+          "title": "Topics",
+          "type": "array"
+        }
+      },
+      "required": [
+        "bag_id",
+        "path",
+        "duration_s",
+        "topics",
+        "size_bytes",
+        "start_ns",
+        "end_ns"
+      ],
+      "title": "BagIndex",
+      "type": "object"
+    },
+    "BagTopic": {
+      "properties": {
+        "count": {
+          "minimum": 0,
+          "title": "Count",
+          "type": "integer"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "recorded_qos": {
+          "items": {
+            "$ref": "#/$defs/QoS"
+          },
+          "title": "Recorded Qos",
+          "type": "array"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "type",
+        "count"
+      ],
+      "title": "BagTopic",
+      "type": "object"
+    },
+    "ClockJump": {
+      "properties": {
+        "current_ns": {
+          "pattern": "^-?[0-9]{1,19}$",
+          "title": "Current Ns",
+          "type": "string"
+        },
+        "observed_at": {
+          "format": "date-time",
+          "title": "Observed At",
+          "type": "string"
+        },
+        "previous_ns": {
+          "pattern": "^-?[0-9]{1,19}$",
+          "title": "Previous Ns",
+          "type": "string"
+        }
+      },
+      "required": [
+        "previous_ns",
+        "current_ns",
+        "observed_at"
+      ],
+      "title": "ClockJump",
+      "type": "object"
+    },
+    "ClockState": {
+      "properties": {
+        "backward_jump": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ClockJump"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "clock_present": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clock Present"
+        },
+        "clock_publisher": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clock Publisher"
+        },
+        "sim_time_nodes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Sim Time Nodes",
+          "type": "array"
+        },
+        "system_time_nodes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "System Time Nodes",
+          "type": "array"
+        }
+      },
+      "title": "ClockState",
+      "type": "object"
+    },
+    "CodeEntity": {
+      "properties": {
+        "callback_group": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Callback Group"
+        },
+        "col": {
+          "minimum": 1,
+          "title": "Col",
+          "type": "integer"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "dynamic": {
+          "title": "Dynamic",
+          "type": "boolean"
+        },
+        "enclosing": {
+          "title": "Enclosing",
+          "type": "string"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "kind": {
+          "title": "Kind",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "msg_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Msg Type"
+        },
+        "name_expr": {
+          "title": "Name Expr",
+          "type": "string"
+        },
+        "qos": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/QoS"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "resolved_name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Resolved Name"
+        }
+      },
+      "required": [
+        "kind",
+        "name_expr",
+        "file",
+        "line",
+        "col",
+        "enclosing",
+        "dynamic",
+        "confidence"
+      ],
+      "title": "CodeEntity",
+      "type": "object"
+    },
+    "CodeRef": {
+      "properties": {
+        "col": {
+          "minimum": 1,
+          "title": "Col",
+          "type": "integer"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "file": {
+          "title": "File",
+          "type": "string"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "snippet": {
+          "title": "Snippet",
+          "type": "string"
+        }
+      },
+      "required": [
+        "file",
+        "line",
+        "col",
+        "snippet",
+        "confidence"
+      ],
+      "title": "CodeRef",
+      "type": "object"
+    },
+    "DiagnosticStatus": {
+      "properties": {
+        "level": {
+          "enum": [
+            "ok",
+            "warning",
+            "error",
+            "stale",
+            "unknown"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 512,
+          "title": "Message",
+          "type": "string"
+        },
+        "name": {
+          "maxLength": 256,
+          "minLength": 1,
+          "title": "Name",
+          "type": "string"
+        },
+        "received_at": {
+          "format": "date-time",
+          "title": "Received At",
+          "type": "string"
+        },
+        "topic": {
+          "enum": [
+            "/diagnostics",
+            "/diagnostics_agg"
+          ],
+          "title": "Topic",
+          "type": "string"
+        },
+        "values": {
+          "items": {
+            "$ref": "#/$defs/DiagnosticValue"
+          },
+          "maxItems": 8,
+          "title": "Values",
+          "type": "array"
+        }
+      },
+      "required": [
+        "topic",
+        "name",
+        "level",
+        "message",
+        "received_at"
+      ],
+      "title": "DiagnosticStatus",
+      "type": "object"
+    },
+    "DiagnosticValue": {
+      "properties": {
+        "key": {
+          "maxLength": 128,
+          "minLength": 1,
+          "title": "Key",
+          "type": "string"
+        },
+        "value": {
+          "maxLength": 256,
+          "title": "Value",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "value"
+      ],
+      "title": "DiagnosticValue",
+      "type": "object"
+    },
+    "Endpoint": {
+      "properties": {
+        "gid": {
+          "title": "Gid",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "pub",
+            "sub"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "node_fqn": {
+          "title": "Node Fqn",
+          "type": "string"
+        },
+        "qos": {
+          "$ref": "#/$defs/QoS"
+        },
+        "source_anchor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CodeRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        },
+        "type": {
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "node_fqn",
+        "topic",
+        "type",
+        "kind",
+        "gid",
+        "qos"
+      ],
+      "title": "Endpoint",
+      "type": "object"
+    },
+    "Evidence": {
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "table",
+            "series",
+            "text",
+            "log",
+            "bag_range"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "payload": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "id",
+        "kind",
+        "payload"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Finding": {
+      "properties": {
+        "category": {
+          "enum": [
+            "connectivity",
+            "time",
+            "qos",
+            "tf",
+            "performance",
+            "concurrency",
+            "config",
+            "network",
+            "logs",
+            "bags"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "code_refs": {
+          "items": {
+            "$ref": "#/$defs/CodeRef"
+          },
+          "title": "Code Refs",
+          "type": "array"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "entities": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Entities",
+          "type": "array"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "first_seen": {
+          "format": "date-time",
+          "title": "First Seen",
+          "type": "string"
+        },
+        "fixes": {
+          "items": {
+            "$ref": "#/$defs/Fix"
+          },
+          "title": "Fixes",
+          "type": "array"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "last_seen": {
+          "format": "date-time",
+          "title": "Last Seen",
+          "type": "string"
+        },
+        "occurrences": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Occurrences",
+          "type": "integer"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "severity": {
+          "enum": [
+            "critical",
+            "error",
+            "warning",
+            "info"
+          ],
+          "title": "Severity",
+          "type": "string"
+        },
+        "source_id": {
+          "title": "Source Id",
+          "type": "string"
+        },
+        "status": {
+          "default": "open",
+          "enum": [
+            "open",
+            "ack",
+            "muted",
+            "resolved"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "summary": {
+          "title": "Summary",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "rule_id",
+        "category",
+        "severity",
+        "title",
+        "summary",
+        "entities",
+        "evidence",
+        "confidence",
+        "first_seen",
+        "last_seen",
+        "source_id"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "Fix": {
+      "properties": {
+        "command": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Command"
+        },
+        "confidence": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "config",
+            "code",
+            "env",
+            "command"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "patch": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Patch"
+        },
+        "risk": {
+          "enum": [
+            "low",
+            "med",
+            "high"
+          ],
+          "title": "Risk",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "kind",
+        "risk",
+        "confidence"
+      ],
+      "title": "Fix",
+      "type": "object"
+    },
+    "Gap": {
+      "properties": {
+        "end": {
+          "format": "date-time",
+          "title": "End",
+          "type": "string"
+        },
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "Gap",
+      "type": "object"
+    },
+    "GraphObservations": {
+      "properties": {
+        "disappeared_since": {
+          "additionalProperties": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": "Disappeared Since",
+          "type": "object"
+        },
+        "parameter_service_timeouts": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Parameter Service Timeouts",
+          "type": "object"
+        },
+        "unpublished_since": {
+          "additionalProperties": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": "Unpublished Since",
+          "type": "object"
+        },
+        "unserved_since": {
+          "additionalProperties": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": "Unserved Since",
+          "type": "object"
+        },
+        "unsubscribed_since": {
+          "additionalProperties": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "title": "Unsubscribed Since",
+          "type": "object"
+        }
+      },
+      "title": "GraphObservations",
+      "type": "object"
+    },
+    "HeaderSample": {
+      "properties": {
+        "clock_ns": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clock Ns"
+        },
+        "frame_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Frame Id"
+        },
+        "stamp_ns": {
+          "title": "Stamp Ns",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "stamp_ns"
+      ],
+      "title": "HeaderSample",
+      "type": "object"
+    },
+    "HostInterfaceCounters": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "received_bytes": {
+          "pattern": "^[0-9]{1,20}$",
+          "title": "Received Bytes",
+          "type": "string"
+        },
+        "transmitted_bytes": {
+          "pattern": "^[0-9]{1,20}$",
+          "title": "Transmitted Bytes",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "received_bytes",
+        "transmitted_bytes"
+      ],
+      "title": "HostInterfaceCounters",
+      "type": "object"
+    },
+    "HostState": {
+      "properties": {
+        "cpu_percent": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpu Percent"
+        },
+        "interfaces": {
+          "items": {
+            "$ref": "#/$defs/HostInterfaceCounters"
+          },
+          "maxItems": 64,
+          "title": "Interfaces",
+          "type": "array"
+        },
+        "load_average": {
+          "anyOf": [
+            {
+              "maxItems": 3,
+              "minItems": 3,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Load Average"
+        },
+        "memory_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Bytes"
+        },
+        "memory_total_bytes": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Total Bytes"
+        },
+        "observer_cpu_quota_cores": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observer Cpu Quota Cores"
+        },
+        "observer_cpu_throttled_periods": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Observer Cpu Throttled Periods"
+        },
+        "swap_total_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Swap Total Bytes"
+        },
+        "swap_used_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Swap Used Bytes"
+        },
+        "thermal_throttled_cpus": {
+          "anyOf": [
+            {
+              "items": {
+                "minimum": 0,
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Thermal Throttled Cpus"
+        }
+      },
+      "title": "HostState",
+      "type": "object"
+    },
+    "JsonValue": {},
+    "Latency": {
+      "properties": {
+        "p50": {
+          "title": "P50",
+          "type": "number"
+        },
+        "p95": {
+          "title": "P95",
+          "type": "number"
+        },
+        "p99": {
+          "title": "P99",
+          "type": "number"
+        }
+      },
+      "required": [
+        "p50",
+        "p95",
+        "p99"
+      ],
+      "title": "Latency",
+      "type": "object"
+    },
+    "LogEntry": {
+      "properties": {
+        "level": {
+          "enum": [
+            "debug",
+            "info",
+            "warning",
+            "error",
+            "fatal",
+            "unknown"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "node": {
+          "title": "Node",
+          "type": "string"
+        },
+        "source_anchor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CodeRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ts",
+        "node",
+        "level",
+        "message"
+      ],
+      "title": "LogEntry",
+      "type": "object"
+    },
+    "MonitoringState": {
+      "properties": {
+        "bandwidth_bytes_s": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bandwidth Bytes S"
+        },
+        "cpu_percent": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpu Percent"
+        },
+        "demoted_topics": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Demoted Topics",
+          "type": "array"
+        },
+        "memory_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Bytes"
+        }
+      },
+      "title": "MonitoringState",
+      "type": "object"
+    },
+    "Node": {
+      "properties": {
+        "action_clients": {
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "title": "Action Clients",
+          "type": "array"
+        },
+        "action_servers": {
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "title": "Action Servers",
+          "type": "array"
+        },
+        "clients": {
+          "items": {
+            "$ref": "#/$defs/Service"
+          },
+          "title": "Clients",
+          "type": "array"
+        },
+        "cpu_percent": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpu Percent"
+        },
+        "cpu_samples": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ProcessCpuSample"
+              },
+              "maxItems": 12,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cpu Samples"
+        },
+        "endpoints": {
+          "items": {
+            "$ref": "#/$defs/Endpoint"
+          },
+          "title": "Endpoints",
+          "type": "array"
+        },
+        "fqn": {
+          "title": "Fqn",
+          "type": "string"
+        },
+        "lifecycle_state": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lifecycle State"
+        },
+        "memory_bytes": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Memory Bytes"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "namespace": {
+          "title": "Namespace",
+          "type": "string"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/NodeParameter"
+          },
+          "title": "Parameters",
+          "type": "array"
+        },
+        "pid": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pid"
+        },
+        "pid_confidence": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pid Confidence"
+        },
+        "services": {
+          "items": {
+            "$ref": "#/$defs/Service"
+          },
+          "title": "Services",
+          "type": "array"
+        },
+        "source_anchor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CodeRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "fqn",
+        "name",
+        "namespace"
+      ],
+      "title": "Node",
+      "type": "object"
+    },
+    "NodeParameter": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Type"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "name",
+        "value"
+      ],
+      "title": "NodeParameter",
+      "type": "object"
+    },
+    "ProcessCpuSample": {
+      "properties": {
+        "cpu_percent": {
+          "minimum": 0,
+          "title": "Cpu Percent",
+          "type": "number"
+        },
+        "interval_s": {
+          "maximum": 7.5,
+          "minimum": 5,
+          "title": "Interval S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "interval_s",
+        "cpu_percent"
+      ],
+      "title": "ProcessCpuSample",
+      "type": "object"
+    },
+    "QoS": {
+      "properties": {
+        "deadline_infinite": {
+          "default": false,
+          "title": "Deadline Infinite",
+          "type": "boolean"
+        },
+        "deadline_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deadline Ms"
+        },
+        "depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Depth"
+        },
+        "durability": {
+          "default": "unknown",
+          "enum": [
+            "transient_local",
+            "volatile",
+            "system_default",
+            "unknown",
+            "best_available"
+          ],
+          "title": "Durability",
+          "type": "string"
+        },
+        "history": {
+          "default": "unknown",
+          "enum": [
+            "keep_last",
+            "keep_all",
+            "system_default",
+            "unknown"
+          ],
+          "title": "History",
+          "type": "string"
+        },
+        "lifespan_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Lifespan Ms"
+        },
+        "liveliness": {
+          "default": "unknown",
+          "enum": [
+            "automatic",
+            "manual_by_topic",
+            "system_default",
+            "unknown",
+            "best_available"
+          ],
+          "title": "Liveliness",
+          "type": "string"
+        },
+        "liveliness_lease_infinite": {
+          "default": false,
+          "title": "Liveliness Lease Infinite",
+          "type": "boolean"
+        },
+        "liveliness_lease_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Liveliness Lease Ms"
+        },
+        "reliability": {
+          "default": "unknown",
+          "enum": [
+            "reliable",
+            "best_effort",
+            "system_default",
+            "unknown",
+            "best_available"
+          ],
+          "title": "Reliability",
+          "type": "string"
+        }
+      },
+      "title": "QoS",
+      "type": "object"
+    },
+    "Service": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Types",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "types"
+      ],
+      "title": "Service",
+      "type": "object"
+    },
+    "Snapshot": {
+      "properties": {
+        "actions": {
+          "items": {
+            "$ref": "#/$defs/Action"
+          },
+          "title": "Actions",
+          "type": "array"
+        },
+        "clock": {
+          "$ref": "#/$defs/ClockState"
+        },
+        "diagnostics": {
+          "items": {
+            "$ref": "#/$defs/DiagnosticStatus"
+          },
+          "maxItems": 128,
+          "title": "Diagnostics",
+          "type": "array"
+        },
+        "domain_id": {
+          "minimum": 0,
+          "title": "Domain Id",
+          "type": "integer"
+        },
+        "env": {
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "title": "Env",
+          "type": "object"
+        },
+        "host": {
+          "$ref": "#/$defs/HostState"
+        },
+        "logs": {
+          "items": {
+            "$ref": "#/$defs/LogEntry"
+          },
+          "title": "Logs",
+          "type": "array"
+        },
+        "monitoring": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/MonitoringState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "nodes": {
+          "items": {
+            "$ref": "#/$defs/Node"
+          },
+          "title": "Nodes",
+          "type": "array"
+        },
+        "observations": {
+          "$ref": "#/$defs/GraphObservations"
+        },
+        "rmw": {
+          "title": "Rmw",
+          "type": "string"
+        },
+        "ros_distro": {
+          "title": "Ros Distro",
+          "type": "string"
+        },
+        "schema_version": {
+          "const": 1,
+          "default": 1,
+          "title": "Schema Version",
+          "type": "integer"
+        },
+        "services": {
+          "items": {
+            "$ref": "#/$defs/Service"
+          },
+          "title": "Services",
+          "type": "array"
+        },
+        "source_id": {
+          "minLength": 1,
+          "title": "Source Id",
+          "type": "string"
+        },
+        "tf": {
+          "$ref": "#/$defs/TfSnapshot"
+        },
+        "topics": {
+          "items": {
+            "$ref": "#/$defs/Topic"
+          },
+          "title": "Topics",
+          "type": "array"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        }
+      },
+      "required": [
+        "source_id",
+        "ts",
+        "ros_distro",
+        "rmw",
+        "domain_id"
+      ],
+      "title": "Snapshot",
+      "type": "object"
+    },
+    "TfFrame": {
+      "properties": {
+        "age_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Age Ms"
+        },
+        "conflicts": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Conflicts",
+          "type": "array"
+        },
+        "earliest_stamp": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Earliest Stamp"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "is_static": {
+          "title": "Is Static",
+          "type": "boolean"
+        },
+        "last_stamp": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Last Stamp"
+        },
+        "latest_transform": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TfTransform"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "observed_topics": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Observed Topics",
+          "type": "array"
+        },
+        "parent": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Parent"
+        },
+        "rate_hz": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rate Hz"
+        }
+      },
+      "required": [
+        "id",
+        "is_static"
+      ],
+      "title": "TfFrame",
+      "type": "object"
+    },
+    "TfSnapshot": {
+      "properties": {
+        "frames": {
+          "items": {
+            "$ref": "#/$defs/TfFrame"
+          },
+          "title": "Frames",
+          "type": "array"
+        }
+      },
+      "title": "TfSnapshot",
+      "type": "object"
+    },
+    "TfTransform": {
+      "properties": {
+        "rotation": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rotation",
+          "type": "array"
+        },
+        "translation": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Translation",
+          "type": "array"
+        }
+      },
+      "required": [
+        "translation",
+        "rotation"
+      ],
+      "title": "TfTransform",
+      "type": "object"
+    },
+    "Topic": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "samples": {
+          "items": {
+            "$ref": "#/$defs/TopicSample"
+          },
+          "title": "Samples",
+          "type": "array"
+        },
+        "stats": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TopicStats"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "types": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Types",
+          "type": "array"
+        },
+        "windows": {
+          "items": {
+            "$ref": "#/$defs/TopicStats"
+          },
+          "title": "Windows",
+          "type": "array"
+        }
+      },
+      "required": [
+        "name",
+        "types"
+      ],
+      "title": "Topic",
+      "type": "object"
+    },
+    "TopicSample": {
+      "properties": {
+        "truncated": {
+          "default": false,
+          "title": "Truncated",
+          "type": "boolean"
+        },
+        "ts": {
+          "format": "date-time",
+          "title": "Ts",
+          "type": "string"
+        },
+        "value": {
+          "$ref": "#/$defs/JsonValue"
+        }
+      },
+      "required": [
+        "ts",
+        "value"
+      ],
+      "title": "TopicSample",
+      "type": "object"
+    },
+    "TopicStats": {
+      "properties": {
+        "bw_bytes_s": {
+          "minimum": 0,
+          "title": "Bw Bytes S",
+          "type": "number"
+        },
+        "gaps": {
+          "items": {
+            "$ref": "#/$defs/Gap"
+          },
+          "title": "Gaps",
+          "type": "array"
+        },
+        "header_samples": {
+          "items": {
+            "$ref": "#/$defs/HeaderSample"
+          },
+          "title": "Header Samples",
+          "type": "array"
+        },
+        "hz_avg": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hz Avg"
+        },
+        "hz_max": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hz Max"
+        },
+        "hz_min": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Hz Min"
+        },
+        "jitter_cv": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Jitter Cv"
+        },
+        "last_msg_age_ms": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Msg Age Ms"
+        },
+        "latency_ms": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Latency"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "message_period_ms": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Message Period Ms"
+        },
+        "monitor_mode": {
+          "enum": [
+            "off",
+            "rate_only",
+            "header_latency",
+            "field_sample",
+            "on_demand"
+          ],
+          "title": "Monitor Mode",
+          "type": "string"
+        },
+        "msg_count": {
+          "minimum": 0,
+          "title": "Msg Count",
+          "type": "integer"
+        },
+        "periodic": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Periodic"
+        },
+        "topic": {
+          "title": "Topic",
+          "type": "string"
+        },
+        "window_approximate": {
+          "default": false,
+          "title": "Window Approximate",
+          "type": "boolean"
+        },
+        "window_s": {
+          "exclusiveMinimum": 0,
+          "title": "Window S",
+          "type": "number"
+        }
+      },
+      "required": [
+        "topic",
+        "window_s",
+        "hz_avg",
+        "hz_min",
+        "hz_max",
+        "jitter_cv",
+        "bw_bytes_s",
+        "msg_count",
+        "last_msg_age_ms",
+        "monitor_mode"
+      ],
+      "title": "TopicStats",
+      "type": "object"
+    }
+  },
+  "$ref": "#/$defs/Snapshot",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "RosLens core contracts"
+}

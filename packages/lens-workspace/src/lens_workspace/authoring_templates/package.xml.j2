@@ -1,0 +1,36 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>{{ package }}</name>
+  <version>0.1.0</version>
+  <description>{{ description | e }}</description>
+  <maintainer email="{{ maintainer_email | e }}">{{ maintainer | e }}</maintainer>
+  <license>UNLICENSED</license>
+  <buildtool_depend>{{ build_type }}</buildtool_depend>
+{% if build_type == 'ament_python' %}
+  <exec_depend>rclpy</exec_depend>
+{% if action_client %}
+  <exec_depend>action_msgs</exec_depend>
+{% endif %}
+  <exec_depend>{{ interface_package }}</exec_depend>
+{% else %}
+  <depend>rclcpp</depend>
+{% if action %}
+  <depend>rclcpp_action</depend>
+{% endif %}
+{% if lifecycle %}
+  <depend>rclcpp_lifecycle</depend>
+{% endif %}
+{% if composable %}
+  <depend>rclcpp_components</depend>
+{% endif %}
+  <depend>{{ interface_package }}</depend>
+{% endif %}
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+{% if build_type == 'ament_python' %}
+  <test_depend>python3-pytest</test_depend>
+{% endif %}
+  <export>
+    <build_type>{{ build_type }}</build_type>
+  </export>
+</package>

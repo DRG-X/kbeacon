@@ -1,0 +1,16 @@
+id: dep-006
+title: Interface declarations missing from package.xml
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: build
+severity: error
+causes:
+  - An installable ROS interface package lacks a required build, runtime or group declaration.
+checks:
+  - Compare the reported rosidl_generate_interfaces call with its owning package.xml.
+fixes:
+  - Add the indicated generator, runtime or group declaration as appropriate.
+related_rules: [DEP-006]
+links:
+  - https://github.com/ros2/ros2_documentation/blob/jazzy/source/Tutorials/Beginner-Client-Libraries/Custom-ROS2-Interfaces.rst
+  - https://github.com/ros2/rosidl/blob/jazzy/rosidl_cmake/cmake/rosidl_generate_interfaces.cmake

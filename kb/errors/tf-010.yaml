@@ -1,0 +1,17 @@
+id: tf-010
+title: TF frame spelling needs review
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: tf
+severity: warning
+causes:
+  - A frame starts with a slash or two observed names differ only in capitalization.
+  - A requested frame is absent and an observed TF frame has the same final name under another prefix.
+checks:
+  - Compare broadcaster frame IDs with consumer lookups and the intended frame tree.
+fixes:
+  - Use consistent spelling and omit leading slashes.
+  - Verify the intended robot namespace before correcting a transform or message header.
+related_rules: [TF-010]
+links:
+  - https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/buffer_core.cpp

@@ -1,0 +1,17 @@
+id: action-type-invalid
+title: Action interface cannot be imported
+patterns:
+- (?i)The passed action type is invalid
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The action CLI could not resolve the supplied action interface.
+checks:
+- ros2 action list --show-types
+fixes:
+- Check the package/action/Type name and source the generated interface's overlay.
+related_rules: []
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2action/ros2action/verb/send_goal.py

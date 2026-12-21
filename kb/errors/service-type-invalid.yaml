@@ -1,0 +1,18 @@
+id: service-type-invalid
+title: Service interface cannot be imported
+patterns:
+- (?i)The passed service type is invalid
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The service CLI was unable to resolve the requested interface.
+checks:
+- ros2 interface show <interface>
+fixes:
+- Verify the package/srv/Type spelling and source the workspace that provides its
+  generated modules.
+related_rules: []
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2service/ros2service/verb/call.py

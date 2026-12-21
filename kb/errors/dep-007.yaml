@@ -1,0 +1,19 @@
+id: dep-007
+title: A launch executable is missing from a local package
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: build
+severity: error
+causes:
+  - The launch action's literal executable is absent from the target package's explicit console_scripts list.
+  - The literal executable has no package-local install rule in a supported ament_cmake package.
+checks:
+  - Compare the launch executable string with the explicit console scripts in setup.py or setup.cfg.
+  - Check literal CMake target and program install destinations under lib/<package>.
+fixes:
+  - Add the intended console script or CMake install rule, or correct the launch reference.
+related_rules: [DEP-007]
+links:
+  - https://docs.ros.org/en/jazzy/Tutorials/Beginner-Client-Libraries/Creating-Your-First-ROS2-Package.html#2-1-examine-package-contents
+  - https://docs.ros.org/en/jazzy/How-To-Guides/Ament-CMake-Documentation.html
+  - https://setuptools.pypa.io/en/latest/userguide/declarative_config.html

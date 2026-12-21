@@ -1,0 +1,19 @@
+id: topic-message-yaml-shape
+title: Published message payload is not a YAML mapping
+patterns:
+- (?i)The passed value needs to be (?:a dictionary in YAML format|in YAML string or
+  a dictionary)
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The publisher command could not treat the input as a mapping from message fields
+  to values.
+checks:
+- ros2 interface show <interface>
+fixes:
+- Quote a YAML mapping at the shell and use field names and value types from the interface.
+related_rules: []
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2topic/ros2topic/verb/pub.py

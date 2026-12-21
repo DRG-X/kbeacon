@@ -1,0 +1,65 @@
+"""Publish a small heartbeat on the node's private status topic."""
+
+import rclpy
+from rclpy.executors import ExternalShutdownException
+{% if lifecycle %}
+from rclpy.lifecycle import LifecycleNode
+{% else %}
+from rclpy.node import Node
+{% endif %}
+from std_msgs.msg import String
+
+
+class {{ node_class }}({{ 'LifecycleNode' if lifecycle else 'Node' }}):
+{% if lifecycle %}
+    """Publish one string at the configured interval while active."""
+{% else %}
+    """Publish one string at the configured interval."""
+{% endif %}
+
+    def __init__(self):
+        """Declare the interval and start the timer."""
+        super().__init__('{{ node }}')
+        period_ms = self.declare_parameter('{{ period_key }}', {{ period_ms }}).value
+        if type(period_ms) is not int or period_ms <= 0:
+            raise ValueError('{{ period_key }} must be a positive integer')
+{% if lifecycle %}
+        self._status = self.create_lifecycle_publisher(String, '~/status', {{ publisher_depth }})
+{% else %}
+        self._status = self.create_publisher(String, '~/status', {{ publisher_depth }})
+{% endif %}
+{% if heartbeat_cycle_length %}
+        self._heartbeat_tick = 0
+{% endif %}
+        self._timer = self.create_timer(period_ms / 1000.0, self._publish_status)
+
+    def _publish_status(self):
+{% if lifecycle %}
+        if not self._status.is_activated:
+            return
+{% endif %}
+{% if heartbeat_cycle_length %}
+        # TODO(lens): cyclic heartbeat payload
+        self._heartbeat_tick = self._heartbeat_tick % {{ heartbeat_cycle_length }} + 1
+        prefix = {{ heartbeat_text | python_string }}
+        payload = f'{prefix}:{self._heartbeat_tick}'
+        # END TODO(lens)
+        self._status.publish(String(data=payload))
+{% else %}
+        self._status.publish(String(data={{ heartbeat_text | python_string }}))
+{% endif %}
+
+
+def main(args=None):
+    """Run the node and release its ROS resources on shutdown."""
+    rclpy.init(args=args)
+    node = None
+    try:
+        node = {{ node_class }}()
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node is not None:
+            node.destroy_node()
+        rclpy.try_shutdown()

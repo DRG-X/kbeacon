@@ -1,0 +1,16 @@
+id: bag-002
+title: Sustained topic rate change in a recording
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: bags
+severity: warning
+causes:
+- Two adjacent stable recording windows have a twofold or greater rate difference.
+checks:
+- Compare the reported counts, recorder load and publisher logs near the transition.
+fixes:
+- Check that the publisher and recorder sustain the intended rate under load.
+related_rules: [BAG-002]
+links:
+- https://docs.ros.org/en/jazzy/p/rosbag2/#recording-data
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Topic-Statistics.html

@@ -1,0 +1,21 @@
+id: tf-filter-no-transform
+title: Message filter could not obtain a transform
+patterns:
+- (?i)did not find a valid transform
+distros:
+- jazzy
+category: tf
+severity: warning
+causes:
+- A message filter could not find a path at the message time. At startup the buffer
+  may still be empty.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Confirm the configured source and target frames, then check the transform window
+  after startup.
+related_rules:
+- TF-001
+- TF-002
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2_ros/include/tf2_ros/message_filter.hpp

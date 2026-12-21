@@ -1,0 +1,17 @@
+id: topic-field-path-invalid
+title: Topic field selection is invalid
+patterns:
+- (?i)Invalid field value
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The requested field selector did not match a usable field path.
+checks:
+- ros2 interface show <interface>
+fixes:
+- Inspect the message definition and use the actual nested field name.
+related_rules: []
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2topic/ros2topic/verb/echo.py

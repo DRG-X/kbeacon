@@ -1,0 +1,15 @@
+id: qos-008
+title: Different publisher QoS profiles on a topic
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: qos
+severity: info
+causes:
+  - Two publishers for the same topic and message type declare different known policy values.
+checks:
+  - Compare offered and requested profiles with ros2 topic info --verbose.
+fixes:
+  - Align QoS policies where consumers expect comparable delivery.
+related_rules: [QOS-008]
+links:
+  - https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html#qos-compatibilities

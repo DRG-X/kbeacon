@@ -1,0 +1,21 @@
+id: tf-filter-cache-window
+title: Message predates the transform cache
+patterns:
+- (?i)the timestamp on the message is earlier than all the data
+distros:
+- jazzy
+category: tf
+severity: warning
+causes:
+- The message filter dropped a sample whose stamp is earlier than the available transform
+  history.
+checks:
+- ros2 topic echo --once <topic>
+fixes:
+- Trace the age of incoming samples and verify that the sender and TF producer share
+  a clock.
+related_rules:
+- TIME-004
+- TF-003
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2_ros/include/tf2_ros/message_filter.hpp

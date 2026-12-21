@@ -1,0 +1,24 @@
+id: graph-004
+title: Potential topic name or namespace mismatch
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: connectivity
+severity: warning
+causes:
+- Two topic names with a shared message type differ only by a small edit, namespace
+  or prefix, and at least one side lacks an endpoint in the opposite direction. The
+  match is a heuristic and may be intentional.
+checks:
+- ros2 topic list --show-types
+fixes:
+- Compare the endpoints' intended routes and correct the namespace, spelling or remapping
+  if they should connect.
+related_rules:
+- GRAPH-004
+links:
+- https://design.ros2.org/articles/topic_and_service_names.html

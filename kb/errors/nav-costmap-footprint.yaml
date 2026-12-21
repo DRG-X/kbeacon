@@ -1,0 +1,18 @@
+id: nav-costmap-footprint
+title: Nav2 costmap footprint is invalid
+patterns:
+- (?i)The footprint parameter is invalid
+distros:
+- jazzy
+category: config
+severity: warning
+causes:
+- The costmap could not parse the configured polygon and used its radius fallback.
+checks:
+- ros2 param get <costmap_node> footprint
+fixes:
+- Validate the footprint as a polygon in base-frame coordinates and inspect the effective
+  radius if using the fallback.
+related_rules: []
+links:
+- https://github.com/ros-navigation/navigation2/blob/c7046550547d382a5186d106b0895eda02485d7c/nav2_costmap_2d/src/costmap_2d_ros.cpp

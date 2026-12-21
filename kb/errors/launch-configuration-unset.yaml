@@ -1,0 +1,18 @@
+id: launch-configuration-unset
+title: Launch configuration is unavailable
+patterns:
+- (?i)launch configuration '[^'\n]+' does not exist
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- A LaunchConfiguration was resolved before a value or default was available in that
+  scope.
+checks:
+- ros2 launch <package> <file> --show-args
+fixes:
+- Declare or pass the value before use, or provide an appropriate default.
+related_rules: []
+links:
+- https://github.com/ros2/launch/blob/35bd39fced32546de86b0f174eff540648887e30/launch/launch/substitutions/launch_configuration.py

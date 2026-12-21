@@ -1,0 +1,19 @@
+id: nav-lifecycle-bond-lost
+title: Nav2 lifecycle heartbeat was lost
+patterns:
+- '(?i)CRITICAL FAILURE: SERVER .* IS DOWN after not receiving a heartbeat'
+distros:
+- jazzy
+category: connectivity
+severity: error
+causes:
+- The manager stopped receiving the monitored server's bond heartbeat within its timeout.
+checks:
+- ros2 node list
+fixes:
+- Check whether the server process is still running and inspect earlier logs and the
+  ROS network path.
+related_rules:
+- GRAPH-007
+links:
+- https://github.com/ros-navigation/navigation2/blob/c7046550547d382a5186d106b0895eda02485d7c/nav2_lifecycle_manager/src/lifecycle_manager.cpp

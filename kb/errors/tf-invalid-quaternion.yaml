@@ -1,0 +1,19 @@
+id: tf-invalid-quaternion
+title: Transform rotation quaternion is not normalized
+patterns:
+- (?i)TF_DENORMALIZED_QUATERNION
+distros:
+- jazzy
+category: tf
+severity: error
+causes:
+- tf2 rejected a rotation whose norm was outside its accepted range.
+checks:
+- ros2 topic echo --once /tf
+fixes:
+- Check quaternion construction and normalize valid rotations before building the
+  message.
+related_rules:
+- TF-002
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/buffer_core.cpp

@@ -1,0 +1,152 @@
+{
+  "candidate": "deeea17",
+  "production": "b1d9e59",
+  "ros_distro": "jazzy",
+  "idle_topics": 80,
+  "runs": [
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "native-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 238.27099805385578,
+          "observed_hz": 245.87692307692308
+        },
+        "/tf": {
+          "published_hz": 47.977014791502846,
+          "observed_hz": 48.80769230769231
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "cpu_mean_percent": 12.936933284146058,
+      "cpu_peak_percent": 20.808151598085676
+    },
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "standard-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 253.43270527259278,
+          "observed_hz": 256.0615384615385
+        },
+        "/tf": {
+          "published_hz": 49.16438933937848,
+          "observed_hz": 49.7
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "cpu_mean_percent": 14.135502634999465,
+      "cpu_peak_percent": 17.50277150470219
+    },
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "standard-2",
+      "measurements": {
+        "/clock": {
+          "published_hz": 214.0322083474461,
+          "observed_hz": 198.38833824282858
+        },
+        "/tf": {
+          "published_hz": 47.118811719640895,
+          "observed_hz": 47.32355291612122
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "cpu_mean_percent": 18.995030178525404,
+      "cpu_peak_percent": 50.35427675932893
+    },
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "native-2",
+      "measurements": {
+        "/clock": {
+          "published_hz": 250.92428769645267,
+          "observed_hz": 254.34615384615384
+        },
+        "/tf": {
+          "published_hz": 49.16271742558349,
+          "observed_hz": 49.60769230769231
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "cpu_mean_percent": 11.726941931059518,
+      "cpu_peak_percent": 16.727771989089703
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "native-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 245.91874436191262,
+          "observed_hz": 255.6153846153846
+        },
+        "/tf": {
+          "published_hz": 49.317038164719605,
+          "observed_hz": 50.16923076923077
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "cpu_mean_percent": 14.059521807961309,
+      "cpu_peak_percent": 24.922631070529796
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "standard-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 240.00202373707234,
+          "observed_hz": 249.54615384615386
+        },
+        "/tf": {
+          "published_hz": 48.667077035573,
+          "observed_hz": 49.34615384615385
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "cpu_mean_percent": 21.300590955773767,
+      "cpu_peak_percent": 31.72214187785897
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "standard-2",
+      "measurements": {
+        "/clock": {
+          "published_hz": 130.14385402590108,
+          "observed_hz": 137.97692307692307
+        },
+        "/tf": {
+          "published_hz": 41.6615662290928,
+          "observed_hz": 42.823076923076925
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "cpu_mean_percent": 31.517931123256044,
+      "cpu_peak_percent": 46.90871598174183
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "native-2",
+      "measurements": {
+        "/clock": {
+          "published_hz": 236.23124630831146,
+          "observed_hz": 238.6
+        },
+        "/tf": {
+          "published_hz": 48.612968137293635,
+          "observed_hz": 48.40872871107107
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "cpu_mean_percent": 14.613947676924955,
+      "cpu_peak_percent": 21.334474256497003
+    }
+  ]
+}

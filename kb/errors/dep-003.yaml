@@ -1,0 +1,15 @@
+id: dep-003
+title: Installed launch dependency has the wrong manifest tag
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: build
+severity: warning
+causes:
+  - A known import in an installed launch file is declared with build-only or test-only tags.
+checks:
+  - Compare the launch install rule with the referenced package's manifest tags.
+fixes:
+  - Use the appropriate runtime dependency tag.
+related_rules: [DEP-003]
+links:
+  - https://ros.org/reps/rep-0149.html

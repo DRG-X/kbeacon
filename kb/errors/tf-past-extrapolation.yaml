@@ -1,0 +1,19 @@
+id: tf-past-extrapolation
+title: Past transform extrapolation
+patterns:
+- (?i)Lookup would require extrapolation into the past
+distros:
+- jazzy
+category: tf
+severity: warning
+causes:
+- The requested timestamp predates the oldest usable transform in the buffer.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Check message age, processing delay and clock agreement before extending the cache.
+related_rules:
+- TF-003
+- TIME-004
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/cache.cpp

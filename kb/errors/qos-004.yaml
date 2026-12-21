@@ -1,0 +1,24 @@
+id: qos-004
+title: Publisher liveliness cannot meet a subscription
+patterns:
+- (?i)incompatible QoS.*LIVELINESS
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: qos
+severity: error
+causes:
+- A same-type publisher offers a weaker liveliness kind or a longer lease duration
+  than the subscriber requests. The compatibility table distinguishes policy and lease
+  comparisons.
+checks:
+- ros2 topic info --verbose <topic>
+fixes:
+- Choose compatible liveliness kinds and lease durations that the publisher can maintain.
+related_rules:
+- QOS-004
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html#qos-compatibilities

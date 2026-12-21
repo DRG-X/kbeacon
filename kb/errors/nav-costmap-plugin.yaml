@@ -1,0 +1,17 @@
+id: nav-costmap-plugin
+title: Nav2 costmap layer failed initialization
+patterns:
+- (?i)Failed to initialize costmap plugin
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- A costmap layer failed its initialization routine.
+checks:
+- ros2 node list
+fixes:
+- Inspect the named plugin's exception and verify its parameter namespace and dependencies.
+related_rules: []
+links:
+- https://github.com/ros-navigation/navigation2/blob/c7046550547d382a5186d106b0895eda02485d7c/nav2_costmap_2d/src/costmap_2d_ros.cpp

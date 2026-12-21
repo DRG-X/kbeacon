@@ -1,0 +1,20 @@
+id: tf-future-extrapolation
+title: Future transform extrapolation
+patterns:
+- (?i)Lookup would require extrapolation into the future
+distros:
+- jazzy
+category: tf
+severity: warning
+causes:
+- The requested timestamp is newer than the latest transform available in tf2's buffer.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Compare the message and transform stamps against the same ROS clock, then inspect
+  broadcaster delay.
+related_rules:
+- TF-005
+- TIME-004
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/cache.cpp

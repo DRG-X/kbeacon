@@ -1,0 +1,20 @@
+id: topic-subscribers-timeout
+title: Publisher command did not discover expected subscribers
+patterns:
+- (?i)Timed out waiting for subscribers
+distros:
+- jazzy
+category: connectivity
+severity: warning
+causes:
+- The publisher's wait deadline elapsed before it found the requested count of matching
+  subscribers.
+checks:
+- ros2 topic info --verbose <topic>
+fixes:
+- Verify topic name, message type, domain and QoS against the consuming nodes.
+related_rules:
+- GRAPH-002
+- QOS-001
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2topic/ros2topic/verb/pub.py

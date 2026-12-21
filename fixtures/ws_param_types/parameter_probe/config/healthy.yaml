@@ -1,0 +1,4 @@
+/lab/parameter_probe:
+  ros__parameters:
+    pulse_count: 4
+    period_s: 0.75

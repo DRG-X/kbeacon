@@ -1,0 +1,18 @@
+id: nav-lifecycle-change-state
+title: Nav2 managed node rejected or missed a lifecycle transition
+patterns:
+- (?i)Failed to change state for node
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The requested lifecycle action did not complete on the named managed node.
+checks:
+- ros2 lifecycle get <node>
+fixes:
+- Inspect the node's current state and the transition's error before retrying bringup.
+related_rules:
+- GRAPH-008
+links:
+- https://github.com/ros-navigation/navigation2/blob/c7046550547d382a5186d106b0895eda02485d7c/nav2_lifecycle_manager/src/lifecycle_manager.cpp

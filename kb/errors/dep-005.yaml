@@ -1,0 +1,17 @@
+id: dep-005
+title: The selected rosdep cache cannot resolve a dependency key
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: config
+severity: error
+causes:
+- The dependency key has no definition in the selected rosdep sources.
+- The definition provides no mapping for the selected Ubuntu release.
+checks:
+- Use rosdep resolve with the same ROS distribution and Ubuntu release shown in the finding.
+- Confirm the declaration and the source configuration for the dependency.
+fixes:
+- Correct the dependency key or configure a trusted source that supplies the mapping.
+related_rules: [DEP-005]
+links:
+- https://docs.ros.org/en/rolling/Tutorials/Intermediate/Rosdep.html

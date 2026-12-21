@@ -1,0 +1,15 @@
+id: dep-012
+title: API change listed in the migration catalogue
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: config
+severity: info
+causes:
+- A source API matches a reviewed migration catalogue entry for the explicitly selected distribution pair.
+checks:
+- Follow the upstream release reference and inspect the exact source anchor.
+fixes:
+- Run the migration assistant and verify the target build.
+related_rules: [DEP-012]
+links:
+- https://github.com/ros2/ros2_documentation/blob/aa1ff893b00b7c4b7ee46a89de9c7ae072d7afe4/source/Releases/Release-Jazzy-Jalisco.rst#L546-L553

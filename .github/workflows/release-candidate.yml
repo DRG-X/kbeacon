@@ -1,0 +1,87 @@
+name: Offline release candidate
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  candidate:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       contains(github.event.head_commit.message, '[roslens candidate]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Assemble wheels, ROS source, Action source, and SBOMs
+        run: |
+          uv sync --locked --no-dev --python 3.12
+          npm ci --prefix packages/web --ignore-scripts --no-audit --no-fund
+          npm ci --prefix packages/lens-vscode --ignore-scripts --no-audit --no-fund
+          tools/release/prepare.sh "$RUNNER_TEMP/roslens-candidate"
+          uvx --from cyclonedx-bom==7.3.0 cyclonedx-py environment .venv/bin/python \
+            --output-reproducible --of JSON -o "$RUNNER_TEMP/roslens-candidate/python.cdx.json"
+      - name: Build and check the VSIX
+        run: |
+          npm run build --prefix packages/lens-vscode
+          (
+            cd packages/lens-vscode
+            npm_config_ignore_scripts=true npm exec --yes --package=@vscode/vsce@4.1.1 -- \
+              vsce package --allow-missing-repository --no-dependencies \
+              --baseContentUrl "https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/packages/lens-vscode/" \
+              --baseImagesUrl "https://github.com/$GITHUB_REPOSITORY/raw/$GITHUB_SHA/packages/lens-vscode/" \
+              --out "$RUNNER_TEMP/roslens-candidate/roslens.vsix"
+          )
+          python3 -m zipfile -t "$RUNNER_TEMP/roslens-candidate/roslens.vsix"
+      - name: Build and smoke test the offline Docker image
+        run: |
+          set -o pipefail
+          output="$RUNNER_TEMP/roslens-candidate"
+          context=$(mktemp -d -p "$RUNNER_TEMP")
+          tools/release/wheelhouse.sh "$output" "$context/wheelhouse"
+          docker build --network none -f docker/release.Dockerfile \
+            --build-arg "ROSLENS_REVISION=$GITHUB_SHA" -t roslens-candidate:jazzy "$context"
+          docker run --rm --network none \
+            --mount "type=bind,src=$PWD/fixtures/snapshots/jazzy-fastrtps-healthy.json,dst=/fixture.json,readonly" \
+            roslens-candidate:jazzy doctor --snapshot /fixture.json --json
+          docker run --rm --network none --entrypoint /usr/bin/dpkg-query \
+            roslens-candidate:jazzy -W -f='${Package}\t${Version}\t${Architecture}\t${db:Status-Status}\n' \
+            | python3 tools/release/os_sbom.py --image roslens-candidate:jazzy \
+                --revision "$GITHUB_SHA" --out "$output/ubuntu.cdx.json"
+          docker run --rm --read-only --network none --entrypoint /usr/bin/python3 \
+            --mount "type=bind,src=$PWD/tools/release/image_notices.py,dst=/capture.py,readonly" \
+            roslens-candidate:jazzy -IB /capture.py capture \
+            | python3 tools/release/image_notices.py assemble --fetch \
+                --sbom "$output/ubuntu.cdx.json" --out "$output/image-notices.zip"
+          python3 -m zipfile -t "$output/image-notices.zip"
+          docker image save roslens-candidate:jazzy | gzip -n > "$output/roslens-jazzy.image.tar.gz"
+      - name: Sign and verify the candidate checksums without network
+        run: |
+          curl --proto '=https' --proto-redir '=https' --fail --silent --show-error \
+            --location --max-time 150 --output "$RUNNER_TEMP/cosign" \
+            https://github.com/sigstore/cosign/releases/download/v3.1.6/cosign-linux-amd64
+          printf '%s  %s\n' 318a99ade4156a0c4113aa983b46c0a0830fa7896a096c63121ee47b610a94c6 \
+            "$RUNNER_TEMP/cosign" | sha256sum --check
+          sudo install -m 0755 "$RUNNER_TEMP/cosign" /usr/local/bin/cosign
+          keys=$(mktemp -d -p "$RUNNER_TEMP")
+          export COSIGN_PASSWORD
+          COSIGN_PASSWORD=$(openssl rand -hex 32)
+          cosign generate-key-pair --output-key-prefix "$keys/candidate"
+          cp "$keys/candidate.pub" "$RUNNER_TEMP/roslens-candidate/REHEARSAL-KEY.pub"
+          sudo --preserve-env=COSIGN_PASSWORD unshare --net --setuid "$(id -u)" --setgid "$(id -g)" \
+            tools/release/sign.sh "$RUNNER_TEMP/roslens-candidate" \
+            "$keys/candidate.key" "$keys/candidate.pub"

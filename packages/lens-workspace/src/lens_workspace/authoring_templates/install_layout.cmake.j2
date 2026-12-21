@@ -1,0 +1,21 @@
+foreach(path IN ITEMS
+{% if composable %}
+    "share/ament_index/resource_index/rclcpp_components/{{ package }}"
+{% else %}
+    "lib/{{ package }}/{{ node }}${suffix}"
+{% endif %}
+    "share/{{ package }}/launch/{{ node }}.launch.py"
+{% if with_params %}
+    "share/{{ package }}/config/{{ node }}.yaml"
+{% endif %}
+)
+  if(NOT EXISTS "${prefix}/${path}")
+    message(FATAL_ERROR "Expected installed scaffold file: ${path}")
+  endif()
+endforeach()
+{% if composable %}
+
+if(NOT EXISTS "${prefix}/lib/${component}" AND NOT EXISTS "${prefix}/bin/${component}")
+  message(FATAL_ERROR "Expected installed scaffold component: ${component}")
+endif()
+{% endif %}

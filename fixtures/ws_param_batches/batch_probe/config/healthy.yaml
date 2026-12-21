@@ -1,0 +1,12 @@
+/lab/batch_probe:
+  ros__parameters:
+    timing:
+      pulse_count: 4
+      period_s: 0.75
+      enabled: false
+      mode: manual
+    warmup_s: 2.5
+    qos_overrides:
+      /batch_status:
+        publisher:
+          depth: 7

@@ -1,0 +1,15 @@
+id: perf-008
+title: Observer paused topic sampling
+patterns: []
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: performance
+severity: info
+causes:
+- The observer explicitly demoted a topic after exceeding its own resource budget.
+checks:
+- Review observer monitoring evidence and the topic's on-demand status.
+fixes:
+- Review observer CPU, memory and incoming bandwidth before resuming data sampling.
+related_rules: [PERF-008]
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Topic-Statistics.html

@@ -1,0 +1,46 @@
+[project]
+name = "roslens-workspace"
+version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+dependencies = ["lens-core", "lens-server", "roslens[tui]", "lens-bags", "lens-workspace", "lens-ci", "lens-migrate"]
+
+[dependency-groups]
+dev = [
+  "httpx==0.29.0",
+  "mypy==1.19.1",
+  "pre-commit==4.5.1; python_version >= '3.11'",
+  "pytest==9.0.3",
+  "ruff==0.15.13",
+]
+
+[tool.uv]
+package = false
+
+[tool.uv.sources]
+lens-core = { workspace = true }
+lens-server = { workspace = true }
+roslens = { workspace = true }
+lens-bags = { workspace = true }
+lens-ci = { workspace = true }
+lens-migrate = { workspace = true }
+lens-workspace = { workspace = true }
+
+[tool.uv.workspace]
+members = ["packages/lens-core", "packages/lens-server", "packages/lens-cli", "packages/lens-bags", "packages/lens-workspace", "packages/lens-ci", "packages/lens-migrate"]
+
+[tool.pytest.ini_options]
+testpaths = ["packages/lens-core/tests", "packages/lens-server/tests", "packages/lens-cli/tests", "packages/lens-bags/tests", "packages/lens-workspace/tests", "packages/lens-ci/tests", "packages/lens-migrate/tests", "fixtures/nav2", "tools/release"]
+
+[tool.ruff]
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]
+
+[tool.mypy]
+python_version = "3.10"
+strict = true
+plugins = ["pydantic.mypy"]
+files = ["packages/lens-core/src"]

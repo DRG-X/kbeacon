@@ -1,0 +1,5 @@
+foreach(schema IN ITEMS "msg/StatusSample.msg" "srv/GetStatus.srv" "action/CollectStatus.action")
+  if(NOT EXISTS "${share}/${schema}")
+    message(FATAL_ERROR "Missing installed interface: ${schema}")
+  endif()
+endforeach()

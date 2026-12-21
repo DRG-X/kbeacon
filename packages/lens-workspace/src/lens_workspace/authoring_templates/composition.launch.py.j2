@@ -1,0 +1,31 @@
+"""Launch the registered {{ node }} component in a local container."""
+
+from launch import LaunchDescription
+from launch.substitutions import PathJoinSubstitution
+from launch_ros.actions import ComposableNodeContainer
+from launch_ros.descriptions import ComposableNode
+from launch_ros.substitutions import FindPackageShare
+
+
+def generate_launch_description():
+    """Describe the container and its component configuration."""
+    parameters = PathJoinSubstitution([
+        FindPackageShare('{{ package }}'), 'config', '{{ node }}.yaml',
+    ])
+    return LaunchDescription([
+        ComposableNodeContainer(
+            package='rclcpp_components',
+            executable='component_container',
+            name='{{ node }}_container',
+            namespace='{{ namespace }}',
+            composable_node_descriptions=[
+                ComposableNode(
+                    package='{{ package }}',
+                    plugin='{{ package }}::{{ node_class }}',
+                    name='{{ node }}',
+                    namespace='{{ namespace }}',
+                    parameters=[parameters],
+                ),
+            ],
+        ),
+    ])

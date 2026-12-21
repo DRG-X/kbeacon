@@ -1,0 +1,17 @@
+id: nav-progress-checker-id-invalid
+title: Nav2 FollowPath references an unknown progress checker
+patterns:
+- (?i)FollowPath called with progress_checker name
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The configured controller server does not have the named progress checker.
+checks:
+- ros2 param get /controller_server progress_checker_plugins
+fixes:
+- Correct the action's checker ID or configure the expected checker plugin.
+related_rules: []
+links:
+- https://github.com/ros-navigation/navigation2/blob/c7046550547d382a5186d106b0895eda02485d7c/nav2_controller/src/controller_server.cpp

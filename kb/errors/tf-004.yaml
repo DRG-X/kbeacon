@@ -1,0 +1,23 @@
+id: tf-004
+title: Child frame has conflicting parents
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: tf
+severity: error
+causes:
+- The observer captured multiple distinct parent IDs for the same child. TF topics
+  do not include a broadcaster node identity, so the rule does not attribute the conflict
+  to a node.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Review launch configuration and ensure the child frame is assigned one stable parent.
+related_rules:
+- TF-004
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Tf2.html

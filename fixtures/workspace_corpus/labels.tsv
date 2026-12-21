@@ -1,0 +1,62 @@
+# file	kind	anchor	resolve (a leading ? denotes a dynamic source expression)
+camera.py	node_class	class Camera	Camera
+camera.py	node	super().__init__("front_camera")	front_camera
+camera.py	publisher	self.create_publisher(Image	/front/image
+camera.py	timer	self.create_timer(0.05	0.05
+wheels.py	node_class	class WheelControl	WheelControl
+wheels.py	node	super().__init__(node_name="wheel_control")	wheel_control
+wheels.py	subscriber	self.create_subscription(	/base/cmd_vel
+wheels.py	parameter	self.declare_parameter("wheel_radius"	wheel_radius
+recovery.py	node	create_node("recovery")	recovery
+recovery.py	callback_group	MutuallyExclusiveCallbackGroup()	MutuallyExclusiveCallbackGroup
+recovery.py	client	node.create_client(Trigger	?route
+recovery.py	service	node.create_service(Trigger	/recover
+mission.py	node_class	class Mission	Mission
+mission.py	node	super().__init__("mission")	mission
+mission.py	action_client	ActionClient(self	/number_source
+mission.py	action_server	ActionServer(self	/mission
+localization.py	node	Node("localization")	localization
+localization.py	tf_buffer	Buffer()	Buffer
+localization.py	tf_listener	TransformListener(buffer	TransformListener
+localization.py	tf_lookup	buffer.lookup_transform("map"	map
+frames.py	node	create_node("frames")	frames
+frames.py	tf_broadcaster	TransformBroadcaster(node)	TransformBroadcaster
+frames.py	tf_broadcaster	StaticTransformBroadcaster(node)	StaticTransformBroadcaster
+synchronizer.py	node	Node("synchronizer")	synchronizer
+synchronizer.py	subscriber	filters.Subscriber(node, LaserScan, "/front/scan")	/front/scan
+synchronizer.py	subscriber	filters.Subscriber(node, LaserScan, "/rear/scan")	/rear/scan
+synchronizer.py	executor	MultiThreadedExecutor(num_threads	MultiThreadedExecutor
+override.py	node_class	class Override	Override
+override.py	node	super().__init__("override")	override
+override.py	parameter	self.declare_parameter("output_topic"	output_topic
+override.py	parameter	self.get_parameter("output_topic")	output_topic
+override.py	publisher	self.create_publisher(String	?configured.value
+cpp_camera.cpp	node_class	class RearCamera	RearCamera
+cpp_camera.cpp	node	rclcpp::Node("rear_camera")	rear_camera
+cpp_camera.cpp	publisher	this->create_publisher<sensor_msgs::msg::Image>	/rear/image
+cpp_camera.cpp	timer	create_wall_timer(std::chrono::milliseconds(400)	?std::chrono::milliseconds(400)
+cpp_lifecycle.cpp	node_class	class DriveState	DriveState
+cpp_lifecycle.cpp	node	rclcpp_lifecycle::LifecycleNode("drive_state")	drive_state
+cpp_lifecycle.cpp	subscriber	create_subscription<geometry_msgs::msg::Twist>	/drive/cmd
+cpp_lifecycle.cpp	parameter	declare_parameter<double>	track_width
+cpp_services.cpp	node	std::make_shared<rclcpp::Node>	power_service
+cpp_services.cpp	client	node->create_client<Trigger>	/battery/status
+cpp_services.cpp	service	node->create_service<Trigger>	/battery/reset
+cpp_actions.cpp	node	std::make_shared<rclcpp::Node>	sequence
+cpp_actions.cpp	action_client	rclcpp_action::create_client<Sequence>	/remote_sequence
+cpp_actions.cpp	action_server	rclcpp_action::create_server<Sequence>	/local_sequence
+cpp_transforms.cpp	tf_buffer	buffer(node->get_clock())	buffer
+cpp_transforms.cpp	tf_listener	listener(buffer)	listener
+cpp_transforms.cpp	tf_broadcaster	sender(node)	sender
+cpp_transforms.cpp	tf_broadcaster	fixed_sender(node)	fixed_sender
+cpp_transforms.cpp	tf_lookup	buffer.lookupTransform("odom"	odom
+cpp_concurrency.cpp	node	std::make_shared<rclcpp::Node>	concurrent_observer
+cpp_concurrency.cpp	callback_group	node->create_callback_group	?rclcpp::CallbackGroupType::Reentrant
+cpp_concurrency.cpp	subscriber	node->create_subscription<std_msgs::msg::String>	/events
+cpp_concurrency.cpp	executor	executor;	executor
+cpp_components.cpp	node_class	class Relay	Relay
+cpp_components.cpp	node	rclcpp::Node("relay", options)	relay
+cpp_components.cpp	publisher	create_publisher<std_msgs::msg::String>	/relayed
+cpp_components.cpp	component	RCLCPP_COMPONENTS_REGISTER_NODE(demo::Relay)	demo::Relay
+cpp_scan_filter.cpp	subscriber	subscription(	/scan
+cpp_scan_filter.cpp	parameter	node->get_parameter("selected_source")	selected_source

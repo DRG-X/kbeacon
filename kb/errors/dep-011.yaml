@@ -1,0 +1,16 @@
+id: dep-011
+title: Parameter YAML conflicts with a declared numeric type
+patterns: []
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: config
+severity: warning
+causes:
+- The numeric value in an exact ROS parameter YAML section differs from the node's declared integer or double type.
+checks:
+- Check explicit Parameter.Type.INTEGER and Parameter.Type.DOUBLE declarations even when there is no numeric default.
+- Compare the YAML literal with the cited parameter declaration and node namespace.
+fixes:
+- Express the YAML value using the declared numeric type or review the declaration when changing the parameter contract.
+related_rules: [DEP-011]
+links:
+- https://github.com/ros2/rcl/tree/fbd246ef4f1ab46913aab5385f80dc1be1096c63/rcl_yaml_param_parser

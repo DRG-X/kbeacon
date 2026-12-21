@@ -1,0 +1,22 @@
+id: time-001
+title: Nodes use mixed clock settings
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: time
+severity: error
+causes:
+- Observed parameter values show use_sim_time enabled on at least one node and disabled
+  on another. Nodes with unknown or contradictory settings are excluded from the evidence.
+checks:
+- ros2 param get <node> use_sim_time
+fixes:
+- Use consistent clock settings across nodes exchanging stamped data.
+related_rules:
+- TIME-001
+links:
+- https://design.ros2.org/articles/clock_and_time.html

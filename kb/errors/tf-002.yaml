@@ -1,0 +1,22 @@
+id: tf-002
+title: Message frame ID is missing from TF
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: tf
+severity: error
+causes:
+- A nonempty frame_id from a monitored header does not occur as a child or parent
+  in the captured TF graph. The evidence names the topics where the frame ID was observed.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Verify the frame spelling and make the corresponding transform chain available.
+related_rules:
+- TF-002
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Tf2.html

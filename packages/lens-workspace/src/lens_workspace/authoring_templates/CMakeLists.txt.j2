@@ -1,0 +1,64 @@
+cmake_minimum_required(VERSION 3.16)
+project({{ package }})
+
+find_package(ament_cmake REQUIRED)
+find_package(rclcpp REQUIRED)
+{% if action %}
+find_package(rclcpp_action REQUIRED)
+{% endif %}
+{% if lifecycle %}
+find_package(rclcpp_lifecycle REQUIRED)
+{% endif %}
+{% if composable %}
+find_package(rclcpp_components REQUIRED)
+{% endif %}
+find_package({{ interface_package }} REQUIRED)
+
+{% if composable %}
+add_library({{ node }} SHARED src/{{ source }}.cpp)
+{% else %}
+add_executable({{ node }} src/{{ source }}.cpp)
+{% endif %}
+target_compile_features({{ node }} PRIVATE cxx_std_17)
+target_link_libraries({{ node }} PRIVATE
+  rclcpp::rclcpp
+{% if action %}
+  rclcpp_action::rclcpp_action
+{% endif %}
+{% if lifecycle %}
+  rclcpp_lifecycle::rclcpp_lifecycle
+{% endif %}
+{% if composable %}
+  rclcpp_components::component
+{% endif %}
+  {{ interface_package }}::{{ interface_package }}__rosidl_typesupport_cpp
+)
+
+{% if composable %}
+rclcpp_components_register_nodes({{ node }} "{{ package }}::{{ node_class }}")
+install(TARGETS {{ node }}
+  ARCHIVE DESTINATION lib
+  LIBRARY DESTINATION lib
+  RUNTIME DESTINATION bin
+)
+{% else %}
+install(TARGETS {{ node }} DESTINATION lib/${PROJECT_NAME})
+{% endif %}
+install(DIRECTORY {{ 'launch config' if with_params else 'launch' }} DESTINATION share/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  enable_testing()
+  add_test(
+    NAME scaffold_install_layout
+    COMMAND ${CMAKE_COMMAND}
+      "-Dprefix=${CMAKE_INSTALL_PREFIX}"
+{% if composable %}
+      "-Dcomponent=$<TARGET_FILE_NAME:{{ node }}>"
+{% else %}
+      "-Dsuffix=${CMAKE_EXECUTABLE_SUFFIX}"
+{% endif %}
+      -P "${CMAKE_CURRENT_SOURCE_DIR}/{{ test_layout }}/install_layout.cmake"
+  )
+endif()
+
+ament_package()

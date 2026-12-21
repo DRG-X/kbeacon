@@ -1,0 +1,15 @@
+id: net-003
+title: Discovery range restricts the paired graph
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: network
+severity: warning
+causes:
+  - The local or paired environment disables discovery, limits discovery to localhost, or contains an unrecognized discovery range. An explicit static peer list is surfaced by count.
+checks:
+  - Check ROS_AUTOMATIC_DISCOVERY_RANGE, ROS_STATIC_PEERS and, on Humble and Jazzy, ROS_LOCALHOST_ONLY.
+fixes:
+  - Align the settings with the intended connectivity. Jazzy honors legacy localhost before the newer settings.
+related_rules: [NET-003]
+links:
+  - https://docs.ros.org/en/jazzy/Tutorials/Advanced/Improved-Dynamic-Discovery.html

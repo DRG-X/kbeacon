@@ -1,0 +1,4 @@
+/lab/name_probe:
+  ros__parameters:
+    pulse_count: 4
+    use_sim_time: false

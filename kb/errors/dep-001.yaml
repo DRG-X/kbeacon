@@ -1,0 +1,15 @@
+id: dep-001
+title: ROS package referenced without a manifest dependency
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: build
+severity: error
+causes:
+  - A known ROS import or include has no dependency declaration in the containing package.
+checks:
+  - Compare the anchored reference with dependency tags in package.xml.
+fixes:
+  - Declare the required package using the tag appropriate to its role.
+related_rules: [DEP-001]
+links:
+  - https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Rosdep.html

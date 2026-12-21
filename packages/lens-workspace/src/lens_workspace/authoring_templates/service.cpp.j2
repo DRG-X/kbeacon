@@ -1,0 +1,84 @@
+{% if service_client %}
+#include <chrono>
+#include <cstdint>
+{% endif %}
+#include <memory>
+{% if service_client %}
+#include <optional>
+#include <stdexcept>
+{% endif %}
+
+#include "rclcpp/rclcpp.hpp"
+#include "std_srvs/srv/trigger.hpp"
+
+class {{ node_class }} : public rclcpp::Node
+{
+public:
+  {{ node_class }}()
+  : Node("{{ node }}")
+  {
+{% if service_client %}
+    const auto period_ms = declare_parameter<std::int64_t>("{{ period_key }}", {{ period_ms }});
+    if (period_ms <= 0) {
+      throw std::invalid_argument("{{ period_key }} must be positive");
+    }
+    client_ = create_client<std_srvs::srv::Trigger>("ready");
+    timer_ = create_wall_timer(std::chrono::milliseconds(period_ms), [this]() {check_ready();});
+{% else %}
+    using std_srvs::srv::Trigger;
+    service_ = create_service<std_srvs::srv::Trigger>(
+      "ready", [](const Trigger::Request::SharedPtr, Trigger::Response::SharedPtr response) {
+        response->success = true;
+        response->message = "ready";
+      });
+{% endif %}
+  }
+
+private:
+{% if service_client %}
+  using ReadyClient = rclcpp::Client<std_srvs::srv::Trigger>;
+  using Clock = std::chrono::steady_clock;
+
+  void check_ready()
+  {
+    const auto now = Clock::now();
+    if (pending_) {
+      if (now < deadline_) {
+        return;
+      }
+      client_->remove_pending_request(*pending_);
+      pending_.reset();
+      RCLCPP_WARN(get_logger(), "Ready service request timed out");
+    }
+    if (client_->service_is_ready()) {
+      const auto sent = client_->async_send_request(
+        std::make_shared<std_srvs::srv::Trigger::Request>(),
+        [this](ReadyClient::SharedFuture reply) {
+          pending_.reset();
+          if (reply.get()->success) {
+            RCLCPP_INFO(get_logger(), "Ready service confirmed");
+          } else {
+            RCLCPP_WARN(get_logger(), "Ready service reported failure");
+          }
+        });
+      pending_ = sent.request_id;
+      deadline_ = now + std::chrono::seconds(2);
+    }
+  }
+
+  ReadyClient::SharedPtr client_;
+  rclcpp::TimerBase::SharedPtr timer_;
+  std::optional<std::int64_t> pending_;
+  Clock::time_point deadline_;
+{% else %}
+  rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr service_;
+{% endif %}
+};
+
+int main(int argc, char ** argv)
+{
+  rclcpp::init(argc, argv);
+  rclcpp::spin(std::make_shared<{{ node_class }}>());
+  rclcpp::shutdown();
+  return 0;
+}

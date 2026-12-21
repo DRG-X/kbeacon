@@ -1,0 +1,32 @@
+"""Launch {{ node }} from the {{ package }} package."""
+
+from launch import LaunchDescription
+{% if with_params %}
+from launch.substitutions import PathJoinSubstitution
+{% endif %}
+from launch_ros.actions import {{ 'LifecycleNode' if lifecycle else 'Node' }}
+{% if with_params %}
+from launch_ros.substitutions import FindPackageShare
+{% endif %}
+
+
+def generate_launch_description():
+    """Describe the node and its local configuration."""
+{% if with_params %}
+    parameters = PathJoinSubstitution([
+        FindPackageShare('{{ package }}'), 'config', '{{ node }}.yaml',
+    ])
+{% endif %}
+    return LaunchDescription([
+        {{ 'LifecycleNode' if lifecycle else 'Node' }}(
+            package='{{ package }}',
+            executable='{{ node }}',
+            name='{{ node }}',
+{% if namespace or lifecycle %}
+            namespace='{{ namespace }}',
+{% endif %}
+{% if with_params %}
+            parameters=[parameters],
+{% endif %}
+        ),
+    ])

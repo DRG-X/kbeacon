@@ -1,0 +1,24 @@
+id: qos-005
+title: Reliable large sensor messages use substantial bandwidth
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: qos
+severity: warning
+causes:
+- Observed reliable sensor publishers account for measurements beyond both configured
+  size and bandwidth limits. Defaults are 65,536 bytes per message and 1,000,000 bytes
+  per second. Retransmissions may impose extra traffic.
+checks:
+- ros2 topic bw <topic>
+fixes:
+- Consider the sensor-data QoS profile if consumers can tolerate occasional loss,
+  and measure the result before changing delivery requirements.
+related_rules:
+- QOS-005
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html#qos-compatibilities

@@ -1,0 +1,182 @@
+[
+  {
+    "id": "fault-01",
+    "scenario": "qos_001",
+    "question": "Why is /fixture_qos silent?",
+    "expected": "QOS-001"
+  },
+  {
+    "id": "fault-02",
+    "scenario": "qos_001",
+    "question": "Explain QOS-001",
+    "expected": "QOS-001"
+  },
+  {
+    "id": "fault-03",
+    "scenario": "qos_001",
+    "question": "Check QoS on /fixture_qos",
+    "expected": "QOS-001"
+  },
+  {
+    "id": "fault-04",
+    "scenario": "qos_001",
+    "question": "Why can the two endpoints on /fixture_qos not connect?",
+    "expected": "QOS-001"
+  },
+  {
+    "id": "fault-05",
+    "scenario": "qos_001",
+    "question": "Tell me about the /fixture_qos reliability mismatch",
+    "expected": "QOS-001"
+  },
+  {
+    "id": "fault-06",
+    "scenario": "qos_001",
+    "question": "What was observed on /fixture_qos?",
+    "expected": "QOS-001"
+  },
+  {
+    "id": "fault-07",
+    "scenario": "qos_001",
+    "question": "Compare endpoint policies for /fixture_qos",
+    "expected": "QOS-001"
+  },
+  {
+    "id": "fault-08",
+    "scenario": "qos_001",
+    "question": "What happened to /fixture_qos?",
+    "expected": "QOS-001"
+  },
+  {
+    "id": "fault-09",
+    "scenario": "qos_001",
+    "question": "Show evidence for QOS-001 on /fixture_qos",
+    "expected": "QOS-001"
+  },
+  {
+    "id": "fault-10",
+    "scenario": "qos_001",
+    "question": "Analyze /fixture_qos",
+    "expected": "QOS-001"
+  },
+  {
+    "id": "unknown-01",
+    "scenario": "qos_001",
+    "question": "/absent_camera is silent",
+    "expected": null
+  },
+  {
+    "id": "unknown-02",
+    "scenario": "qos_001",
+    "question": "Is /unused_lidar publishing?",
+    "expected": null
+  },
+  {
+    "id": "unknown-03",
+    "scenario": "qos_001",
+    "question": "What happened to /not_observed?",
+    "expected": null
+  },
+  {
+    "id": "unknown-04",
+    "scenario": "qos_001",
+    "question": "Inspect /missing_drive",
+    "expected": null
+  },
+  {
+    "id": "unknown-05",
+    "scenario": "qos_001",
+    "question": "Why did /lost_station stop?",
+    "expected": null
+  },
+  {
+    "id": "unknown-06",
+    "scenario": "qos_001",
+    "question": "Show the status of /none_here",
+    "expected": null
+  },
+  {
+    "id": "unknown-07",
+    "scenario": "qos_001",
+    "question": "Is /unseen_mapper healthy?",
+    "expected": null
+  },
+  {
+    "id": "unknown-08",
+    "scenario": "qos_001",
+    "question": "Check /camera_aux",
+    "expected": null
+  },
+  {
+    "id": "unknown-09",
+    "scenario": "qos_001",
+    "question": "Does /other_fixture exist?",
+    "expected": null
+  },
+  {
+    "id": "unknown-10",
+    "scenario": "qos_001",
+    "question": "Investigate /outside_source",
+    "expected": null
+  },
+  {
+    "id": "healthy-01",
+    "scenario": "healthy",
+    "question": "Are there active findings?",
+    "expected": null
+  },
+  {
+    "id": "healthy-02",
+    "scenario": "healthy",
+    "question": "Why would /chatter fail?",
+    "expected": null
+  },
+  {
+    "id": "healthy-03",
+    "scenario": "healthy",
+    "question": "Check observed health",
+    "expected": null
+  },
+  {
+    "id": "healthy-04",
+    "scenario": "healthy",
+    "question": "Explain QOS-001",
+    "expected": null
+  },
+  {
+    "id": "healthy-05",
+    "scenario": "healthy",
+    "question": "What is wrong?",
+    "expected": null
+  },
+  {
+    "id": "healthy-06",
+    "scenario": "healthy",
+    "question": "Is /chatter incompatible?",
+    "expected": null
+  },
+  {
+    "id": "healthy-07",
+    "scenario": "healthy",
+    "question": "Do we have a QoS finding?",
+    "expected": null
+  },
+  {
+    "id": "healthy-08",
+    "scenario": "healthy",
+    "question": "Inspect /listener",
+    "expected": null
+  },
+  {
+    "id": "healthy-09",
+    "scenario": "healthy",
+    "question": "Inspect /talker",
+    "expected": null
+  },
+  {
+    "id": "healthy-10",
+    "scenario": "healthy",
+    "question": "Summarize the graph health",
+    "expected": null
+  }
+]

@@ -1,0 +1,15 @@
+id: net-001
+title: ROS domain cannot be shared
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: network
+severity: warning
+causes:
+  - A configured domain falls outside 0–232, a default port collides with the observed Linux ephemeral range, or the two paired domains differ.
+checks:
+  - Compare ROS_DOMAIN_ID and the host's ephemeral port range. Check vendor-specific port mappings on custom profiles.
+fixes:
+  - Align the domain when discovery is expected and choose values appropriate for both hosts.
+related_rules: [NET-001]
+links:
+  - https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Domain-ID.html

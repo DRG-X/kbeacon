@@ -1,0 +1,24 @@
+id: time-002
+title: Simulation time has no clock publisher
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: time
+severity: error
+causes:
+- An observed node has use_sim_time enabled and the graph reports no
+  rosgraph_msgs/msg/Clock publisher on /clock. The finding requires known clock
+  topic state and lists other publisher types when observed.
+checks:
+- ros2 topic info --verbose /clock
+fixes:
+- Start the simulator or clock bridge when using simulated time, or configure system
+  time when it is intended.
+related_rules:
+- TIME-002
+links:
+- https://design.ros2.org/articles/clock_and_time.html

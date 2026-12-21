@@ -1,0 +1,86 @@
+"""{{ 'Request a Fibonacci sequence asynchronously' if action_client else 'Compute bounded Fibonacci sequences' }}."""
+
+{% if action_client %}
+from action_msgs.msg import GoalStatus
+{% endif %}
+from example_interfaces.action import Fibonacci
+import rclpy
+from rclpy.action import {{ 'ActionClient' if action_client else 'ActionServer, GoalResponse' }}
+from rclpy.executors import ExternalShutdownException
+from rclpy.node import Node
+
+
+class {{ node_class }}(Node):
+    """{{ 'Send one computation goal after discovery' if action_client else 'Serve local arithmetic goals' }}."""
+
+    def __init__(self):
+        """Register the action endpoint."""
+        super().__init__('{{ node }}')
+{% if action_client %}
+        period_ms = self.declare_parameter('{{ period_key }}', {{ period_ms }}).value
+        if type(period_ms) is not int or period_ms <= 0:
+            raise ValueError('{{ period_key }} must be a positive integer')
+        self._action = ActionClient(self, Fibonacci, 'fibonacci')
+        self._timer = self.create_timer(period_ms / 1000.0, self._send_goal)
+
+    def _send_goal(self):
+        if self._action.server_is_ready():
+            self._timer.cancel()
+            request = self._action.send_goal_async(Fibonacci.Goal(order=8))
+            request.add_done_callback(self._goal_response)
+
+    def _goal_response(self, future):
+        goal = future.result()
+        if goal.accepted:
+            goal.get_result_async().add_done_callback(self._result)
+        else:
+            self.get_logger().warning('Fibonacci goal was rejected')
+
+    def _result(self, future):
+        reply = future.result()
+        if reply.status == GoalStatus.STATUS_SUCCEEDED:
+            sequence = ','.join(map(str, reply.result.sequence))
+            self.get_logger().info(f'Fibonacci result: {sequence}')
+        else:
+            self.get_logger().warning('Fibonacci action did not succeed')
+{% else %}
+        self._action = ActionServer(
+            self, Fibonacci, 'fibonacci', self._execute,
+            goal_callback=self._goal_response,
+            result_timeout=5,
+        )
+
+    def _goal_response(self, goal):
+        if 0 <= goal.order <= 20:
+            return GoalResponse.ACCEPT
+        return GoalResponse.REJECT
+
+    def _execute(self, handle):
+        values = [0, 1]
+        for _ in range(2, handle.request.order + 1):
+            values.append(values[-2] + values[-1])
+        sequence = values[:handle.request.order + 1]
+        handle.publish_feedback(Fibonacci.Feedback(sequence=sequence))
+        handle.succeed()
+        return Fibonacci.Result(sequence=sequence)
+{% endif %}
+
+    def destroy_node(self):
+        """Release the action endpoint before its node."""
+        self._action.destroy()
+        return super().destroy_node()
+
+
+def main(args=None):
+    """Run the node and release its ROS resources on shutdown."""
+    rclpy.init(args=args)
+    node = None
+    try:
+        node = {{ node_class }}()
+        rclpy.spin(node)
+    except (KeyboardInterrupt, ExternalShutdownException):
+        pass
+    finally:
+        if node is not None:
+            node.destroy_node()
+        rclpy.try_shutdown()

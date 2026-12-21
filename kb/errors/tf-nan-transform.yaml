@@ -1,0 +1,20 @@
+id: tf-nan-transform
+title: Transform contains an invalid numeric value
+patterns:
+- (?i)TF_NAN_INPUT
+distros:
+- jazzy
+category: tf
+severity: error
+causes:
+- At least one input translation or rotation component was NaN, so tf2 rejected the
+  transform.
+checks:
+- ros2 topic echo --once /tf
+fixes:
+- Trace the affected component to its producer and validate numerical inputs before
+  publishing.
+related_rules:
+- TF-002
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/buffer_core.cpp

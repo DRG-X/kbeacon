@@ -1,0 +1,18 @@
+id: component-plugin-class-absent
+title: Component library does not expose the requested plugin class
+patterns:
+- (?i)Failed to find class with the requested plugin name
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- Libraries were queried but the requested class factory was not registered.
+checks:
+- ros2 component types
+fixes:
+- Compare the fully qualified class name with the component export macro and ament
+  registration.
+related_rules: []
+links:
+- https://github.com/ros2/rclcpp/blob/a40ddea4f38672f1e2c27cf8b497f2d80754f3dd/rclcpp_components/src/component_manager.cpp

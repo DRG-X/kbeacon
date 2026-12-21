@@ -1,0 +1,24 @@
+id: log-002
+title: ROS log volume or repetition exceeds its limit
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: logs
+severity: warning
+causes:
+- The observer sees more than 50 log lines per second or the same message more than
+  20 times per second by default. The evidence records the window and lists repeated
+  messages and sources when applicable.
+checks:
+- ros2 node list
+fixes:
+- Investigate emitters and correct the recurring condition. Throttle repetitive logs
+  where appropriate.
+related_rules:
+- LOG-002
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Logging.html

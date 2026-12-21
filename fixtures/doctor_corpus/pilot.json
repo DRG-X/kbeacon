@@ -1,0 +1,63 @@
+[
+  {
+    "id": "ros2-demos-jazzy-healthy",
+    "snapshot": "../snapshots/jazzy-fastrtps-healthy.json",
+    "upstream": "https://github.com/ros2/demos",
+    "capture_revision": "c2591a89546732232741bc86ef0cb9b709f0ab72",
+    "public_stack": true,
+    "labels": []
+  },
+  {
+    "id": "qos-fault-control",
+    "snapshot": "../snapshots/jazzy-fastrtps-qos_001.json",
+    "upstream": "../ws_faults/QOS-001/",
+    "capture_revision": "c2591a89546732232741bc86ef0cb9b709f0ab72",
+    "public_stack": false,
+    "labels": [
+      {
+        "rule_id": "QOS-001",
+        "entities": [
+          "/fixture_qos",
+          "/fixture_qos_publisher",
+          "/fixture_qos_subscriber"
+        ],
+        "classification": "confirmed",
+        "reason": "The publisher offers BEST_EFFORT while the subscription requests RELIABLE."
+      }
+    ]
+  },
+  {
+    "id": "nav2-configured-turtlebot3-jazzy",
+    "snapshot": "nav2.snapshot.json",
+    "upstream": "https://github.com/ros-navigation/navigation2",
+    "capture_revision": "f4b126b",
+    "public_stack": true,
+    "labels": [
+      {
+        "rule_id": "GRAPH-007",
+        "entities": [
+          "/bt_navigator_navigate_to_pose_rclcpp_node"
+        ],
+        "classification": "benign",
+        "reason": "Helper parameter service timed out while the staged NavigateToPose mission succeeded."
+      },
+      {
+        "rule_id": "GRAPH-007",
+        "entities": [
+          "/bt_navigator_navigate_through_poses_rclcpp_node"
+        ],
+        "classification": "benign",
+        "reason": "Helper parameter service timed out while the staged NavigateToPose mission succeeded."
+      },
+      {
+        "rule_id": "GRAPH-008",
+        "entities": [
+          "/fromLL",
+          "/waypoint_follower"
+        ],
+        "classification": "benign",
+        "reason": "The pose navigation profile did not use the optional GPS conversion service."
+      }
+    ]
+  }
+]

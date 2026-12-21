@@ -1,0 +1,18 @@
+id: nav-planner-global-plugin
+title: Nav2 global planner plugin could not initialize
+patterns:
+- (?i)Failed to create global planner
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The planner server could not instantiate a configured global planner plugin.
+checks:
+- ros2 param get /planner_server planner_plugins
+fixes:
+- Check plugin IDs, exported class names and the detailed exception for unavailable
+  dependencies.
+related_rules: []
+links:
+- https://github.com/ros-navigation/navigation2/blob/c7046550547d382a5186d106b0895eda02485d7c/nav2_planner/src/planner_server.cpp

@@ -1,0 +1,15 @@
+id: dep-002
+title: Unreferenced ROS interface dependency
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: build
+severity: info
+causes:
+  - A Python package declares a ROS interface dependency with no observed direct use.
+checks:
+  - Review the anchored exec_depend tag and check the package for indirect or deployment-specific uses.
+fixes:
+  - Remove the declaration after confirming the interface package is unused.
+related_rules: [DEP-002]
+links:
+  - https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Rosdep.html

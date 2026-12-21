@@ -1,0 +1,27 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "roslens"
+version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+description = "Read-only ROS 2 diagnostics command line"
+requires-python = ">=3.10"
+dependencies = ["lens-core", "lens-server", "websockets==16.1", "mcp==1.30.0"]
+
+[project.optional-dependencies]
+bag = ["lens-bags"]
+workspace = ["lens-workspace"]
+ci = ["lens-ci"]
+migrate = ["lens-migrate"]
+tui = ["textual==8.2.8"]
+
+[project.scripts]
+lens = "lens_cli.main:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lens_cli"]
+
+[tool.hatch.build.targets.wheel.hooks.custom]

@@ -1,0 +1,20 @@
+id: tf-old-data
+title: Transform arrived outside retained history
+patterns:
+- (?i)TF_OLD_DATA
+distros:
+- jazzy
+category: tf
+severity: warning
+causes:
+- The transform cache rejected data older than what it retains for this child frame.
+checks:
+- ros2 run tf2_ros tf2_monitor <parent_frame> <child_frame>
+fixes:
+- Check for stale replay samples, clock jumps or a broadcaster using a different clock
+  source.
+related_rules:
+- TIME-004
+- TF-003
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/buffer_core.cpp

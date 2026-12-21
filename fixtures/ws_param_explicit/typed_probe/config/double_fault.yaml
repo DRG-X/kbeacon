@@ -1,0 +1,4 @@
+/lab/typed_probe:
+  ros__parameters:
+    ticks: 4
+    gain: 1

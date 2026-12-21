@@ -1,0 +1,25 @@
+id: qos-003
+title: Publisher deadline exceeds the subscription deadline
+patterns:
+- (?i)incompatible QoS.*DEADLINE
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: qos
+severity: error
+causes:
+- A subscription requests a shorter deadline than a same-type publisher offers on
+  its topic. Unknown/default durations stay unknown. A measured explicit infinite
+  publisher duration is incompatible with a finite request.
+checks:
+- ros2 topic info --verbose <topic>
+fixes:
+- Relax the subscription deadline or configure a publisher deadline that satisfies
+  the request and reflects the publishing cadence.
+related_rules:
+- QOS-003
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html#qos-compatibilities

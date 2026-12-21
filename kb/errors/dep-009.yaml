@@ -1,0 +1,17 @@
+id: dep-009
+title: ROS resource directory has no visible install rule
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: build
+severity: warning
+causes:
+  - An ament package contains ROS resources without a visible install declaration to its share directory.
+checks:
+  - Compare the source directory with the installed package share tree.
+  - Check literal CMake install commands or the setuptools setup call for a data_files declaration.
+fixes:
+  - Install the resources under the package share directory.
+related_rules: [DEP-009]
+links:
+  - https://docs.ros.org/en/jazzy/How-To-Guides/Ament-CMake-Documentation.html
+  - https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Launch/Launch-system.html

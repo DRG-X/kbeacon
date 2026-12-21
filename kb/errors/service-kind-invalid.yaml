@@ -1,0 +1,19 @@
+id: service-kind-invalid
+title: Supplied interface is not a service
+patterns:
+- (?i)The passed type is not a service
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- A non-service interface was passed to a command that expects a service request and
+  response type.
+checks:
+- ros2 service type <service>
+fixes:
+- Look up the discovered service's interface type and use its service declaration.
+related_rules:
+- GRAPH-008
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2service/ros2service/verb/call.py

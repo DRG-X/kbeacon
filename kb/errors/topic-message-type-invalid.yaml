@@ -1,0 +1,18 @@
+id: topic-message-type-invalid
+title: Topic message type cannot be imported
+patterns:
+- (?i)The passed message type is invalid
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The named message type was not importable in the CLI environment.
+checks:
+- ros2 interface show <interface>
+fixes:
+- Verify the package/msg/Type spelling and source the overlay containing the installed
+  interface.
+related_rules: []
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2topic/ros2topic/verb/echo.py

@@ -1,0 +1,183 @@
+{
+  "name": "roslens-vscode",
+  "displayName": "RosLens",
+  "description": "Read ROS 2 graph evidence and source anchors inside VS Code.",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "private": true,
+  "publisher": "roslens-private",
+  "engines": {
+    "vscode": "^1.95.0"
+  },
+  "extensionKind": [
+    "workspace"
+  ],
+  "main": "./dist/packages/lens-vscode/src/extension.js",
+  "files": [
+    "dist/",
+    "media/",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "activationEvents": [
+    "onLanguage:python",
+    "onLanguage:cpp",
+    "onLanguage:c",
+    "workspaceContains:**/CMakeLists.txt"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": false,
+      "description": "RosLens reads source files through the local tools in a trusted workspace."
+    },
+    "virtualWorkspaces": false
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json && npm run build:editor-copilot --prefix ../web",
+    "test": "npm run build && node --test test/*.test.cjs"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.95.0",
+    "typescript": "5.9.3"
+  },
+  "contributes": {
+    "commands": [
+      {
+        "command": "roslens.connect",
+        "title": "RosLens: Connect"
+      },
+      {
+        "command": "roslens.setToken",
+        "title": "RosLens: Set Server Token"
+      },
+      {
+        "command": "roslens.clearToken",
+        "title": "RosLens: Clear Server Token"
+      },
+      {
+        "command": "roslens.runDoctor",
+        "title": "RosLens: Run Doctor"
+      },
+      {
+        "command": "roslens.showLiveGraph",
+        "title": "RosLens: Show Live Graph"
+      },
+      {
+        "command": "roslens.openFinding",
+        "title": "RosLens: Open Finding"
+      },
+      {
+        "command": "roslens.explainSelection",
+        "title": "RosLens: Explain Selection"
+      },
+      {
+        "command": "roslens.openCopilot",
+        "title": "RosLens: Open Copilot"
+      },
+      {
+        "command": "roslens.newNode",
+        "title": "RosLens: New ROS 2 Node"
+      },
+      {
+        "command": "roslens.generateFromDescription",
+        "title": "RosLens: Generate from Description"
+      },
+      {
+        "command": "roslens.startMigration",
+        "title": "RosLens: Start Migration"
+      },
+      {
+        "command": "roslens.refreshWorkspace",
+        "title": "RosLens: Refresh Workspace Evidence"
+      },
+      {
+        "command": "roslens.topicReferences",
+        "title": "RosLens: Find Publishers and Subscribers"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "roslens",
+          "title": "RosLens",
+          "icon": "media/graph.svg"
+        }
+      ]
+    },
+    "views": {
+      "roslens": [
+        {
+          "id": "roslens.packages",
+          "name": "Packages"
+        },
+        {
+          "id": "roslens.staticGraph",
+          "name": "Static Graph"
+        },
+        {
+          "id": "roslens.liveGraph",
+          "name": "Live Graph"
+        },
+        {
+          "id": "roslens.findings",
+          "name": "Findings"
+        },
+        {
+          "id": "roslens.bags",
+          "name": "Bags"
+        }
+      ]
+    },
+    "menus": {
+      "editor/context": [
+        {
+          "command": "roslens.explainSelection",
+          "when": "editorHasSelection",
+          "group": "navigation"
+        },
+        {
+          "command": "roslens.topicReferences",
+          "when": "editorLangId == python || editorLangId == cpp || editorLangId == c",
+          "group": "navigation"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "RosLens",
+      "properties": {
+        "roslens.serverUrl": {
+          "type": "string",
+          "default": "http://127.0.0.1:7777",
+          "scope": "machine",
+          "description": "Origin of the Lens server in the workspace extension host. Remote origins require HTTPS."
+        },
+        "roslens.lensExecutable": {
+          "type": "string",
+          "default": "lens",
+          "scope": "machine",
+          "description": "Lens executable name on PATH or an absolute path on the workspace extension host."
+        },
+        "roslens.autoStart": {
+          "type": "boolean",
+          "default": false,
+          "scope": "machine",
+          "description": "Start Lens on an available local HTTP loopback port and stop the owned server when the editor session ends."
+        },
+        "roslens.codeLens": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show source-anchored ROS graph evidence."
+        },
+        "roslens.refreshIntervalMs": {
+          "type": "integer",
+          "default": 5000,
+          "minimum": 1000,
+          "maximum": 60000,
+          "description": "Live observation polling interval in milliseconds."
+        }
+      }
+    }
+  }
+}

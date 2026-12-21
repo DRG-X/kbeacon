@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lens-core"
+version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+description = "ROS-independent RosLens contracts and diagnostics"
+requires-python = ">=3.10"
+dependencies = ["pydantic==2.14.4"]
+
+[project.optional-dependencies]
+yaml = ["pyyaml==6.0.4"]

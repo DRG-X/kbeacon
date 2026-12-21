@@ -1,0 +1,32 @@
+"""Install the {{ package }} ROS 2 package."""
+
+from setuptools import setup
+
+package_name = '{{ package }}'
+
+setup(
+    name=package_name,
+    version='0.1.0',
+    packages=[package_name],
+    data_files=[
+        ('share/ament_index/resource_index/packages', ['resource/' + package_name]),
+        ('share/' + package_name, ['package.xml']),
+        ('share/' + package_name + '/launch', ['launch/{{ node }}.launch.py']),
+{% if with_params %}
+        ('share/' + package_name + '/config', ['config/{{ node }}.yaml']),
+{% endif %}
+    ],
+    install_requires=['setuptools'],
+    extras_require={'test': ['pytest']},
+    maintainer={{ maintainer | python_string }},
+    maintainer_email={{ maintainer_email | python_string }},
+    description={{ description | python_string }},
+    license='UNLICENSED',
+    entry_points={
+        'console_scripts': [
+            '{{ node }} = '
+            '{{ package }}.'
+            '{{ source }}:main',
+        ],
+    },
+)

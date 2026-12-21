@@ -1,0 +1,17 @@
+id: net-007
+title: DDS selected an unintended network interface
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: net
+severity: warning
+causes:
+  - The affected DDS participant selects the administrative link instead of the declared robot network.
+checks:
+  - Review effective interface selection in the running middleware profile and compare it with the intended robot link.
+fixes:
+  - Configure the participant's interface selection after confirming the mismatch.
+related_rules: [NET-007]
+links:
+  - https://github.com/ros2/rmw/blob/8cb94a87cf3f4049abe2d563af893517bf336930/rmw/include/rmw/topic_endpoint_info.h#L29-L47
+  - https://github.com/eProsima/Fast-DDS-docs/blob/ab4e82b1e894e4c3ab0a6c351b5847d1929bcd5d/docs/fastdds/transport/interfaces.rst
+  - https://github.com/eclipse-cyclonedds/cyclonedds/blob/42aa6b6043308e8c23598fcee4d6f888a34e4604/docs/manual/config/network_interfaces.rst

@@ -1,0 +1,15 @@
+id: bag-005
+title: Pose or covariance discontinuity
+patterns: []
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: bags
+severity: warning
+causes:
+- "Consecutive PoseStamped, PoseWithCovarianceStamped or Odometry samples in the same frame exceed 10 m/s, or a positive covariance diagonal grows by at least 100× to a value of at least 1.0. The rule uses increasing header stamps when both are present, or log timestamps when both are unset."
+checks:
+- Inspect the bag_range evidence in lens bag analyze output.
+fixes:
+- "Inspect localization resets, frame IDs, timestamp units and covariance conventions. Compare the observed speed with the robot's motion envelope before treating the jump as a fault."
+related_rules: [BAG-005]
+links:
+- https://docs.ros.org/en/jazzy/p/geometry_msgs/msg/PoseWithCovariance.html

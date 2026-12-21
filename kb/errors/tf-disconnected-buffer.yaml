@@ -1,0 +1,19 @@
+id: tf-disconnected-buffer
+title: Transform lookup spans separate trees
+patterns:
+- (?i)Tf has two or more unconnected trees
+distros:
+- jazzy
+category: tf
+severity: error
+causes:
+- The lookup source and target do not share a connected parent chain.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Visualize the frame graph and check which broadcaster is responsible for the missing
+  link.
+related_rules:
+- TF-001
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/buffer_core.cpp

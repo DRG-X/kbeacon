@@ -1,0 +1,19 @@
+id: topic-auto-type-missing
+title: Topic message type could not be determined
+patterns:
+- (?i)Could not determine the type for the passed topic
+distros:
+- jazzy
+category: connectivity
+severity: error
+causes:
+- The CLI could not infer one message type from discovery.
+checks:
+- ros2 topic list --show-types
+fixes:
+- Check the resolved topic, inspect discovered endpoint types, and supply the known
+  type explicitly if needed.
+related_rules:
+- GRAPH-003
+links:
+- https://github.com/ros2/ros2cli/blob/221ce584a937ac234ae6337cac71c22d42e8b692/ros2topic/ros2topic/verb/echo.py

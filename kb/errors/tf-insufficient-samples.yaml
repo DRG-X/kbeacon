@@ -1,0 +1,19 @@
+id: tf-insufficient-samples
+title: Transform buffer has insufficient samples
+patterns:
+- (?i)Lookup would require extrapolation at time
+distros:
+- jazzy
+category: tf
+severity: warning
+causes:
+- The buffer lacks enough transform samples to answer this timestamp query.
+checks:
+- ros2 topic hz /tf
+fixes:
+- Check whether startup has finished and whether the dynamic transform broadcaster
+  keeps publishing.
+related_rules:
+- TF-003
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/cache.cpp

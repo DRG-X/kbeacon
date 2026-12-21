@@ -1,0 +1,15 @@
+id: time-003
+title: Observed simulation clock moved backwards
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: time
+severity: info
+causes:
+  - The next received clock sample carries an earlier timestamp.
+checks:
+  - Compare the two reported clock samples and inspect the clock publisher.
+fixes:
+  - Review simulator resets, replay loops and reactions to backward time jumps.
+related_rules: [TIME-003]
+links:
+  - https://design.ros2.org/articles/clock_and_time.html

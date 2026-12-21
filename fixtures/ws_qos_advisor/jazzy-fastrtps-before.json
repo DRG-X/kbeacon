@@ -1,0 +1,49 @@
+{
+    "source_id": "qos-advisor-fixture",
+    "ts": "2026-12-10T14:09:34.947884+00:00",
+    "ros_distro": "jazzy",
+    "rmw": "rmw_fastrtps_cpp",
+    "domain_id": 0,
+    "nodes": [
+        {
+            "fqn": "/writer",
+            "name": "writer",
+            "namespace": "/",
+            "endpoints": [
+                {
+                    "node_fqn": "/writer",
+                    "topic": "/lab/state",
+                    "type": "std_msgs/msg/String",
+                    "kind": "pub",
+                    "gid": "010f7f010100323c0000000000002403",
+                    "qos": {
+                        "history": "unknown",
+                        "depth": 0,
+                        "reliability": "best_effort",
+                        "durability": "transient_local"
+                    }
+                }
+            ]
+        },
+        {
+            "fqn": "/lab/reader",
+            "name": "reader",
+            "namespace": "/lab",
+            "endpoints": [
+                {
+                    "node_fqn": "/lab/reader",
+                    "topic": "/lab/state",
+                    "type": "std_msgs/msg/String",
+                    "kind": "sub",
+                    "gid": "010f7f010100323c0000000000001304",
+                    "qos": {
+                        "history": "unknown",
+                        "depth": 0,
+                        "reliability": "reliable",
+                        "durability": "transient_local"
+                    }
+                }
+            ]
+        }
+    ]
+}

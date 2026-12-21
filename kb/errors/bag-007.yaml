@@ -1,0 +1,15 @@
+id: bag-007
+title: Recorded clock inconsistency
+patterns: []
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: bags
+severity: warning
+causes:
+- "A recorded Clock message moves backwards, or its forward movement exceeds the corresponding log-time interval by more than one second. With explicit simulated-time context, a recording without /clock messages also produces a finding."
+checks:
+- Inspect the bag_range evidence in lens bag analyze output.
+fixes:
+- "Record /clock alongside simulated topics and verify clock resets, playback settings and the recorder's time source."
+related_rules: [BAG-007]
+links:
+- https://docs.ros.org/en/jazzy/p/rosbag2/#simulation-time

@@ -1,0 +1,15 @@
+id: net-009
+title: Multicast did not cross the selected bridge path
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: network
+severity: warning
+causes:
+  - A paired UDP datagram reached the listener while a multicast datagram did not. The operator identified the test path as a container bridge.
+checks:
+  - Compare the endpoints' IPv4 multicast interfaces and Docker networks.
+fixes:
+  - Place participants on the intended multicast segment or configure explicit discovery peers.
+related_rules: [NET-009]
+links:
+  - https://docs.docker.com/engine/network/drivers/bridge/

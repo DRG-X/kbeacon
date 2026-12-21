@@ -1,0 +1,25 @@
+sensor_data:
+  reliability: best_effort
+  durability: volatile
+  history: keep_last
+  depth: 5
+command:
+  reliability: reliable
+  durability: volatile
+  history: keep_last
+  depth: 10
+state:
+  reliability: reliable
+  durability: volatile
+  history: keep_last
+  depth: 10
+latched:
+  reliability: reliable
+  durability: transient_local
+  history: keep_last
+  depth: 1
+large_camera:
+  reliability: best_effort
+  durability: volatile
+  history: keep_last
+  depth: 2

@@ -1,0 +1,82 @@
+:root {
+  color: var(--vscode-editor-foreground, #e7edf5);
+  background: var(--vscode-editor-background, #0c1118);
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: var(--vscode-font-size, 0.875rem);
+}
+
+body {
+  margin: 0;
+  padding: 1.25rem;
+}
+
+main {
+  max-width: 42rem;
+}
+
+h1 {
+  font-size: 1.4em;
+  margin: 0 0 1rem;
+}
+
+.bag-form,
+.bag-field {
+  display: grid;
+  gap: 0.6rem;
+  align-items: start;
+}
+
+.bag-field textarea,
+.button {
+  box-sizing: border-box;
+  font: inherit;
+  padding: 0.5em 0.75em;
+  border: 1px solid var(--vscode-input-border, transparent);
+  border-radius: 0.2em;
+}
+
+.bag-field textarea {
+  width: 100%;
+  min-block-size: 4em;
+  color: var(--vscode-input-foreground, #e7edf5);
+  background: var(--vscode-input-background, #172330);
+  resize: vertical;
+}
+
+.button {
+  justify-self: start;
+  color: var(--vscode-button-foreground, #082319);
+  background: var(--vscode-button-background, #87e3bd);
+  border-color: var(--vscode-button-border, transparent);
+  cursor: pointer;
+}
+
+.button:not(:disabled):hover {
+  background: var(--vscode-button-hoverBackground, #9df1cb);
+}
+
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+textarea:focus-visible,
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--vscode-focusBorder, #87e3bd);
+  outline-offset: 2px;
+}
+
+.copilot-result {
+  margin-top: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.copilot-result h2 {
+  font-size: 1.1em;
+  margin: 1rem 0 0;
+}
+
+.copilot-result details {
+  margin-block: 0.8em;
+}

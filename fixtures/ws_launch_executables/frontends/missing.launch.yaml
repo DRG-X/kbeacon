@@ -1,0 +1,4 @@
+launch:
+  - node:
+      pkg: launch_executable_fixture
+      exec: "missing_entry"

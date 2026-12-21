@@ -1,0 +1,22 @@
+id: graph-003
+title: Topic name has multiple message types
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: connectivity
+severity: error
+causes:
+- The observed graph assigns more than one message type to endpoints on the same resolved
+  topic. The evidence lists the endpoint's node, direction and type.
+checks:
+- ros2 topic info --verbose <topic>
+fixes:
+- Align the message types or route distinct message types onto separate topics.
+related_rules:
+- GRAPH-003
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Basic/About-Topics.html

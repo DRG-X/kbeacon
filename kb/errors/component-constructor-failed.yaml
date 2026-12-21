@@ -1,0 +1,19 @@
+id: component-constructor-failed
+title: Component constructor raised an exception
+patterns:
+- (?i)Component constructor threw an exception
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The class was found, but its initialization failed before it could load into the
+  container.
+checks:
+- ros2 component list
+fixes:
+- Read the nested exception and compare the remaps and parameter values passed to
+  the component.
+related_rules: []
+links:
+- https://github.com/ros2/rclcpp/blob/a40ddea4f38672f1e2c27cf8b497f2d80754f3dd/rclcpp_components/src/component_manager.cpp

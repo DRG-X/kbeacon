@@ -1,0 +1,19 @@
+id: tf-filter-empty-frame
+title: Filtered message has an empty frame ID
+patterns:
+- (?i)the frame id of the message is empty
+distros:
+- jazzy
+category: tf
+severity: warning
+causes:
+- The message filter cannot choose a transform source because the header frame ID
+  is empty.
+checks:
+- ros2 topic echo --once <topic>
+fixes:
+- Set the sensor message's frame_id to a frame from the robot's TF graph.
+related_rules:
+- TF-002
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2_ros/include/tf2_ros/message_filter.hpp

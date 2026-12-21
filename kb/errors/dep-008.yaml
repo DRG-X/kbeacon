@@ -1,0 +1,16 @@
+id: dep-008
+title: Missing parameter file referenced by a launch action
+patterns: []
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: config
+severity: error
+causes:
+- A literal Python launch reference names a file missing from a supported CMake or Python package config install, including a filename excluded by a literal glob.
+checks:
+- Compare the quoted filename and the files shipped in the package config directory.
+fixes:
+- Correct the launch filename or add the intended parameter YAML file.
+related_rules: [DEP-008]
+links:
+- https://docs.ros.org/en/jazzy/How-To-Guides/Ament-CMake-Documentation.html
+- https://docs.ros.org/en/jazzy/Tutorials/Intermediate/Launch/Launch-system.html

@@ -1,0 +1,102 @@
+{
+  "observable": {
+    "snapshot": {
+      "source_id": "fixture",
+      "ts": "2026-02-02T00:00:01Z",
+      "ros_distro": "jazzy",
+      "rmw": "rmw_cyclonedds_cpp",
+      "domain_id": 0,
+      "nodes": [
+        {
+          "fqn": "/producer",
+          "name": "producer",
+          "namespace": "/",
+          "endpoints": [
+            {
+              "node_fqn": "/producer",
+              "kind": "pub",
+              "gid": "01",
+              "topic": "/measurements",
+              "type": "std_msgs/msg/UInt64",
+              "qos": {
+                "history": "keep_last",
+                "depth": 8,
+                "reliability": "reliable",
+                "durability": "volatile"
+              }
+            }
+          ]
+        },
+        {
+          "fqn": "/target",
+          "name": "target",
+          "namespace": "/",
+          "endpoints": [
+            {
+              "node_fqn": "/target",
+              "kind": "sub",
+              "gid": "02",
+              "topic": "/measurements",
+              "type": "std_msgs/msg/UInt64",
+              "qos": {
+                "history": "keep_last",
+                "depth": 1,
+                "reliability": "reliable",
+                "durability": "volatile"
+              }
+            }
+          ]
+        }
+      ],
+      "topics": [
+        {
+          "name": "/measurements",
+          "types": [
+            "std_msgs/msg/UInt64"
+          ],
+          "stats": {
+            "topic": "/measurements",
+            "window_s": 10,
+            "hz_avg": 200,
+            "hz_min": 200,
+            "hz_max": 200,
+            "jitter_cv": 0,
+            "bw_bytes_s": 6400,
+            "msg_count": 2000,
+            "last_msg_age_ms": 2,
+            "monitor_mode": "rate_only"
+          }
+        }
+      ]
+    }
+  },
+  "fault_ground_truth": {
+    "published_sequences": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "target_sequences": [
+      1,
+      5
+    ]
+  },
+  "control_ground_truth": {
+    "published_sequences": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "target_sequences": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  }
+}

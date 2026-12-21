@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "source_id": "healthy",
+  "ts": "2026-11-28T08:51:23.175283Z",
+  "ros_distro": "jazzy",
+  "rmw": "rmw_fastrtps_cpp",
+  "domain_id": 63,
+  "env": {
+    "ROS_AUTOMATIC_DISCOVERY_RANGE": "LOCALHOST"
+  },
+  "nodes": [
+    {
+      "fqn": "/listener",
+      "name": "listener",
+      "namespace": "/",
+      "pid": null,
+      "pid_confidence": null,
+      "lifecycle_state": null,
+      "endpoints": [
+        {
+          "node_fqn": "/listener",
+          "topic": "/chatter",
+          "type": "std_msgs/msg/String",
+          "kind": "sub",
+          "gid": "323ca256bc0713a9b5b0a528ca4d28d5",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "volatile",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "lifespan_ms": null,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null
+          }
+        },
+        {
+          "node_fqn": "/listener",
+          "topic": "/parameter_events",
+          "type": "rcl_interfaces/msg/ParameterEvent",
+          "kind": "pub",
+          "gid": "717f1f717605d3ad89f53c45cb972fb1",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "volatile",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "lifespan_ms": null,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null
+          }
+        },
+        {
+          "node_fqn": "/listener",
+          "topic": "/parameter_events",
+          "type": "rcl_interfaces/msg/ParameterEvent",
+          "kind": "sub",
+          "gid": "881e16aa6c3a768e2fb8b63e5ff45102",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "volatile",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "lifespan_ms": null,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null
+          }
+        },
+        {
+          "node_fqn": "/listener",
+          "topic": "/rosout",
+          "type": "rcl_interfaces/msg/Log",
+          "kind": "pub",
+          "gid": "9c3fcd2c78673b91663a3bc7eb71f78a",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "transient_local",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "lifespan_ms": 10000.0,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null
+          }
+        }
+      ],
+      "services": [
+        {
+          "name": "/listener/describe_parameters",
+          "types": [
+            "rcl_interfaces/srv/DescribeParameters"
+          ]
+        },
+        {
+          "name": "/listener/get_parameter_types",
+          "types": [
+            "rcl_interfaces/srv/GetParameterTypes"
+          ]
+        },
+        {
+          "name": "/listener/get_parameters",
+          "types": [
+            "rcl_interfaces/srv/GetParameters"
+          ]
+        },
+        {
+          "name": "/listener/get_type_description",
+          "types": [
+            "type_description_interfaces/srv/GetTypeDescription"
+          ]
+        },
+        {
+          "name": "/listener/list_parameters",
+          "types": [
+            "rcl_interfaces/srv/ListParameters"
+          ]
+        },
+        {
+          "name": "/listener/set_parameters",
+          "types": [
+            "rcl_interfaces/srv/SetParameters"
+          ]
+        },
+        {
+          "name": "/listener/set_parameters_atomically",
+          "types": [
+            "rcl_interfaces/srv/SetParametersAtomically"
+          ]
+        }
+      ],
+      "clients": [],
+      "action_servers": [],
+      "action_clients": [],
+      "source_anchor": null
+    },
+    {
+      "fqn": "/talker",
+      "name": "talker",
+      "namespace": "/",
+      "pid": null,
+      "pid_confidence": null,
+      "lifecycle_state": null,
+      "endpoints": [
+        {
+          "node_fqn": "/talker",
+          "topic": "/chatter",
+          "type": "std_msgs/msg/String",
+          "kind": "pub",
+          "gid": "2be318ff087dadda6de348ea8fc8ae5e",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "volatile",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "lifespan_ms": null,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null
+          }
+        },
+        {
+          "node_fqn": "/talker",
+          "topic": "/parameter_events",
+          "type": "rcl_interfaces/msg/ParameterEvent",
+          "kind": "pub",
+          "gid": "a065a511dbaa66c36d692239976325f0",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "volatile",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "lifespan_ms": null,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null
+          }
+        },
+        {
+          "node_fqn": "/talker",
+          "topic": "/parameter_events",
+          "type": "rcl_interfaces/msg/ParameterEvent",
+          "kind": "sub",
+          "gid": "fd94a5b51fd515c18a9b947d7c07f35b",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "volatile",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "lifespan_ms": null,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null
+          }
+        },
+        {
+          "node_fqn": "/talker",
+          "topic": "/rosout",
+          "type": "rcl_interfaces/msg/Log",
+          "kind": "pub",
+          "gid": "d4458ba29eea3d1a9d7562bceda8969d",
+          "qos": {
+            "reliability": "reliable",
+            "durability": "transient_local",
+            "history": "unknown",
+            "depth": 0,
+            "deadline_ms": null,
+            "lifespan_ms": 10000.0,
+            "liveliness": "automatic",
+            "liveliness_lease_ms": null
+          }
+        }
+      ],
+      "services": [
+        {
+          "name": "/talker/describe_parameters",
+          "types": [
+            "rcl_interfaces/srv/DescribeParameters"
+          ]
+        },
+        {
+          "name": "/talker/get_parameter_types",
+          "types": [
+            "rcl_interfaces/srv/GetParameterTypes"
+          ]
+        },
+        {
+          "name": "/talker/get_parameters",
+          "types": [
+            "rcl_interfaces/srv/GetParameters"
+          ]
+        },
+        {
+          "name": "/talker/get_type_description",
+          "types": [
+            "type_description_interfaces/srv/GetTypeDescription"
+          ]
+        },
+        {
+          "name": "/talker/list_parameters",
+          "types": [
+            "rcl_interfaces/srv/ListParameters"
+          ]
+        },
+        {
+          "name": "/talker/set_parameters",
+          "types": [
+            "rcl_interfaces/srv/SetParameters"
+          ]
+        },
+        {
+          "name": "/talker/set_parameters_atomically",
+          "types": [
+            "rcl_interfaces/srv/SetParametersAtomically"
+          ]
+        }
+      ],
+      "clients": [],
+      "action_servers": [],
+      "action_clients": [],
+      "source_anchor": null
+    }
+  ],
+  "topics": [
+    {
+      "name": "/chatter",
+      "types": [
+        "std_msgs/msg/String"
+      ],
+      "stats": null
+    },
+    {
+      "name": "/parameter_events",
+      "types": [
+        "rcl_interfaces/msg/ParameterEvent"
+      ],
+      "stats": null
+    },
+    {
+      "name": "/rosout",
+      "types": [
+        "rcl_interfaces/msg/Log"
+      ],
+      "stats": null
+    }
+  ],
+  "services": [
+    {
+      "name": "/listener/describe_parameters",
+      "types": [
+        "rcl_interfaces/srv/DescribeParameters"
+      ]
+    },
+    {
+      "name": "/listener/get_parameter_types",
+      "types": [
+        "rcl_interfaces/srv/GetParameterTypes"
+      ]
+    },
+    {
+      "name": "/listener/get_parameters",
+      "types": [
+        "rcl_interfaces/srv/GetParameters"
+      ]
+    },
+    {
+      "name": "/listener/get_type_description",
+      "types": [
+        "type_description_interfaces/srv/GetTypeDescription"
+      ]
+    },
+    {
+      "name": "/listener/list_parameters",
+      "types": [
+        "rcl_interfaces/srv/ListParameters"
+      ]
+    },
+    {
+      "name": "/listener/set_parameters",
+      "types": [
+        "rcl_interfaces/srv/SetParameters"
+      ]
+    },
+    {
+      "name": "/listener/set_parameters_atomically",
+      "types": [
+        "rcl_interfaces/srv/SetParametersAtomically"
+      ]
+    },
+    {
+      "name": "/talker/describe_parameters",
+      "types": [
+        "rcl_interfaces/srv/DescribeParameters"
+      ]
+    },
+    {
+      "name": "/talker/get_parameter_types",
+      "types": [
+        "rcl_interfaces/srv/GetParameterTypes"
+      ]
+    },
+    {
+      "name": "/talker/get_parameters",
+      "types": [
+        "rcl_interfaces/srv/GetParameters"
+      ]
+    },
+    {
+      "name": "/talker/get_type_description",
+      "types": [
+        "type_description_interfaces/srv/GetTypeDescription"
+      ]
+    },
+    {
+      "name": "/talker/list_parameters",
+      "types": [
+        "rcl_interfaces/srv/ListParameters"
+      ]
+    },
+    {
+      "name": "/talker/set_parameters",
+      "types": [
+        "rcl_interfaces/srv/SetParameters"
+      ]
+    },
+    {
+      "name": "/talker/set_parameters_atomically",
+      "types": [
+        "rcl_interfaces/srv/SetParametersAtomically"
+      ]
+    }
+  ],
+  "actions": [],
+  "tf": {
+    "frames": []
+  },
+  "clock": {
+    "sim_time_nodes": [],
+    "clock_publisher": null
+  },
+  "host": {
+    "cpu_percent": null,
+    "memory_bytes": null
+  }
+}

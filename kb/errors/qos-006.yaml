@@ -1,0 +1,23 @@
+id: qos-006
+title: Volatile durability on a latched-style topic
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: qos
+severity: warning
+causes:
+- A publisher uses VOLATILE durability on a configured latched-style topic. Default
+  topic names are /map, /tf_static and /robot_description. Late subscribers do not
+  receive that publisher's previous samples.
+checks:
+- ros2 topic info --verbose <topic>
+fixes:
+- Use TRANSIENT_LOCAL where subscribers depend on the latest retained state.
+related_rules:
+- QOS-006
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html#qos-compatibilities

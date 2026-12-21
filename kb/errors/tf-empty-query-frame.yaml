@@ -1,0 +1,18 @@
+id: tf-empty-query-frame
+title: Transform lookup uses an empty frame ID
+patterns:
+- (?i)in tf2 frame_ids cannot be empty
+distros:
+- jazzy
+category: tf
+severity: error
+causes:
+- A caller requested a transform with a missing frame name.
+checks:
+- ros2 run tf2_tools view_frames
+fixes:
+- Check the caller's frame parameter and message header before the lookup.
+related_rules:
+- TF-002
+links:
+- https://github.com/ros2/geometry2/blob/f702874b1c8535d6a038230ab2cda0ba5d521ebd/tf2/src/buffer_core.cpp

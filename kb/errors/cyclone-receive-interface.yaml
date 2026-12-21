@@ -1,0 +1,17 @@
+id: cyclone-receive-interface
+title: Cyclone DDS multicast receive interface is unavailable
+patterns:
+- (?i)No interface bound to requested address
+distros: []
+category: network
+severity: error
+causes:
+- The configured multicast receive address is absent from the network namespace.
+checks:
+- ip address show
+fixes:
+- Check the address inside the same host or container and update the Cyclone DDS interface
+  selection.
+related_rules: []
+links:
+- https://github.com/eclipse-cyclonedds/cyclonedds/blob/a34b8238c9e03e1fec07664c0281f79a530adfe8/src/core/ddsi/src/ddsi_init.c

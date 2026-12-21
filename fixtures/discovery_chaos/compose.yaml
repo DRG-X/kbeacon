@@ -1,0 +1,75 @@
+x-doctor: &doctor
+  image: ${ROSLENS_DISCOVERY_IMAGE:?}
+  pull_policy: never
+  entrypoint: [sleep, infinity]
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  user: ${ROSLENS_DISCOVERY_USER:?}
+  cpus: 1
+  mem_limit: 512m
+  pids_limit: 64
+  environment:
+    ROS_DISTRO: jazzy
+    ROS_DOMAIN_ID: "15"
+    RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+    ROS_AUTOMATIC_DISCOVERY_RANGE: SUBNET
+    ROSLENS_PAIR_CODE: ${ROSLENS_PAIR_CODE:?}
+    PYTHONPATH: /fixture/python
+    PYTHONDONTWRITEBYTECODE: "1"
+  volumes:
+    - type: bind
+      source: ${ROSLENS_DISCOVERY_STAGE:?}
+      target: /fixture
+      read_only: true
+
+services:
+  listener:
+    <<: *doctor
+    networks:
+      control:
+        ipv4_address: ${ROSLENS_CONTROL_LISTENER:?}
+      listener_dds:
+        ipv4_address: ${ROSLENS_MULTICAST_LISTENER:?}
+  initiator:
+    <<: *doctor
+    networks:
+      control:
+        ipv4_address: ${ROSLENS_CONTROL_INITIATOR:?}
+      initiator_dds:
+        ipv4_address: ${ROSLENS_MULTICAST_INITIATOR:?}
+  udp_filter:
+    <<: *doctor
+    image: ${ROSLENS_FIREWALL_IMAGE:-roslens-m0-jazzy:test}
+    profiles: [firewall]
+    cap_add: [NET_ADMIN]
+    user: "0:0"
+    tmpfs:
+      - /run:rw,nosuid,nodev,noexec,size=1m
+    entrypoint:
+      - bash
+      - -ec
+      - |
+        iptables --wait 3 --append INPUT --protocol udp --destination-port 11160 --jump DROP
+        exec sleep infinity
+    networks:
+      control:
+        ipv4_address: ${ROSLENS_CONTROL_FIREWALL:?}
+
+networks:
+  control:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${ROSLENS_CONTROL_SUBNET:?}
+  listener_dds:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${ROSLENS_LISTENER_SUBNET:?}
+  initiator_dds:
+    internal: true
+    ipam:
+      config:
+        - subnet: ${ROSLENS_INITIATOR_SUBNET:?}

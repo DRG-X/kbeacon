@@ -1,0 +1,24 @@
+id: graph-001
+title: Subscriber has no publisher
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: connectivity
+severity: warning
+causes:
+- A subscription stays visible without a publisher on its resolved topic for more
+  than the configured interval, which defaults to 10 seconds. Configured command topics
+  are reported as errors. The evidence includes observed duration and similar published
+  names with a shared type.
+checks:
+- ros2 topic info --verbose <topic>
+fixes:
+- Start the expected producer or correct the topic name, namespace or remapping.
+related_rules:
+- GRAPH-001
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Basic/About-Topics.html

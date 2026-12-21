@@ -1,0 +1,1181 @@
+{
+  "image": "ros:jazzy-ros-base@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6",
+  "architecture": "amd64",
+  "installed_packages": 599,
+  "conventional_copyright_files": 574,
+  "ros_repository": {
+    "uri": "https://packages.ros.org/ros2/ubuntu/dists/noble/",
+    "inrelease_date_utc": "2026-11-30T22:40:40Z",
+    "key_fingerprint": "C1CF6E31E6BADE8868B172B4F42ED6FBAB17C654",
+    "inrelease_sha256": "9b7e17b1b1374ada73ccf2719096be874daef6b863c3a28f0de5e30248f828d7",
+    "sources_gz_sha256": "0b45ccbc7ac64faf233944e4f624195e3f0437ec4aa36cc32e13259323c4ae21",
+    "packages_amd64_gz_sha256": "0380fa399c34cc95752f040b3a7deb359f22e090102796ec29583fb9f135b173"
+  },
+  "ubuntu_repositories": [
+    {
+      "uri": "https://archive.ubuntu.com/ubuntu/dists/noble/",
+      "inrelease_date": "Thu, 25 Apr 2024 15:10:33 UTC",
+      "key_fingerprint": "F6ECB3762474EDA9D21B7022871920D1991BC93C",
+      "inrelease_sha256": "cdb2f31d809f589719a53c6ad15f255b27569c4059542ada282aaa21b8e164b0",
+      "sources_main_xz_sha256": "4f8e45d8f84dd2a6b7ce87695c70336114b9e96e6fd6db066c115f758e39308e"
+    },
+    {
+      "uri": "https://archive.ubuntu.com/ubuntu/dists/noble-updates/",
+      "inrelease_date": "Mon, 14 Dec 2026  1:29:51 UTC",
+      "key_fingerprint": "F6ECB3762474EDA9D21B7022871920D1991BC93C",
+      "inrelease_sha256": "d4e34d4e5eb45b06b140110a8969af50a3acab55d340fe8272092b2e46e14ea5",
+      "sources_main_xz_sha256": "99ccab18ef04f6f0d7616f28331d3ba416f1e91ef510adb2655d613caeb23006"
+    },
+    {
+      "uri": "https://security.ubuntu.com/ubuntu/dists/noble-security/",
+      "inrelease_date": "Mon, 14 Dec 2026  1:29:10 UTC",
+      "key_fingerprint": "F6ECB3762474EDA9D21B7022871920D1991BC93C",
+      "inrelease_sha256": "ebafca622352f3458518c36f797dcd97a68ad0daac944eead61878f1c6fa4273",
+      "sources_main_xz_sha256": "184e9477116db186e312e3c4d390bc2ffe933957fa29c9724af112717b8bb216"
+    }
+  ],
+  "missing_copyright_file_packages": [
+    {
+      "name": "python3-colcon-argcomplete",
+      "version": "0.3.3+upstream-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-argcomplete/python3-colcon-argcomplete_0.3.3+upstream-1_all.deb",
+        "sha256": "1e3b542821afb538f18f1f76dbf96587eeab962d2405b3c82253b3935acf56c4",
+        "size_bytes": 5500,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-argcomplete/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-argcomplete/python3-colcon-argcomplete_0.3.3+upstream-1.debian.tar.xz",
+          "sha256": "f77a7966de77767e8df72036214bf9f3f523f31774c9f89f47747fd338d301c4",
+          "size_bytes": 1640
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-argcomplete/python3-colcon-argcomplete_0.3.3+upstream-1.dsc",
+          "sha256": "181a517c05f100c347de70531dab6c82398981d51ba63b56aa3e7f01f795dbd8",
+          "size_bytes": 1072
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-argcomplete/python3-colcon-argcomplete_0.3.3+upstream.orig.tar.gz",
+          "sha256": "2c153bc45e300c20aae988aef41078ec2025ee243c3dc6e2e6df5b9b200ffe63",
+          "size_bytes": 7577
+        }
+      ],
+      "upstream_release": {
+        "commit": "daec72510e0da860796e94d7321443e1f44a56bc",
+        "tag": "0.3.3",
+        "repository": "https://github.com/colcon/colcon-argcomplete",
+        "notices": {
+          "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "matching_code_files": 10,
+        "different_code_files": []
+      }
+    },
+    {
+      "name": "python3-colcon-bash",
+      "version": "0.5.0-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-bash/python3-colcon-bash_0.5.0-100_all.deb",
+        "sha256": "f9be2fabed8af19f33c53b1778ea0900e6f6f094062c2ce799167470de4b180e",
+        "size_bytes": 5620,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-bash/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-bash/python3-colcon-bash_0.5.0-100.debian.tar.xz",
+          "sha256": "52f580d580831a36e8787a3013e6fd468b700cae164740de99c5d17a8af2c522",
+          "size_bytes": 1104
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-bash/python3-colcon-bash_0.5.0-100.dsc",
+          "sha256": "4386f7c9fecd6e16f5378fd08419bb28a373240263a7415c8a870192d035886b",
+          "size_bytes": 957
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-bash/python3-colcon-bash_0.5.0.orig.tar.gz",
+          "sha256": "c5cf7379a5284ad945bea87812f8c4c5595ad5d1a192a0700bd3cbd35e4fa7f6",
+          "size_bytes": 10918
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-bash_0.5.0.orig.tar.gz",
+          "path": "colcon-bash-0.5.0/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-cd",
+      "version": "0.2.1-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-cd/python3-colcon-cd_0.2.1-100_all.deb",
+        "sha256": "1a8e539d3bf2f98e74e2082e2532754b6f8f3e333f8f94210591444b901033b5",
+        "size_bytes": 4676,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-cd/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-cd/python3-colcon-cd_0.2.1-100.debian.tar.xz",
+          "sha256": "b4337f2476cbc87d77adca95383a2d95cad7eb0cebf8d8e50339944f816c7f0e",
+          "size_bytes": 1160
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-cd/python3-colcon-cd_0.2.1-100.dsc",
+          "sha256": "fa71c444bad6f54612f2b39cd993581d5b77b6d89f3b8e740a16ce455c744624",
+          "size_bytes": 936
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-cd/python3-colcon-cd_0.2.1.orig.tar.gz",
+          "sha256": "b9b75428f5cffa310ab7af540b502ec2e5c9a914dbc00ac4017a6385419bc9a8",
+          "size_bytes": 9572
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-cd_0.2.1.orig.tar.gz",
+          "path": "colcon-cd-0.2.1/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-cmake",
+      "version": "0.2.30+upstream-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-cmake/python3-colcon-cmake_0.2.30+upstream-1_all.deb",
+        "sha256": "4148c88b691292007fd56668fd8fbabbb7b00f42c53a15530874c5679adec1d3",
+        "size_bytes": 15532,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-cmake/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-cmake/python3-colcon-cmake_0.2.30+upstream-1.debian.tar.xz",
+          "sha256": "334e7a452866d19c87aa1684d0e3e29a98dea0a73ea1881a409451da990d4c8f",
+          "size_bytes": 1164
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-cmake/python3-colcon-cmake_0.2.30+upstream-1.dsc",
+          "sha256": "fba3fda06efc9ad5823a2083415ead40a83e97c5c61bc34e64f7520c0195fec4",
+          "size_bytes": 1067
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-cmake/python3-colcon-cmake_0.2.30+upstream.orig.tar.gz",
+          "sha256": "17f4d27dbcb75e345bdec6b499f77672ecd6552a04e220ea2d3b65fb0a05c6a6",
+          "size_bytes": 25234
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-cmake_0.2.30+upstream.orig.tar.gz",
+          "path": "colcon-cmake-0.2.30/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-common-extensions",
+      "version": "0.3.0-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-common-extensions/python3-colcon-common-extensions_0.3.0-100_all.deb",
+        "sha256": "ee1b13abda1bc6c85509c844cf19103512577df26d0a7cf6841cae990dbd50ee",
+        "size_bytes": 2972,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-common-extensions/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-common-extensions/python3-colcon-common-extensions_0.3.0-100.debian.tar.xz",
+          "sha256": "917ca6915d853b09d05ad6ba9900473dd890d21863018dbdfe339046d08a54e0",
+          "size_bytes": 1236
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-common-extensions/python3-colcon-common-extensions_0.3.0-100.dsc",
+          "sha256": "de7746fb94ba24d38650f1421bb5c06744779be208a0d0e3ffee91f7aeaff57f",
+          "size_bytes": 1071
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-common-extensions/python3-colcon-common-extensions_0.3.0.orig.tar.gz",
+          "sha256": "a4d588b8f9ac03e174a76ead10d1929f85765700ec5c9e6eae472c80cad2b095",
+          "size_bytes": 1695
+        }
+      ],
+      "upstream_release": {
+        "commit": "e031749e9545a46ac6d68b8fd68421d22afcc209",
+        "tag": "0.3.0",
+        "repository": "https://github.com/colcon/colcon-common-extensions",
+        "notices": {
+          "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "matching_code_files": 2,
+        "different_code_files": []
+      }
+    },
+    {
+      "name": "python3-colcon-core",
+      "version": "0.21.3+upstream-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-core/python3-colcon-core_0.21.3+upstream-1_all.deb",
+        "sha256": "e4af4d13e5ea8e58bac13334a8ad54be48360896547e20a8a3fd97a342af3969",
+        "size_bytes": 78740,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-core/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-core/python3-colcon-core_0.21.3+upstream-1.debian.tar.xz",
+          "sha256": "5e315a2107f98e8852a78622f5010bd701e8033e2cad0d0e78c69551a0ef168e",
+          "size_bytes": 1756
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-core/python3-colcon-core_0.21.3+upstream-1.dsc",
+          "sha256": "5b6f7c4938b33d5c35e5a00cd27a47a405e3aacc308e23540c8c75bd3dec5737",
+          "size_bytes": 1022
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-core/python3-colcon-core_0.21.3+upstream.orig.tar.gz",
+          "sha256": "c4ac4cc8ad2e0a21642d455abd4c2edd6595083ece103cb5574f98043d45f312",
+          "size_bytes": 150643
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-core_0.21.3+upstream.orig.tar.gz",
+          "path": "colcon-core-0.21.3/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-defaults",
+      "version": "0.2.9+upstream-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-defaults/python3-colcon-defaults_0.2.9+upstream-1_all.deb",
+        "sha256": "ac69a0545b8fbd380d741232e8c0d088d83b2d5cf2cbd34c51728ba9204c57bf",
+        "size_bytes": 5776,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-defaults/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-defaults/python3-colcon-defaults_0.2.9+upstream-1.debian.tar.xz",
+          "sha256": "40c99912ee9d1b6af978d152a22d33dfaf07932ff3be041dd194793a34fcb54d",
+          "size_bytes": 1200
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-defaults/python3-colcon-defaults_0.2.9+upstream-1.dsc",
+          "sha256": "d55d60502df25cb6d15bd1cbd45cfac5b44cd04e7c9ab4ac6b7ada6accbb6674",
+          "size_bytes": 1048
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-defaults/python3-colcon-defaults_0.2.9+upstream.orig.tar.gz",
+          "sha256": "c922cc3de9e53c2c8d96323333069f74185f94b23dfcddb686f1b1b78ca9acab",
+          "size_bytes": 10643
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-defaults_0.2.9+upstream.orig.tar.gz",
+          "path": "colcon-defaults-0.2.9/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-devtools",
+      "version": "0.3.0-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-devtools/python3-colcon-devtools_0.3.0-100_all.deb",
+        "sha256": "3d0e55f174253368b028573f229676f47b1cef8c73aca26bda671c07799b0fce",
+        "size_bytes": 4856,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-devtools/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-devtools/python3-colcon-devtools_0.3.0-100.debian.tar.xz",
+          "sha256": "470b4294033a6e882f2f721d5fde7a1865ae587a3d20d2b6f007a24e7a40b26c",
+          "size_bytes": 1108
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-devtools/python3-colcon-devtools_0.3.0-100.dsc",
+          "sha256": "4f053994a639a99ac3393fa5c582dd17e9cba75c886a7914a180c8e7d7c43dbd",
+          "size_bytes": 990
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-devtools/python3-colcon-devtools_0.3.0.orig.tar.gz",
+          "sha256": "dd35f9da77c5cde6aa24471d4901af08e58c262f99352af4b9b004583292f248",
+          "size_bytes": 9764
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-devtools_0.3.0.orig.tar.gz",
+          "path": "colcon-devtools-0.3.0/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-library-path",
+      "version": "0.2.1-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-library-path/python3-colcon-library-path_0.2.1-100_all.deb",
+        "sha256": "d58c8de4234fd5681bd4fe786187ab7a1a448401a45045f65f0eae3a14d06c96",
+        "size_bytes": 3544,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-library-path/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-library-path/python3-colcon-library-path_0.2.1-100.debian.tar.xz",
+          "sha256": "cbe1188c33e689072d75f1745c9064a81ddd5de3eeabf9e54f13b2787cf62d5d",
+          "size_bytes": 1100
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-library-path/python3-colcon-library-path_0.2.1-100.dsc",
+          "sha256": "87b4fed613f712fac622f83ac07ec256fb1d70636ac431a9010111ed358f7bd3",
+          "size_bytes": 1026
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-library-path/python3-colcon-library-path_0.2.1.orig.tar.gz",
+          "sha256": "31cb214f4a48ed38a168aad5400f21cf76ed497a177945a368c24635c88a9bae",
+          "size_bytes": 3783
+        }
+      ],
+      "upstream_release": {
+        "commit": "8911603a4b3ed7ceee9410fa84232b8009214898",
+        "tag": "0.2.1",
+        "repository": "https://github.com/colcon/colcon-library-path",
+        "notices": {
+          "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "matching_code_files": 7,
+        "different_code_files": []
+      }
+    },
+    {
+      "name": "python3-colcon-metadata",
+      "version": "0.3.1+upstream-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-metadata/python3-colcon-metadata_0.3.1+upstream-1_all.deb",
+        "sha256": "0b2f04ed18abf9c98d1852a1d7777e999618ea175f78c812dbd0883ef1b0fb3f",
+        "size_bytes": 9676,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-metadata/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-metadata/python3-colcon-metadata_0.3.1+upstream-1.debian.tar.xz",
+          "sha256": "83f7b3e7a0db3038d29beab259ca1f814f6f62a3774ede9d4aa677e4edcb87ba",
+          "size_bytes": 1148
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-metadata/python3-colcon-metadata_0.3.1+upstream-1.dsc",
+          "sha256": "2c91b217d2846faad00c503bef809b6a9f6836320b79cd6223c98e6e82b0b16d",
+          "size_bytes": 1048
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-metadata/python3-colcon-metadata_0.3.1+upstream.orig.tar.gz",
+          "sha256": "383cb6d22c3e028f02e860088892454d616aa147dfd6ad78b7affe35ee6561c3",
+          "size_bytes": 15444
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-metadata_0.3.1+upstream.orig.tar.gz",
+          "path": "colcon-metadata-0.3.1/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-mixin",
+      "version": "0.3.2+upstream-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-mixin/python3-colcon-mixin_0.3.2+upstream-1_all.deb",
+        "sha256": "7e5b3b0705cab1affdca59e05e980199b9d6e657528230c520f02b408a2b4297",
+        "size_bytes": 12468,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-mixin/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-mixin/python3-colcon-mixin_0.3.2+upstream-1.debian.tar.xz",
+          "sha256": "393e5f273cc4d78972f3cec28c0e141d8046542967f29e8f6c7dee441b8c9a1e",
+          "size_bytes": 1152
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-mixin/python3-colcon-mixin_0.3.2+upstream-1.dsc",
+          "sha256": "f435a5a87e689d526f291f5b0575a8fffb40d77569e1c32f11e6ff3260611508",
+          "size_bytes": 1021
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-mixin/python3-colcon-mixin_0.3.2+upstream.orig.tar.gz",
+          "sha256": "27a20d60689a7b13d652a64973ecc8668bca68e960c6a8467d95935375baa779",
+          "size_bytes": 20581
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-mixin_0.3.2+upstream.orig.tar.gz",
+          "path": "colcon-mixin-0.3.2/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-notification",
+      "version": "0.3.3+upstream-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-notification/python3-colcon-notification_0.3.3+upstream-1_all.deb",
+        "sha256": "ecce53334d1ca1a91ee5d3d4e025b3addac63326f4c8320a6ec59bc98cb687d9",
+        "size_bytes": 11036,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-notification/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-notification/python3-colcon-notification_0.3.3+upstream-1.debian.tar.xz",
+          "sha256": "83c65dfcce4edd9a81228312d626fae68d81bf7eed6bfae430ecf95041302e43",
+          "size_bytes": 1632
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-notification/python3-colcon-notification_0.3.3+upstream-1.dsc",
+          "sha256": "9305a2bbc80e01f2a1ea0bdd430dc56c4ef85d7748280a7ed0bb9f8632550a87",
+          "size_bytes": 1084
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-notification/python3-colcon-notification_0.3.3+upstream.orig.tar.gz",
+          "sha256": "0fa672ec767ec7e602c8ebc84cf0f3a7b0229128bba90d3443396d4c840392af",
+          "size_bytes": 60895
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-notification_0.3.3+upstream.orig.tar.gz",
+          "path": "colcon-notification-0.3.3/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-output",
+      "version": "0.2.15+upstream-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-output/python3-colcon-output_0.2.15+upstream-1_all.deb",
+        "sha256": "d36c988acff17128ecfbce3fb1530e39b9460ab1d106296763295ea187895739",
+        "size_bytes": 7020,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-output/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-output/python3-colcon-output_0.2.15+upstream-1.debian.tar.xz",
+          "sha256": "14081217187abf0590fe546ddb84ce235324f2e4a28d63fca6007ffd79e24fa4",
+          "size_bytes": 1096
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-output/python3-colcon-output_0.2.15+upstream-1.dsc",
+          "sha256": "383d4a724d609871d41261b460cd377e55937d5e669ebb1545009b49840d88af",
+          "size_bytes": 1037
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-output/python3-colcon-output_0.2.15+upstream.orig.tar.gz",
+          "sha256": "757e97b709198a5792933ee5c7f813fc2117d5f708615db1dd47be93637dae0f",
+          "size_bytes": 13585
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-output_0.2.15+upstream.orig.tar.gz",
+          "path": "colcon-output-0.2.15/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-package-information",
+      "version": "0.4.1+upstream-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-package-information/python3-colcon-package-information_0.4.1+upstream-1_all.deb",
+        "sha256": "90881e9794e8b568d16a75247da8ff26c56895f1226c29149b85c9c61b81c17b",
+        "size_bytes": 8716,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-package-information/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-package-information/python3-colcon-package-information_0.4.1+upstream-1.debian.tar.xz",
+          "sha256": "7d327ca702f97053a7688b6aa8bd5ffdfbf1cc7e75b912155e2df2b9d7649179",
+          "size_bytes": 1104
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-package-information/python3-colcon-package-information_0.4.1+upstream-1.dsc",
+          "sha256": "e26d4dccc25c0132f44cdfbbfe069c42953a0bd82ef3b19d2b0eb3ff6dcd20eb",
+          "size_bytes": 1147
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-package-information/python3-colcon-package-information_0.4.1+upstream.orig.tar.gz",
+          "sha256": "27018638a420acc7d1cf6fc5c6257bf4078e985943604e56eada1fd714b9072f",
+          "size_bytes": 15262
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-package-information_0.4.1+upstream.orig.tar.gz",
+          "path": "colcon-package-information-0.4.1/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-package-selection",
+      "version": "0.2.10-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-package-selection/python3-colcon-package-selection_0.2.10-100_all.deb",
+        "sha256": "16f55bc9fb28515dd62f7c7f94a30101af727a80982cd3533c8fe960791523a7",
+        "size_bytes": 7540,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-package-selection/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-package-selection/python3-colcon-package-selection_0.2.10-100.debian.tar.xz",
+          "sha256": "ffb677a8dab651df60fc6360c9b55fb8ea9ae823f435bb0e1ef82c1b9823edbd",
+          "size_bytes": 1100
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-package-selection/python3-colcon-package-selection_0.2.10-100.dsc",
+          "sha256": "98fe0001dd8563c916ab313e70d3ef15cf2ce304d99a9f698715a27d1a51d34f",
+          "size_bytes": 1078
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-package-selection/python3-colcon-package-selection_0.2.10.orig.tar.gz",
+          "sha256": "0aa4e3fc68e3f39cb968f656f6c689d25a53cd25e53292920d06390fcce15619",
+          "size_bytes": 8008
+        }
+      ],
+      "upstream_release": {
+        "commit": "2521b2a5d3e0a0145f5ddfd21e33cd8bca1e92df",
+        "tag": "0.2.10",
+        "repository": "https://github.com/colcon/colcon-package-selection",
+        "notices": {
+          "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "matching_code_files": 15,
+        "different_code_files": []
+      }
+    },
+    {
+      "name": "python3-colcon-parallel-executor",
+      "version": "0.3.0-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-parallel-executor/python3-colcon-parallel-executor_0.3.0-100_all.deb",
+        "sha256": "b30768928ce2870a753ce0eb63f6f651399c179bc8ef1f3fb3cc083a1e053a9a",
+        "size_bytes": 5532,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-parallel-executor/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-parallel-executor/python3-colcon-parallel-executor_0.3.0-100.debian.tar.xz",
+          "sha256": "94d42a5582208b42274e582e45e9b5f319b00fe31ee0f2b888450437355a1941",
+          "size_bytes": 1088
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-parallel-executor/python3-colcon-parallel-executor_0.3.0-100.dsc",
+          "sha256": "5d835a9b7fd5c94ad119b4ff4b4f020b6a6f42a175a8a488d2cec8dd78574ac0",
+          "size_bytes": 1074
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-parallel-executor/python3-colcon-parallel-executor_0.3.0.orig.tar.gz",
+          "sha256": "82d5df0885313bcfb701178e9d463ed979de795fcfc699fb088334df475a2189",
+          "size_bytes": 11369
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-parallel-executor_0.3.0.orig.tar.gz",
+          "path": "colcon-parallel-executor-0.3.0/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-pkg-config",
+      "version": "0.1.0-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-pkg-config/python3-colcon-pkg-config_0.1.0-100_all.deb",
+        "sha256": "e8e376bfae40aef23d356eae3441263a30a296054913802ca566017dabd447af",
+        "size_bytes": 3204,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-pkg-config/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-pkg-config/python3-colcon-pkg-config_0.1.0-100.debian.tar.xz",
+          "sha256": "e8cf01e8ca49605b0a2f0430fe6c66b64837467d196a75af63bfb5778ce287e6",
+          "size_bytes": 1096
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-pkg-config/python3-colcon-pkg-config_0.1.0-100.dsc",
+          "sha256": "da5afb60463693d186924e11224c722d2d3bc991aacd3acb21e69eab8d90e8b8",
+          "size_bytes": 1008
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-pkg-config/python3-colcon-pkg-config_0.1.0.orig.tar.gz",
+          "sha256": "881c9c2c32183b4214f191fd548bcba8475567d16b9aae07f930441d3e01ac6b",
+          "size_bytes": 3408
+        }
+      ],
+      "upstream_release": {
+        "commit": "da946ed4067fced1945c75652596b61f51602744",
+        "tag": "0.1.0",
+        "repository": "https://github.com/colcon/colcon-pkg-config",
+        "notices": {
+          "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "matching_code_files": 7,
+        "different_code_files": []
+      }
+    },
+    {
+      "name": "python3-colcon-powershell",
+      "version": "0.5.0+upstream-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-powershell/python3-colcon-powershell_0.5.0+upstream-1_all.deb",
+        "sha256": "a653fec4f9c13e7aace6fae986d91e7733de26a50d55cd2fde8ea84f15b7c237",
+        "size_bytes": 7016,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-powershell/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-powershell/python3-colcon-powershell_0.5.0+upstream-1.debian.tar.xz",
+          "sha256": "83e1e38669720b00e7f69f69697ca141dca9ba6d3d29a66433bf5bcd4b059ead",
+          "size_bytes": 1136
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-powershell/python3-colcon-powershell_0.5.0+upstream-1.dsc",
+          "sha256": "f47e1d5c9282f1d9897f6205b8f96791e294f477442e309a57486a9afcf3e8a2",
+          "size_bytes": 1104
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-powershell/python3-colcon-powershell_0.5.0+upstream.orig.tar.gz",
+          "sha256": "54ce6e5f6e6ebf51ff54e2857257d0ff5a16b528de9f2796a01ca212b5086d77",
+          "size_bytes": 12577
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-powershell_0.5.0+upstream.orig.tar.gz",
+          "path": "colcon-powershell-0.5.0/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-python-setup-py",
+      "version": "0.2.9-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-python-setup-py/python3-colcon-python-setup-py_0.2.9-100_all.deb",
+        "sha256": "f81ee695cfa2c372fe88441680279616af879615fe1b73b8fdd798c5a47923d5",
+        "size_bytes": 6596,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-python-setup-py/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-python-setup-py/python3-colcon-python-setup-py_0.2.9-100.debian.tar.xz",
+          "sha256": "51a0d5a36e68de2a84bfdbf0ab92a29c1df8c07f3c2f6af8cf6752278bfdb52d",
+          "size_bytes": 1168
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-python-setup-py/python3-colcon-python-setup-py_0.2.9-100.dsc",
+          "sha256": "7b681c5b638f46d492010091f6290c7c444188b364b637a2dfd4d9f96dc7d8e7",
+          "size_bytes": 1056
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-python-setup-py/python3-colcon-python-setup-py_0.2.9.orig.tar.gz",
+          "sha256": "a52bd9b7d2939903d1c39349cff648050de144285fd5c35c680b395a127f1bce",
+          "size_bytes": 12643
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-python-setup-py_0.2.9.orig.tar.gz",
+          "path": "colcon-python-setup-py-0.2.9/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-recursive-crawl",
+      "version": "0.2.3-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-recursive-crawl/python3-colcon-recursive-crawl_0.2.3-100_all.deb",
+        "sha256": "4bc0666c0d4821d7fc213aaff4bebaed3eabcc8c8da5312ca10be592abf86934",
+        "size_bytes": 3896,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-recursive-crawl/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-recursive-crawl/python3-colcon-recursive-crawl_0.2.3-100.debian.tar.xz",
+          "sha256": "a1458028f4cd1a79226435a408ffc3d0d6b575a5d39ef4fdf59ed53ec0c74b24",
+          "size_bytes": 1084
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-recursive-crawl/python3-colcon-recursive-crawl_0.2.3-100.dsc",
+          "sha256": "91a8f35981ef112630801209f9d6448f54859a0637c7883eaa9d6893a9a9ed51",
+          "size_bytes": 1053
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-recursive-crawl/python3-colcon-recursive-crawl_0.2.3.orig.tar.gz",
+          "sha256": "de464eadc4076feed8a2e1041eb587d7e08116965ad298b8cf887829e15695b1",
+          "size_bytes": 8714
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-recursive-crawl_0.2.3.orig.tar.gz",
+          "path": "colcon-recursive-crawl-0.2.3/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-ros",
+      "version": "0.5.0+upstream-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-ros/python3-colcon-ros_0.5.0+upstream-1_all.deb",
+        "sha256": "a42cdf0b4d0d1997e29867fb41fabe77d87ced80bd1f8b951ade2b1dc0b4b0b7",
+        "size_bytes": 12588,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-ros/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-ros/python3-colcon-ros_0.5.0+upstream-1.debian.tar.xz",
+          "sha256": "25021e1ccc0d5def78e3f4ba5019b2fa5061790f3784efed4f6efba547b07665",
+          "size_bytes": 1608
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-ros/python3-colcon-ros_0.5.0+upstream-1.dsc",
+          "sha256": "382c712666358e1be4cee616a1504b782e48ece5740c670bff9c59b4107284e4",
+          "size_bytes": 1003
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-ros/python3-colcon-ros_0.5.0+upstream.orig.tar.gz",
+          "sha256": "c3881afe36acc93396751c3824daa05bcfda491313c252f329e4d58ad5c4f2e0",
+          "size_bytes": 20916
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-ros_0.5.0+upstream.orig.tar.gz",
+          "path": "colcon-ros-0.5.0/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-colcon-test-result",
+      "version": "0.3.8-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-test-result/python3-colcon-test-result_0.3.8-100_all.deb",
+        "sha256": "01c0dea2ce5b038585bf75a2b3f840dd2286cf636126a7ae0aee5fc8eac66910",
+        "size_bytes": 7172,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-test-result/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-test-result/python3-colcon-test-result_0.3.8-100.debian.tar.xz",
+          "sha256": "3623e9bf033d07ad2b07831295a11cc10bf400e561db892b25596eda30285cce",
+          "size_bytes": 1084
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-test-result/python3-colcon-test-result_0.3.8-100.dsc",
+          "sha256": "4d3089b36d1d17f3e6eb110b8b6aa67c5edd07e57811481eb5eafb371d824cdd",
+          "size_bytes": 1017
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-test-result/python3-colcon-test-result_0.3.8.orig.tar.gz",
+          "sha256": "e82ea1d49e5c7035863c23fcbb51c324bcb21085a7337f57cc332322069360dd",
+          "size_bytes": 8075
+        }
+      ],
+      "upstream_release": {
+        "commit": "d551984cceee8927289b5463aaf21bf003cfd8b0",
+        "tag": "0.3.8",
+        "repository": "https://github.com/colcon/colcon-test-result",
+        "notices": {
+          "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        },
+        "matching_code_files": 9,
+        "different_code_files": []
+      }
+    },
+    {
+      "name": "python3-colcon-zsh",
+      "version": "0.5.0-100",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-zsh/python3-colcon-zsh_0.5.0-100_all.deb",
+        "sha256": "a62a1f4b3dfaa57db070d0eecd7b16bfc336eb412fedfba90fd4edc2c4e2635a",
+        "size_bytes": 5560,
+        "doc_files": [
+          "./usr/share/doc/python3-colcon-zsh/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-zsh/python3-colcon-zsh_0.5.0-100.debian.tar.xz",
+          "sha256": "1acbd481441387342d600e0ed7429a75fefc397a7d5a8f2f96e079926c30715b",
+          "size_bytes": 1100
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-zsh/python3-colcon-zsh_0.5.0-100.dsc",
+          "sha256": "a06a67220967999788840e18adb3506a2d3d66075415ad83c3ea1382e6e01add",
+          "size_bytes": 948
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-colcon-zsh/python3-colcon-zsh_0.5.0.orig.tar.gz",
+          "sha256": "73efb9f714f523f9bb6151f26323d8cf3dff89739e0297d06f3455f22b99ef4e",
+          "size_bytes": 10778
+        }
+      ],
+      "notice_members": [
+        {
+          "archive": "python3-colcon-zsh_0.5.0.orig.tar.gz",
+          "path": "colcon-zsh-0.5.0/LICENSE",
+          "sha256": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+        }
+      ]
+    },
+    {
+      "name": "python3-rospkg-modules",
+      "version": "1.6.3-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-rospkg-modules/python3-rospkg-modules_1.6.3-1_all.deb",
+        "sha256": "89e4b894d6a65ed93224a9694f16bfce654e2d7e7cf629fe886ae7a9f247707f",
+        "size_bytes": 24568,
+        "doc_files": [
+          "./usr/share/doc/python3-rospkg-modules/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-rospkg-modules/python3-rospkg-modules_1.6.3-1.debian.tar.xz",
+          "sha256": "b6ac03be516a467954e306539e51a6806e7ca9023b3d77fe6f009acbbd5138ea",
+          "size_bytes": 1172
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-rospkg-modules/python3-rospkg-modules_1.6.3-1.dsc",
+          "sha256": "a36f411851cffa2d827e2c66eb404add33ca2ee8e2ed2a313abb0602d1b99e6c",
+          "size_bytes": 973
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-rospkg-modules/python3-rospkg-modules_1.6.3.orig.tar.gz",
+          "sha256": "52aec138243c2317aba219f99b700f3bd1b3757c91d2062b3b600344217873e5",
+          "size_bytes": 43907
+        }
+      ],
+      "upstream_release": {
+        "commit": "dd46467d3f364446862ec3c972b29d451d450f6b",
+        "tag": "1.6.3",
+        "repository": "https://github.com/ros-infrastructure/rospkg",
+        "notices": {},
+        "matching_code_files": 19,
+        "different_code_files": []
+      },
+      "license_header_members": [
+        {
+          "archive": "python3-rospkg-modules_1.6.3.orig.tar.gz",
+          "path": "rospkg_modules-1.6.3/src/rospkg/__init__.py",
+          "sha256": "c51d823f7fa6c730e4b6ac8286d72871355095d7909c2a745133736806377d36",
+          "copyright": "Copyright (c) 2011, Willow Garage, Inc."
+        },
+        {
+          "archive": "python3-rospkg-modules_1.6.3.orig.tar.gz",
+          "path": "rospkg_modules-1.6.3/src/rospkg/common.py",
+          "sha256": "41c4e7f28e3709a9a81f844bfb22542b921d535d64fef76d6cfa77613f0efe53",
+          "copyright": "Copyright (c) 2011, Willow Garage, Inc."
+        },
+        {
+          "archive": "python3-rospkg-modules_1.6.3.orig.tar.gz",
+          "path": "rospkg_modules-1.6.3/src/rospkg/distro.py",
+          "sha256": "e391ea1ada8009ae0a787583f74323ad639fa6f0f38fe7d82bd2a174cad2d775",
+          "copyright": "Copyright (c) 2010, Willow Garage, Inc."
+        },
+        {
+          "archive": "python3-rospkg-modules_1.6.3.orig.tar.gz",
+          "path": "rospkg_modules-1.6.3/src/rospkg/environment.py",
+          "sha256": "7ccd4c2cb3acd0bca3ddb9ca8ac6d7c2b11b53f34908497e6a479ebd8ab7aac7",
+          "copyright": "Copyright (c) 2011, Willow Garage, Inc."
+        },
+        {
+          "archive": "python3-rospkg-modules_1.6.3.orig.tar.gz",
+          "path": "rospkg_modules-1.6.3/src/rospkg/manifest.py",
+          "sha256": "e1cee081a7a1376fbe2abd60833230d7ae995b9ac15432901f845c92f0c03a3b",
+          "copyright": "Copyright (c) 2008, Willow Garage, Inc."
+        },
+        {
+          "archive": "python3-rospkg-modules_1.6.3.orig.tar.gz",
+          "path": "rospkg_modules-1.6.3/src/rospkg/os_detect.py",
+          "sha256": "ca4195e94e58651c1b133cf64d620196ba1f8c54ae77cffc065eebe4a9639592",
+          "copyright": "Copyright (c) 2009, Willow Garage, Inc."
+        },
+        {
+          "archive": "python3-rospkg-modules_1.6.3.orig.tar.gz",
+          "path": "rospkg_modules-1.6.3/src/rospkg/rospack.py",
+          "sha256": "271e7ebd4d822aaf523dee1a9be01faf5b4262fd9e8cb09b06367a60e8aa44ec",
+          "copyright": "Copyright (c) 2011, Willow Garage, Inc."
+        },
+        {
+          "archive": "python3-rospkg-modules_1.6.3.orig.tar.gz",
+          "path": "rospkg_modules-1.6.3/src/rospkg/rosversion.py",
+          "sha256": "76a3f75e165d2faa5a2c2d32075f4d8e36ed101809dc767d9dab29de5872bf23",
+          "copyright": "Copyright (c) 2008, Willow Garage, Inc."
+        },
+        {
+          "archive": "python3-rospkg-modules_1.6.3.orig.tar.gz",
+          "path": "rospkg_modules-1.6.3/src/rospkg/stack.py",
+          "sha256": "5475533226894791d8f6ed2d077010f252339143bc8049ea3329f576b1843cd5",
+          "copyright": "Copyright (c) 2012, Willow Garage, Inc."
+        }
+      ]
+    },
+    {
+      "name": "python3-vcstool",
+      "version": "0.3.0-1",
+      "architecture": "all",
+      "binary_archive": {
+        "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-vcstool/python3-vcstool_0.3.0-1_all.deb",
+        "sha256": "20a0f8090bbd5453ba8e14161e2ccdca18cffdf2e56dd50a7d425863b3e6e5cb",
+        "size_bytes": 23112,
+        "doc_files": [
+          "./usr/share/doc/python3-vcstool/changelog.Debian.gz"
+        ]
+      },
+      "source_archives": [
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-vcstool/python3-vcstool_0.3.0-1.debian.tar.xz",
+          "sha256": "d8fbb35e9f2f8d95c9666b4b28357cb124f165de8b516397ae00506c4e22716f",
+          "size_bytes": 1088
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-vcstool/python3-vcstool_0.3.0-1.dsc",
+          "sha256": "3b908c7a0e2e536f2bff44e5abcce928cfaf6bfd8baff320c16216204d0441fc",
+          "size_bytes": 922
+        },
+        {
+          "url": "https://packages.ros.org/ros2/ubuntu/pool/main/p/python3-vcstool/python3-vcstool_0.3.0.orig.tar.gz",
+          "sha256": "e6c19fcb31c7e920376b069f792f216be50cc18a22c0d177a552b6076bcbf2bd",
+          "size_bytes": 35587
+        }
+      ],
+      "upstream_release": {
+        "commit": "c20d4b48df4e5c36976cab19d00577a19649027c",
+        "tag": "0.3.0",
+        "repository": "https://github.com/dirk-thomas/vcstool",
+        "notices": {
+          "LICENSE": "03ed391ed35a54a27f3afb7f23a3962cf827ea351249343e36ca0a8d02ac3c0d"
+        },
+        "matching_code_files": 33,
+        "different_code_files": []
+      }
+    }
+  ],
+  "ubuntu_corresponding_source_sample": [
+    {
+      "source": "bash",
+      "version": "5.2.21-2ubuntu4",
+      "suite": "noble",
+      "archives": [
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/b/bash/bash_5.2.21-2ubuntu4.dsc",
+          "sha256": "d5a89c09f42c828d5e31dc3a1680882aa0ddaad5072963e563dec7dfc4919d33",
+          "size_bytes": 2437
+        },
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/b/bash/bash_5.2.21.orig.tar.xz",
+          "sha256": "ec21ab4efd6bd7a6e2802fbda622b81bfc43a8095d721234d4bf075797683014",
+          "size_bytes": 5598816
+        },
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/b/bash/bash_5.2.21-2ubuntu4.debian.tar.xz",
+          "sha256": "bdb10c18d167dda3b265cb3db75314d524edbf7794fed36f0fb0dcc32f5e6ac9",
+          "size_bytes": 94124
+        }
+      ]
+    },
+    {
+      "source": "coreutils",
+      "version": "9.4-3ubuntu6.3",
+      "suite": "noble-security",
+      "archives": [
+        {
+          "url": "https://security.ubuntu.com/ubuntu/pool/main/c/coreutils/coreutils_9.4.orig.tar.xz",
+          "sha256": "ea613a4cf44612326e917201bbbcdfbd301de21ffc3b59b6e5c07e040b275e52",
+          "size_bytes": 5979200
+        },
+        {
+          "url": "https://security.ubuntu.com/ubuntu/pool/main/c/coreutils/coreutils_9.4-3ubuntu6.3.debian.tar.xz",
+          "sha256": "23eb9e94564e2451ea02a879daa0ee9ba8db3777e84e020fcd08d49aaebc57d4",
+          "size_bytes": 43156
+        },
+        {
+          "url": "https://security.ubuntu.com/ubuntu/pool/main/c/coreutils/coreutils_9.4-3ubuntu6.3.dsc",
+          "sha256": "419fea2f0fec8299d95cafb11425391fe45d60b30d052c7f1e3a162ea56a6653",
+          "size_bytes": 2030
+        }
+      ]
+    },
+    {
+      "source": "coreutils",
+      "version": "9.4-3ubuntu6.3",
+      "suite": "noble-updates",
+      "archives": [
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/c/coreutils/coreutils_9.4.orig.tar.xz",
+          "sha256": "ea613a4cf44612326e917201bbbcdfbd301de21ffc3b59b6e5c07e040b275e52",
+          "size_bytes": 5979200
+        },
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/c/coreutils/coreutils_9.4-3ubuntu6.3.debian.tar.xz",
+          "sha256": "23eb9e94564e2451ea02a879daa0ee9ba8db3777e84e020fcd08d49aaebc57d4",
+          "size_bytes": 43156
+        },
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/c/coreutils/coreutils_9.4-3ubuntu6.3.dsc",
+          "sha256": "419fea2f0fec8299d95cafb11425391fe45d60b30d052c7f1e3a162ea56a6653",
+          "size_bytes": 2030
+        }
+      ]
+    },
+    {
+      "source": "gcc-14",
+      "version": "14.2.0-4ubuntu2~24.04.1",
+      "suite": "noble-updates",
+      "archives": [
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/g/gcc-14/gcc-14_14.2.0.orig.tar.gz",
+          "sha256": "768c314c11eeab56ccebb91eb42ec4a41122fa94f0d83400126401942622197b",
+          "size_bytes": 97158172
+        },
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/g/gcc-14/gcc-14_14.2.0-4ubuntu2~24.04.1.debian.tar.xz",
+          "sha256": "cfece214c2fb790ef5f3baffb9a53e40618e7ae12d053610b251e94d77d08ade",
+          "size_bytes": 1950432
+        },
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/g/gcc-14/gcc-14_14.2.0-4ubuntu2~24.04.1.dsc",
+          "sha256": "50950080874a6ec6780dd60c243e21d9cda9d736bb32bca98d16095d27cc01b5",
+          "size_bytes": 46930
+        }
+      ]
+    },
+    {
+      "source": "grep",
+      "version": "3.11-4build1",
+      "suite": "noble",
+      "archives": [
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/g/grep/grep_3.11-4build1.dsc",
+          "sha256": "2d0a5ced73347bbf22f35421c31360fc2fe4a0e6267dc31578e2630abe97afa4",
+          "size_bytes": 2379
+        },
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/g/grep/grep_3.11.orig.tar.xz",
+          "sha256": "1db2aedde89d0dea42b16d9528f894c8d15dae4e190b59aecc78f5a951276eab",
+          "size_bytes": 1703776
+        },
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/g/grep/grep_3.11.orig.tar.xz.asc",
+          "sha256": "89ec23ffd59b68822732dc8204fc89883c3af30a90ae390feb94346d9d09a589",
+          "size_bytes": 833
+        },
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/g/grep/grep_3.11-4build1.debian.tar.xz",
+          "sha256": "f87cd3d0db16527f5c3a8eb6c737a72b0404eaafdbba19d707f8d89315d32e4a",
+          "size_bytes": 20584
+        }
+      ]
+    },
+    {
+      "source": "readline",
+      "version": "8.2-4build1",
+      "suite": "noble",
+      "archives": [
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/r/readline/readline_8.2-4build1.dsc",
+          "sha256": "442c688eb851652987a0b1a7f85d236c6fa445757f188bc275ec475d0fabf22f",
+          "size_bytes": 2926
+        },
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/r/readline/readline_8.2.orig.tar.gz",
+          "sha256": "3feb7171f16a84ee82ca18a36d7b9be109a52c04f492a053331d7d1095007c35",
+          "size_bytes": 3043952
+        },
+        {
+          "url": "https://archive.ubuntu.com/ubuntu/pool/main/r/readline/readline_8.2-4build1.debian.tar.xz",
+          "sha256": "d3b4bfa92d0026f5d3f5d2b21e2bf6d8ae163f9ccdebdcef20afde77901c7b70",
+          "size_bytes": 33816
+        }
+      ]
+    }
+  ]
+}

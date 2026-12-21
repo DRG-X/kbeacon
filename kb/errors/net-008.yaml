@@ -1,0 +1,17 @@
+id: net-008
+title: Discovery server and participant settings disagree
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: network
+severity: warning
+causes:
+  - A confirmed Fast DDS participant uses simple discovery while the shell sets ROS_DISCOVERY_SERVER, or uses server discovery while the variable is unset.
+  - The shell sets ROS_DISCOVERY_SERVER while explicitly selecting another middleware. The value of the discovery server remains local.
+checks:
+  - Compare the actual participant mode with the launch environment and active XML profile. A profile can select a server independently.
+  - Check the discovery server setting against the middleware selected in each launch environment.
+fixes:
+  - Use a discovery configuration supported by that middleware.
+related_rules: [NET-008]
+links:
+  - https://fast-dds.docs.eprosima.com/en/latest/fastdds/discovery/discovery_server.html

@@ -1,0 +1,15 @@
+id: net-002
+title: Paired middleware settings differ
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: network
+severity: error
+causes:
+  - The paired shells configure different RMW implementations. Shell settings can be compared without making a claim about middleware used by existing processes.
+checks:
+  - Check RMW_IMPLEMENTATION and which ROS underlays each process sourced.
+fixes:
+  - Retry with the same configured RMW on both machines to isolate differences.
+related_rules: [NET-002]
+links:
+  - https://docs.ros.org/en/jazzy/How-To-Guides/Working-with-multiple-RMW-implementations.html

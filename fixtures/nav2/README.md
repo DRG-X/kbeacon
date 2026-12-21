@@ -1,0 +1,118 @@
+# Nav2 navigation smoke mission
+
+Run the network-isolated TurtleBot3 simulation with a real navigation goal.
+
+```sh
+bash docker/test-nav2.sh --autonomous-fixture --navigation-smoke --check-resources --include-snapshot
+```
+
+`--navigation-smoke` works with either fixture profile. It supplies the initial pose through `/initialpose` and waits for AMCL to localize at the configured spawn. It then publishes a single `/goal_pose` and checks the goal UUID on the NavigateToPose action status stream. The action must succeed and observed odometry must show at least 0.30 m of motion. The mission node stays alive while the verifier runs its existing warm-up and measurement. The JSON includes the verified mission outcome and timestamps.
+
+The map-frame goal `(-1.35, -0.5)` is 0.65 m forward from the configured spawn `(-2.0, -0.5)`. RosLens verifies the installed YAML and PGM digests before launch. In the reviewed 1.3.14 map, the route's nearest non-free cell center is 0.414 m away. Taking half a cell's diagonal into account leaves at least 0.378 m of clearance, above the configured 0.22 m robot radius. [Pinned map](https://github.com/ros-navigation/navigation2/tree/58e4019eb149ed4387938d9cd13f38659b86f754/nav2_bringup/maps) · [Goal callback](https://github.com/ros-navigation/navigation2/blob/58e4019eb149ed4387938d9cd13f38659b86f754/nav2_bt_navigator/src/navigators/navigate_to_pose.cpp#L268-L274)
+
+The first hosted mission succeeded and moved 0.413 m by odometry. It recorded eight warnings after the existing warm-up. Supply `--amcl-transform-tolerance 0.2` to test a tighter simulated TF allowance with the same mission and gates. [Hosted mission](https://github.com/DRG-X/roslens/actions/runs/48840658739)
+
+Run the ROS-free status tests with `uv run --locked pytest -q fixtures/nav2`.
+
+## Multiplexed velocity route
+
+```sh
+bash docker/test-nav2.sh --autonomous-fixture --velocity-mux \
+  --amcl-transform-tolerance 0.2 --check-resources --include-snapshot
+```
+
+`--velocity-mux` requires the navigation smoke mission. The fixture remaps the controller, recovery behaviors, and docking server to separate unstamped `Twist` inputs. The Jazzy `twist_mux` output passes through the existing velocity smoother and collision monitor. The monitor is the sole publisher on the Gazebo bridge's `/cmd_vel` input. The mission checks each endpoint and type before sending its goal. The observer checks them again in every measured snapshot and includes the route in the JSON report. Docking execution and obstacle-stop behavior require separate tests.
+
+The wrapper places the node-qualified remaps ahead of the stock composed-node remaps. `twist_mux` 4.5 uses stamped commands by default, so this fixture selects unstamped commands to match Jazzy's installed Nav2 and simulator endpoints. [Composable launch remapping](https://github.com/ros2/launch_ros/blob/97b758478d8bf343a1e83ab419210d790da53d80/launch_ros/launch_ros/actions/load_composable_nodes.py#L303-L313) · [Mux source](https://github.com/ros-teleop/twist_mux/blob/4.5.0/src/twist_mux.cpp#L78-L115)
+
+## Simulated payload footprint
+
+```sh
+bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint \
+  --amcl-transform-tolerance 0.2 --check-resources --include-snapshot
+```
+
+The opt-in mission publishes a 0.48 m by 0.46 m rectangular clearance envelope to both costmaps. Each side extends beyond the stock 0.22 m radius. With 0.01 m of padding per edge, its enclosing radius is 0.347 m, within the reviewed route's 0.378 m minimum clearance. Before sending the navigation goal, the mission verifies that both costmaps publish the padded rectangle in their respective frames, regardless of the robot's position and heading. The report preserves the requested polygon, padding, and stamped vertices from both costmaps. The mission's publishers stay active through measurement. [Nav2 padding and transform](https://github.com/ros-navigation/navigation2/blob/58e4019eb149ed4387938d9cd13f38659b86f754/nav2_costmap_2d/src/footprint.cpp#L128-L152) · [Costmap publication](https://github.com/ros-navigation/navigation2/blob/58e4019eb149ed4387938d9cd13f38659b86f754/nav2_costmap_2d/src/costmap_2d_ros.cpp#L595-L602)
+
+## Staged lifecycle bringup
+
+```sh
+bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint \
+  --staged-bringup --amcl-transform-tolerance 0.2 --check-resources --include-snapshot
+```
+
+`--staged-bringup` selects the installed launch file's `autostart:=false` mode. The mission waits for the managed lifecycle service advertisements and sends the localization manager one `STARTUP` request. After AMCL confirms the initial pose and publishes `map` to `odom`, it sends the navigation manager its `STARTUP` request. The existing mission deadline bounds both stages, and the report includes the observed transform timestamp. A rejected or timed-out startup ends the trial with the stage and service in its diagnostics. [Manager startup](https://github.com/ros-navigation/navigation2/blob/58e4019eb149ed4387938d9cd13f38659b86f754/nav2_lifecycle_manager/src/lifecycle_manager.cpp#L312-L326) · [Service contract](https://github.com/ros-navigation/navigation2/blob/58e4019eb149ed4387938d9cd13f38659b86f754/nav2_msgs/srv/ManageLifecycleNodes.srv)
+
+## Tighter simulated transform allowance
+
+```sh
+bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint \
+  --staged-bringup --amcl-transform-tolerance 0.09 --simulated-lidar-rate 20 \
+  --check-resources --include-snapshot
+```
+
+AMCL timestamps `map` to `odom` from the lidar scan time plus its transform tolerance. The installed Gazebo model uses a 5 Hz lidar. The opt-in fixture gives AMCL fresher readings by setting the Gazebo lidar to 20 Hz in a disposable copy of that model. The hosted goal succeeded and moved 0.413 m with zero errors and three warnings after warm-up. The run exceeded the 5% CPU limit. [Lidar model](https://github.com/ros-navigation/nav2_minimal_turtlebot_simulation/blob/b9d523ad7ea0e98174627fdefeb4b1ae9b515063/nav2_minimal_tb3_sim/urdf/gz_waffle.sdf.xacro) · [AMCL source](https://github.com/ros-navigation/navigation2/blob/58e4019eb149ed4387938d9cd13f38659b86f754/nav2_amcl/src/amcl_node.cpp#L724-L752) · [Hosted evidence](https://github.com/DRG-X/roslens/actions/runs/48957118193)
+
+## Configured CPU qualification
+
+Measure a complete 60-second parameter refresh cycle within a 70-second
+window after the normal 60-second warmup. Use the following command on a
+Linux Docker host from the root of a clean checkout.
+
+```bash
+bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint \
+  --staged-bringup --amcl-transform-tolerance 0.09 --simulated-lidar-rate 20 \
+  --check-resources --full-refresh
+```
+
+The configured resource gate and soak both require `active_streams` true
+and an empty `demoted_topics` list. Inspect `stream_min_hz` for the minimum
+one-second rate on each of `/clock`, `/tf` and `/scan`. A ten-second rolling
+average cannot mask a silent one-second window. Positive activity alone
+does not demonstrate full-rate intake. Compare rates to the configured
+sources and keep the independent publisher-count controls. The report
+retains demotions and rates even when CPU exceeds the budget.
+
+Current rolling statistics exclude arrivals at or before each cutoff.
+When a window splits a 250 ms bucket containing more than 256 messages,
+`window_approximate` is true. The resource gate rejects such a window for
+any required stream. [Rate counter benchmark](../../docs/adr/0003-nav2-observer-cpu.md#rolling-window-correction)
+
+For a paired diagnostic on compatible revisions, use
+`python3 docker/compare-nav2-observers.py BASELINE_SHA --configured --full-refresh`.
+A complete comparison can still contain failing observations.
+
+## External 24-hour soak
+
+Use an always-on x86-64 or ARM64 Linux host with a local Docker Engine, Bash, Git and `uv`. The simulation container has an 8 GiB memory limit and can use up to four CPU cores. Allow disk space for the multi-gigabyte Nav2 image and Docker's writable layers. The build needs registry, ROS APT and locked Python wheel access. The simulation itself uses `--network none` and loopback-only DDS. Run in a persistent terminal so a disconnected SSH session leaves the process running.
+
+Every measured observation must include active `/clock` traffic. A silent clock stops the run even when its publisher and the scan route remain visible in the ROS graph. The final JSON records mean and minimum observed clock rates. Each five-minute heartbeat includes the current observed clock rate.
+
+From the root of a clean checkout at the revision being verified, run the following in Bash. Use the same revision for the short CPU qualification and the soak. The runner builds from the digest-pinned Jazzy base and provisions Python wheels using the repository lock. The evidence directory is outside the checkout.
+
+```bash
+set -eu
+test -z "$(git status --porcelain)"
+evidence=$(mktemp -d "${ROSLENS_SOAK_EVIDENCE_DIR:-$HOME}/roslens-nav2-soak.XXXXXX")
+printf 'Evidence directory %s\n' "$evidence"
+{
+  git rev-parse HEAD
+  date -u +%FT%TZ
+  uname -srvmo
+  docker info --format 'Docker {{.ServerVersion}} on {{.Architecture}} with {{.NCPU}} CPUs and {{.MemTotal}} bytes of RAM'
+  uv --version
+} > "$evidence/environment.txt"
+
+set +e
+bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint \
+  --staged-bringup --amcl-transform-tolerance 0.09 --simulated-lidar-rate 20 \
+  --check-resources --soak --include-snapshot 2>&1 | tee "$evidence/soak.log"
+status=("${PIPESTATUS[@]}")
+set -e
+printf '%s\n' "${status[0]}" > "$evidence/fixture-exit.txt"
+test "${status[1]}" -eq 0
+docker image inspect --format '{{.Id}}' roslens-nav2-jazzy:test > "$evidence/image-id.txt"
+test "${status[0]}" -eq 0
+```
+
+The log reports readiness, a successful navigation goal and one observer PID in its five-minute heartbeats. Preserve the complete log, exit status, image ID and revision. The final JSON must report at least 86,400 measured seconds after warm-up, with equal `samples`, `observer_cpu_samples` and `observer_rss_samples`. The acceptance limits are peak observer CPU below 5% of one core, peak RSS at most 150,000,000 bytes, RSS growth at most 5% over the median of the first 60 measured samples, zero errors and at most three warnings. A terminal disconnect, reboot or observer restart that interrupts the run requires a fresh measurement from warm-up. Keep evidence for completed failing runs as well.

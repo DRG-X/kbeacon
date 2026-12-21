@@ -1,0 +1,198 @@
+name: Quickstart and ROS integration
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quickstart-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quickstart-smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.13.9'
+          python-version: '3.12'
+          enable-cache: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Install locked dependencies
+        run: |
+          uv sync --locked
+          npm ci --prefix packages/lens-vscode --ignore-scripts --no-audit --no-fund
+          npm ci --prefix packages/web --ignore-scripts --no-audit --no-fund
+      - name: Run the ROS-free tests and generated-client checks
+        run: make test
+
+      - name: Rebuild the pinned documentation index and verify all cited pages
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens docs]')
+        env:
+          XDG_CACHE_HOME: ${{ runner.temp }}/documentation
+          UV_CACHE_DIR: ${{ runner.temp }}/uv-documents
+        run: |
+          make kb-refresh
+          uv run --locked python tools/benchmarks/check_documentation.py --verify-urls
+
+  ros-matrix:
+    needs: quickstart-smoke
+    name: ROS 2 (${{ matrix.distro }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [humble, jazzy, lyrical]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - name: Record fixtures and evaluate the captured snapshots
+        env:
+          ROS_DISTRO: ${{ matrix.distro }}
+          ROSLENS_SNAPSHOT_DIR: ${{ contains(github.event.head_commit.message, '[roslens runtime workspaces]') && format('{0}/roslens-captures', runner.temp) || '' }}
+        run: make integration ROS_DISTRO="$ROS_DISTRO"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: >-
+          matrix.distro == 'jazzy' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens installation]')
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Verify the offline pipx install and uninstall
+        if: >-
+          matrix.distro == 'jazzy' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens installation]')
+        run: |
+          npm ci --prefix packages/web --ignore-scripts --no-audit --no-fund
+          bash packages/lens-cli/tests/verify-pipx.sh
+      - name: Compare the three recorded C++ fault workspaces
+        if: >-
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens runtime workspaces]')
+        env:
+          ROS_DISTRO: ${{ matrix.distro }}
+        run: uv run --locked python fixtures/ws_runtime_diff/verify_m0.py "$RUNNER_TEMP/roslens-captures" "$ROS_DISTRO"
+      - name: Verify inferred Python and C++ filenames in Jazzy
+        if: >-
+          matrix.distro == 'jazzy' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens naming]')
+        run: uv run --locked --python 3.12 python fixtures/eval_generation/verify_naming.py
+      - name: Verify reviewed scaffold repair from a real Jazzy lint failure
+        if: >-
+          matrix.distro == 'jazzy' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens scaffold repair]')
+        run: uv run --locked --python 3.12 python fixtures/eval_generation/verify_provider.py
+      - name: Compare native and public ROS graph endpoint access
+        if: >-
+          matrix.distro == 'jazzy' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens graph benchmark]')
+        env:
+          ROSLENS_RULE_SUITE: graph-cpu-native
+        run: bash fixtures/ws_m1_rules/run.sh jazzy rmw_cyclonedds_cpp rmw_fastrtps_cpp
+      - name: Verify live graph faults and healthy TF spellings
+        if: >-
+          matrix.distro == 'jazzy' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens live graph]')
+        env:
+          ROSLENS_RULE_SUITE: graph
+        run: bash fixtures/ws_m1_rules/run.sh jazzy rmw_cyclonedds_cpp rmw_fastrtps_cpp
+      - name: Verify the live transform pipeline and its diagnostic rules
+        if: >-
+          matrix.distro == 'jazzy' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens tf]')
+        env:
+          ROSLENS_RULE_SUITE: tf-perf
+        run: bash fixtures/ws_m1_rules/run.sh jazzy rmw_cyclonedds_cpp rmw_fastrtps_cpp
+      - name: Verify service scheduling and graph finding timing
+        if: >-
+          matrix.distro == 'jazzy' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens timing]')
+        env:
+          ROSLENS_RULE_SUITE: timing
+        run: bash fixtures/ws_m1_rules/run.sh jazzy rmw_cyclonedds_cpp rmw_fastrtps_cpp
+      - name: Verify live ROS diagnostic arrays
+        if: >-
+          matrix.distro == 'jazzy' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens diagnostics]')
+        env:
+          ROSLENS_RULE_SUITE: diagnostics
+        run: bash fixtures/ws_m1_rules/run.sh jazzy rmw_cyclonedds_cpp rmw_fastrtps_cpp
+      - name: Verify code-to-runtime drift from live ROS endpoints
+        if: >-
+          matrix.distro == 'jazzy' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens runtime diff]')
+        env:
+          ROSLENS_RULE_SUITE: runtime-diff
+        run: bash fixtures/ws_m1_rules/run.sh jazzy rmw_cyclonedds_cpp rmw_fastrtps_cpp
+      - name: Verify live action, QoS, and TF diagnosis evidence
+        if: >-
+          matrix.distro == 'jazzy' &&
+          github.event_name == 'push' && github.ref == 'refs/heads/main' &&
+          contains(github.event.head_commit.message, '[roslens runtime diff]')
+        run: |
+          ROSLENS_RULE_SUITE=graph-profiles bash fixtures/ws_m1_rules/run.sh jazzy rmw_cyclonedds_cpp rmw_fastrtps_cpp
+          ROSLENS_RULE_SUITE=tf-evidence bash fixtures/ws_m1_rules/run.sh jazzy rmw_cyclonedds_cpp rmw_fastrtps_cpp
+
+  dashboard-performance:
+    if: >-
+      github.event_name == 'push' &&
+      github.ref == 'refs/heads/main' &&
+      contains(github.event.head_commit.message, '[roslens dashboard performance]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+        with:
+          version: '0.13.9'
+          python-version: '3.12'
+          enable-cache: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Build the dashboard and measure the strict budgets
+        env:
+          ROSLENS_GRAPH_BUDGET: '1'
+          ROSLENS_TABLE_BUDGET: '1'
+        run: |
+          uv sync --locked --no-dev
+          npm ci --prefix packages/web --ignore-scripts --no-audit --no-fund
+          npm run build --prefix packages/web
+          export ROSLENS_CHROMIUM
+          ROSLENS_CHROMIUM=$(command -v google-chrome || command -v chromium)
+          "$ROSLENS_CHROMIUM" --version
+          lscpu | head -25
+          npm run test:browser --prefix packages/web -- \
+            graph-performance.spec.mjs table-performance.spec.mjs --repeat-each=4

@@ -1,0 +1,24 @@
+id: graph-002
+title: Publisher has no subscriber
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: connectivity
+severity: info
+causes:
+- A publisher stays visible without a subscriber for more than the configured 30-second
+  interval. Fire-and-forget topics are exempt. This finding can be expected for optional
+  data products.
+checks:
+- ros2 topic info --verbose <topic>
+fixes:
+- Check whether another node should consume the topic. Remove the publisher if it
+  was only for debugging.
+related_rules:
+- GRAPH-002
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Basic/About-Topics.html

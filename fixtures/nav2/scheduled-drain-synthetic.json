@@ -1,0 +1,148 @@
+{
+  "candidate": "f79d5f6",
+  "ros_distro": "jazzy",
+  "idle_topics": 80,
+  "scheduled_log_hz": 60,
+  "runs": [
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "scheduled-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 205.38019310290474,
+          "observed_hz": 218.23076923076923
+        },
+        "/tf": {
+          "published_hz": 47.05356331029492,
+          "observed_hz": 48.07692307692307
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 734,
+      "cpu_mean_percent": 37.9716552877675,
+      "cpu_peak_percent": 64.56824709620108
+    },
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "standard-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 205.67154734909244,
+          "observed_hz": 203.1153846153846
+        },
+        "/tf": {
+          "published_hz": 46.652867151922365,
+          "observed_hz": 46.95384615384616
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 737,
+      "cpu_mean_percent": 38.20864357757305,
+      "cpu_peak_percent": 62.25581681737542
+    },
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "standard-2",
+      "measurements": {
+        "/clock": {
+          "published_hz": 230.1570655368484,
+          "observed_hz": 224.3153846153846
+        },
+        "/tf": {
+          "published_hz": 48.05355097498766,
+          "observed_hz": 48.41538461538462
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 763,
+      "cpu_mean_percent": 30.19812681744866,
+      "cpu_peak_percent": 50.23514037204389
+    },
+    {
+      "rmw": "rmw_fastrtps_cpp",
+      "variant": "scheduled-2",
+      "measurements": {
+        "/clock": {
+          "published_hz": 218.58729289727864,
+          "observed_hz": 222.04258504679868
+        },
+        "/tf": {
+          "published_hz": 48.11251153641548,
+          "observed_hz": 48.47798234954739
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 748,
+      "cpu_mean_percent": 32.77131908509797,
+      "cpu_peak_percent": 45.8029564336565
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "scheduled-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 188.71370101618828,
+          "observed_hz": 186.55384615384617
+        },
+        "/tf": {
+          "published_hz": 46.08060622751697,
+          "observed_hz": 46.93076923076923
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 714,
+      "cpu_mean_percent": 39.052841663374956,
+      "cpu_peak_percent": 58.07393995828599
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "standard-1",
+      "measurements": {
+        "/clock": {
+          "published_hz": 231.11425522798336,
+          "observed_hz": 223.90769230769232
+        },
+        "/tf": {
+          "published_hz": 48.4451034997119,
+          "observed_hz": 48.39230769230769
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 769,
+      "cpu_mean_percent": 33.36478230922489,
+      "cpu_peak_percent": 44.47439055350445
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "standard-2",
+      "measurements": {
+        "/clock": {
+          "published_hz": 239.83942425531976,
+          "observed_hz": 248.76923076923077
+        },
+        "/tf": {
+          "published_hz": 48.9456874609536,
+          "observed_hz": 49.761538461538464
+        }
+      },
+      "clock_jump": true,
+      "tf_transform": true,
+      "log_observations": 767,
+      "cpu_mean_percent": 32.52706516053999,
+      "cpu_peak_percent": 43.48870267433777
+    },
+    {
+      "rmw": "rmw_cyclonedds_cpp",
+      "variant": "scheduled-2",
+      "failure": "Clock rate exceeded 8% allowed deviation from publisher counter.",
+      "published_clock_hz": 163.27647344369848,
+      "observed_clock_hz": 147.4
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+id: log-003
+title: Node disappeared from the graph after an error
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: logs
+severity: error
+causes:
+  - A node was observed leaving the graph shortly after an error or fatal log.
+checks:
+  - Compare its last ROS error and process exit status with peer discovery.
+fixes:
+  - Review whether the process exited or lost discovery and address the recorded error.
+related_rules: [LOG-003]
+links:
+  - https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Logging.html

@@ -1,0 +1,24 @@
+id: qos-002
+title: Publisher durability cannot meet a subscription
+patterns:
+- (?i)incompatible QoS.*DURABILITY
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: qos
+severity: error
+causes:
+- A VOLATILE publisher and TRANSIENT_LOCAL subscription share one topic and message
+  type. The observed DDS durability policies are incompatible.
+checks:
+- ros2 topic info --verbose <topic>
+fixes:
+- Use compatible durability. When late joiners need historical samples, choose TRANSIENT_LOCAL
+  on both endpoints.
+related_rules:
+- QOS-002
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Intermediate/About-Quality-of-Service-Settings.html#qos-compatibilities

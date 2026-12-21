@@ -1,0 +1,15 @@
+id: perf-006
+title: Sustained CPU use by a mapped node
+patterns: []
+distros: [humble, jazzy, kilted, lyrical, rolling]
+category: performance
+severity: warning
+causes:
+- A process uniquely mapped to a ROS node exceeds the configured CPU threshold across consecutive measurement intervals.
+checks:
+- Check the PID, interval duration and one-core CPU measurements in the finding.
+fixes:
+- Profile callbacks and executor work in the mapped process.
+related_rules: [PERF-006]
+links:
+- https://man7.org/linux/man-pages/man5/proc_pid_stat.5.html

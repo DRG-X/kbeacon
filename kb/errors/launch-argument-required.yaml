@@ -1,0 +1,18 @@
+id: launch-argument-required
+title: Included launch description requires an argument
+patterns:
+- (?i)Included launch description missing required argument
+distros:
+- jazzy
+category: config
+severity: error
+causes:
+- The includer's argument list omitted a non-defaulted argument required by the included
+  launch file.
+checks:
+- ros2 launch <package> <file> --show-args
+fixes:
+- Supply the declared argument through the include and check that its name matches.
+related_rules: []
+links:
+- https://github.com/ros2/launch/blob/35bd39fced32546de86b0f174eff540648887e30/launch/launch/actions/include_launch_description.py

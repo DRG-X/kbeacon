@@ -1,0 +1,24 @@
+id: time-004
+title: Message header timestamp outside its clock window
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: time
+severity: warning
+causes:
+- A monitored header has a zero stamp or is offset from the comparable observer clock
+  by more than a configured threshold, which defaults to one second. The evidence
+  records the samples and observed offsets.
+checks:
+- ros2 topic echo --once <topic>
+fixes:
+- Stamp the message from the publishing node's ROS clock and verify that the sender
+  and receiver use the same time source.
+related_rules:
+- TIME-004
+links:
+- https://design.ros2.org/articles/clock_and_time.html

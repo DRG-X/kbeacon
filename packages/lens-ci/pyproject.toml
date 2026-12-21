@@ -1,0 +1,15 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "lens-ci"
+version = "0.1.0"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+description = "Offline scenario capture and regression reports for RosLens"
+requires-python = ">=3.10"
+dependencies = ["lens-core[yaml]", "pydantic==2.14.4"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/lens_ci"]

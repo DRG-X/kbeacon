@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>rosdep_probe</name>
+  <version>0.1.0</version>
+  <description>Local rosdep resolution fixture.</description>
+  <maintainer email="fixtures@example.invalid">Fixture maintainer</maintainer>
+  <license>Apache-2.0</license>
+  <depend>cmake</depend>
+  <depend>rosdep_local</depend>
+  <exec_depend>roslens_fixture_missing_rosdep_key</exec_depend>
+  <exec_depend>roslens_fixture_other_platform</exec_depend>
+  <exec_depend condition="$ROS_DISTRO == 'rolling'">roslens_fixture_conditional</exec_depend>
+  <depend>ninja-build</depend>
+  <export><build_type>ament_cmake</build_type></export>
+</package>

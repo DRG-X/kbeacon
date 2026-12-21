@@ -1,0 +1,15 @@
+id: graph-009
+title: Action client has no matching server
+patterns: []
+distros: [humble, jazzy, lyrical]
+category: connectivity
+severity: info
+causes:
+  - The server is absent or offers a different interface on the resolved action name.
+checks:
+  - Inspect the action names and types with ros2 action list --show-types.
+fixes:
+  - Bring up the expected server and check the resolved name and type.
+related_rules: [GRAPH-009]
+links:
+  - https://docs.ros.org/en/jazzy/Concepts/Basic/About-Actions.html

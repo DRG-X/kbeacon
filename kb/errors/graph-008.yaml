@@ -1,0 +1,22 @@
+id: graph-008
+title: Service client has no server
+patterns: []
+distros:
+- humble
+- jazzy
+- kilted
+- lyrical
+- rolling
+category: connectivity
+severity: warning
+causes:
+- A service client remains visible for more than 10 seconds without a discovered server
+  for the service name. The finding requires a continuously observed absence interval.
+checks:
+- ros2 service list --show-types
+fixes:
+- Start the intended service server or correct the resolved service name and remappings.
+related_rules:
+- GRAPH-008
+links:
+- https://docs.ros.org/en/jazzy/Concepts/Basic/About-Services.html
