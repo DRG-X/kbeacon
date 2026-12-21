@@ -825,9 +825,7 @@ export function WorkspaceView({
                   <option value="launch_test">ROS launch test</option>
                   <option value="dockerfile">Dockerfile</option>
                   <option value="devcontainer">Development container</option>
-                  <option value="github_ci">
-                    GitHub workflow draft
-                  </option>
+                  <option value="github_ci">GitHub workflow draft</option>
                 </select>
               </label>
               {supportsLanguageChoice && (

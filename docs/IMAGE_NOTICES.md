@@ -14,7 +14,7 @@ The [review manifest](image-notice-evidence.json) identifies each binary version
 
 ## Ubuntu corresponding-source sample
 
-The official Noble, Noble Updates and Noble Security **main** source indexes verified against the Ubuntu archive key in the pinned image. The manifest finds these exact versions and records the archive paths, sizes and hashes. The five downloaded source control files matched their signed-index hashes. Complete Ubuntu corresponding-source archives remain to be assembled.
+The official Noble, Noble Updates and Noble Security **main** source indexes verified against the Ubuntu archive key in the pinned image. The manifest finds these exact versions and records the archive paths, sizes and hashes. The five downloaded source control files matched their signed-index hashes. The full image requires a separate source-coverage check.
 
 | Installed package | Source package | Exact version |
 | --- | --- | --- |
@@ -79,6 +79,10 @@ The [assembler](../tools/release/image_notices.py) compares exact installed iden
 
 The [mirror tool](../tools/release/image_sources.py) follows every installed dpkg source identity, including version epochs, to all files in its signed Sources entry. This includes the source control file, upstream archives and distribution patches. It keeps each original filename for offline reconstruction. GnuPG checks the InRelease signatures with the archive fingerprints in the [review manifest](image-notice-evidence.json). The mirror verifies each compressed index against its signed size and SHA-256 before using it. Downloads use the official Ubuntu and ROS HTTPS archives, reject redirects and never unpack or run source code.
 
+### Rehearsal on 21 December 2026
+
+The signed Noble, Noble Updates, Noble Security, 20 November Noble Updates snapshot and ROS Noble metadata verified against the pinned archive fingerprints. Their eight source indexes passed size and SHA-256 verification. All 91 files from the existing review sample matched their exact versions, sizes and SHA-256 digests in a second offline pass. That sample contains 75 files from the 25 ROS packages and 16 files from the five Ubuntu sources, totaling 116,271,227 bytes. The live Ubuntu archive returned HTTP 404 for the GCC 14 control file and Debian patches. The 14 December 2026 03:00 UTC snapshot supplied both. This rehearsal checks only the listed sample.
+
 ### Assemble and check locally
 
 Start with the candidate notice ZIP and matching SBOM above. Use GnuPG and Python 3.10 or later on the host. Set `output` to the candidate directory and `image` to the exact local candidate image. Run from the repository root with a fresh destination.
@@ -114,10 +118,10 @@ for suite in noble noble-updates noble-security ros; do
 done
 args=(--notices "$output/image-notices.zip" --keyrings "$keys" --mirror "$mirror")
 python3 tools/release/image_sources.py plan "${args[@]}"
-python3 tools/release/image_sources.py fetch "${args[@]}"
+python3 tools/release/image_sources.py fetch "${args[@]}" --snapshot 20261120T000000Z
 python3 tools/release/image_sources.py verify "${args[@]}"
 ```
 
-`plan` writes a new `sources.json` linking the notice ZIP hash and each binary to its exact archives and SHA-256 digests. It exits unsuccessfully if any source version is missing. For superseded Ubuntu packages, add the relevant signed [Ubuntu snapshot](https://snapshot.ubuntu.com/) InRelease and corresponding indexes in another directory such as `indexes/noble-updates-20261120T000000Z/`. Create a fresh plan. If a file no longer exists on the live archive, place the exact historical bytes at the relative path listed in the plan. Never substitute a newer version. `fetch` resumes from verified files. `verify` runs offline, reconstructs the plan from signed indexes and checks every listed file.
+`plan` writes a new `sources.json` linking the notice ZIP hash and each binary to its exact archives and SHA-256 digests. It exits unsuccessfully if any source version is missing. For superseded Ubuntu packages, add the relevant signed [Ubuntu snapshot](https://snapshot.ubuntu.com/) InRelease and corresponding indexes in another directory such as `indexes/noble-updates-20261120T000000Z/`. Create a fresh plan. For a missing Ubuntu file (HTTP 404), `--snapshot` retries the same path on the specified Ubuntu snapshot. If that archive also lacks the file, place the exact historical bytes at the relative path listed in the plan. Never substitute a newer version. `fetch` resumes from verified files. `verify` runs offline, reconstructs the plan from signed indexes and checks every listed file.
 
 This gate covers dpkg only. Review the candidate's Python and JavaScript inventories, license texts, package-specific attribution, other embedded code, patches and scripts needed to build and install each covered work. Include the corresponding inputs for those layers and the exact Dockerfile with the mirror. Sign the notice ZIP, image, SBOMs and mirror inventory together. Require a distribution review for each architecture and a recipient-side download and rebuild check before publishing.

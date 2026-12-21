@@ -15,6 +15,11 @@ scan() {
 }
 scan gitleaks git --redact --log-opts=--all .
 scan gitleaks dir --redact .
-flags=(--no-verification --no-update --fail --fail-on-scan-errors --concurrency=2)
-scan trufflehog git "file://$PWD" "${flags[@]}"
-scan trufflehog filesystem . "${flags[@]}"
+# The only reviewed matches are captured DDS GIDs and two invalid userinfo tests.
+for source in git filesystem; do
+  target=.
+  if [[ $source == git ]]; then target="file://$PWD"; fi
+  echo "Checking trufflehog $source"
+  trufflehog "$source" "$target" --no-verification --no-update --fail-on-scan-errors \
+    --concurrency=2 --json | python3 tools/security/review.py
+done

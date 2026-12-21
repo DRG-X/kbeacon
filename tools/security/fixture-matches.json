@@ -1,0 +1,28 @@
+{
+  "fixtures/doctor_corpus/nav2.snapshot.json": {
+    "Polygon": [
+      "2688d792bedbc42ae1ad22db652650500e4d411fb9373be32795ef8e10e9fa64",
+      "0aea273ee2f229337180f24e2bff272e9c7840aeb2349934e93ed65248b492e9",
+      "a6dc1a468cde6974c434243fb4e87e7c7d6c2f84ea8b87a94dba09f35aebbfab",
+      "94f2a6c309181eec0cb35245f86ca8bf990e72a934cf5f2e748701d8b337440b",
+      "cdbe30497481bce324b27bb5c7f6b6c44927f0c6c4e8c7da40c8fceb73d7b2d0",
+      "8f5deb35304895307994df6cfb97dc39f6bf57381512020709ceecca215a81e0",
+      "e7f92ba87dca3d94d337be23f6b03c3452b57827c630ea4cb731f756bb180cdf",
+      "65c60cae3d25508bdae30a332b6e099f46f1eecf05518921787a5bc205ea1a8e",
+      "992151012bafe04f4c6b56c5973db5794fbcae89c379fb9e741ccdead51614af",
+      "a23f5c7e76229e68a85ef6261a7f7dc17aff08e3681e02fdca1f443d0a9743ee",
+      "684a16d406cad1aace9d223fe250f36db84da4c3f41d3ed642cf73cd7757a3a3",
+      "7118576fa392c56bac223131e1bfe1f207c7e5925ce9f72b5d59c62cf1663a01"
+    ]
+  },
+  "packages/lens-cli/tests/test_cli.py": {
+    "URI": [
+      "7fe1449b922e2b2515dbe02c22727c86af4d95abe65839adbe5542d6109d49b6"
+    ]
+  },
+  "packages/lens-vscode/test/data.test.cjs": {
+    "URI": [
+      "1496986bc032feef451d022203b27a3a4e854dba5a76349467ebf8a167b2786c"
+    ]
+  }
+}

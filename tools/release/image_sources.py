@@ -9,6 +9,7 @@ import lzma
 import re
 import subprocess
 import tempfile
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -219,12 +220,39 @@ def check(report, root, fetch=None):
                 transfer(src, record)
 
 
+def downloader(opener, snapshot):
+    if snapshot and not re.fullmatch(r"\d{8}T\d{6}Z", snapshot):
+        raise ValueError("Invalid Ubuntu snapshot timestamp")
+
+    def fetch(url):
+        try:
+            return opener.open(url, timeout=90)
+        except urllib.error.HTTPError as error:
+            if (
+                error.code != 404
+                or not snapshot
+                or not url.startswith(ARCHIVES["ubuntu"])
+            ):
+                raise
+            error.close()
+        path = url.removeprefix(ARCHIVES["ubuntu"])
+        return opener.open(
+            f"https://snapshot.ubuntu.com/ubuntu/{snapshot}/{path}", timeout=90
+        )
+
+    return fetch
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=("plan", "fetch", "verify"))
     parser.add_argument("--notices", type=Path, required=True)
     parser.add_argument("--keyrings", type=Path, required=True)
     parser.add_argument("--mirror", type=Path, required=True)
+    parser.add_argument(
+        "--snapshot",
+        help="Ubuntu snapshot timestamp for missing live files, e.g. 20261120T000000Z",
+    )
     args = parser.parse_args()
     evidence = json.loads(
         (
@@ -254,7 +282,7 @@ def main():
     check(
         report,
         args.mirror,
-        (lambda url: opener.open(url, timeout=90)) if args.action == "fetch" else None,
+        downloader(opener, args.snapshot) if args.action == "fetch" else None,
     )
     print("All indexed dpkg source bytes match. Distribution review remains separate.")
 
