@@ -30,7 +30,7 @@ The first-run wizard and Settings offer two independent choices. Both are off in
 
 The counters contain no event timestamps, source identifiers, ROS names, messages, code, file paths, URLs or stack traces. They stay in the browser. Use **Clear local counts** or turn a choice off in Settings to remove the recorded counts. The dashboard also stores the theme and whether first-run setup was completed.
 
-The opt-in Anthropic path for CLI and loopback dashboard questions presents each exact request body in the server terminal before transfer. The process reads the key from its environment and writes approved request bodies and usage to the specified private audit file. The CLI and dashboard share a private, per-user daily ledger of spend and reservations. Read the provider's retention terms before enabling it. [Reviewed provider commands](QUICKSTART.md#reviewed-anthropic-questions)
+The opt-in Anthropic path for CLI and loopback dashboard questions presents each exact request body in the server terminal before transfer. The process reads the key from its environment or the opt-in OS keyring and writes approved request bodies and usage to the specified private audit file. The CLI and dashboard share a private, per-user daily ledger of spend and reservations. Read the provider's retention terms before enabling it. [Reviewed provider commands](QUICKSTART.md#reviewed-anthropic-questions)
 
 The reviewed provider accepts finding-scoped `get_topic_stats` and `get_qos_report` requests. Context is bounded to three windows and eight endpoint pairs. Raw identities, headers and samples stay local. Ambiguous, absent or cross-source data cannot establish a diagnosis. The reviewed health tool exposes numeric overall and category scores and temporary candidate references. Guide lookup takes a temporary finding reference and returns only diagnostic vocabulary and counts of causes, checks and fixes. Official document excerpts and URLs stay local. Declining an unsent request releases its reservations. Incomplete usage after sending keeps the conservative reservation and stops the run.
 
@@ -49,3 +49,7 @@ a diagnosis without the associated finding evidence.
 ## Demo and update checks
 
 The demo uses bundled captures on loopback. It needs no provider credentials. The update check runs only when you request `roslens update --check`. It requests public version metadata from `https://pypi.org/pypi/roslens/json`. PyPI can see ordinary connection metadata such as your IP address. The request excludes ROS data, local files and usage counters. The installer contacts package registries when fetching dependencies.
+
+## Optional credentials and compatible endpoints
+
+When enabled, [local key entry](KEYS.md) sends the secret through the local browser connection to the server for storage in your OS keyring. Saving a key does not initiate an external request. Remove the stored value through Settings, or remove the matching RosLens entry in the OS credential manager. The experimental Chat Completions path can send approved request bodies to OpenAI, OpenRouter or a local process. The selected endpoint may log, retain or forward this information. Review its destination and retention policy before use. Keep audit files private.

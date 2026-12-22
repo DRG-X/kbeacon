@@ -1,3 +1,4 @@
+import { ProviderSettings } from "./credentials";
 import { useMemo, useState } from "react";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -1126,6 +1127,7 @@ export function SettingsView({
           ]}
         />
       </section>
+      <ProviderSettings />
       {budget && (
         <section className="panel">
           <header className="panel-heading">

@@ -59,6 +59,7 @@ from lens_server.copilot import (
     CopilotRequest,
     investigation_stop,
 )
+from lens_server.credentials import change_key
 from lens_server.knowledge import qos_profiles
 from lens_server.read_tools import (
     EvidencePage,
@@ -75,6 +76,12 @@ from lens_server.workspace import WorkspaceService, workspace_routes
 
 NO_SNAPSHOT = "No graph snapshot is available"
 MAX_AGENT_MESSAGE = 8 * 1024 * 1024
+
+
+class LocalPlan(BaseModel):
+    plan: Literal["Free (local)"] = "Free (local)"
+    keyring_enabled: bool
+    waitlist: str | None
 
 
 class HealthResponse(BaseModel):
@@ -124,6 +131,8 @@ def create_app(
     access_token: str | None = None,
     ui_directory: Path | None = None,
     allowed_hosts: list[str] | None = None,
+    keyring_enabled: bool = False,
+    product_origin: str | None = None,
     commands: CommandBroker | None = None,
     bags: BagService | None = None,
     copilot: Copilot | None = None,
@@ -363,6 +372,45 @@ def create_app(
         if require_origin or "origin" in request.headers:
             check_origin(request, authenticated=False)
 
+    @api.get("/settings/plan", operation_id="getLocalPlan")
+    def local_plan() -> LocalPlan:
+        link = None
+        if product_origin:
+            base = urlsplit(product_origin)
+            if (
+                base.scheme == "https"
+                and base.hostname
+                and base.netloc == base.hostname
+            ):
+                link = f"https://{base.hostname}/pricing/"
+        return LocalPlan(keyring_enabled=keyring_enabled, waitlist=link)
+
+    @api.post("/settings/credential/{provider}", operation_id="changeCredential")
+    async def credential(
+        provider: Literal["anthropic", "openai"], request: Request
+    ) -> Response:
+        if not keyring_enabled or access_token:
+            raise HTTPException(403, "OS keyring setup disabled")
+        require_local_dashboard(request, require_origin=True)
+        # Read bounded raw bytes after origin checks. Framework validation
+        # errors on a structured field could otherwise echo a submitted secret.
+        if request.headers.get("content-type") != "application/octet-stream":
+            raise HTTPException(415, "Expected credential bytes")
+        raw = bytearray()
+        async for chunk in request.stream():
+            if len(raw) + len(chunk) > 4096:
+                raise HTTPException(413, "Credential too long")
+            raw.extend(chunk)
+        if any(b < 33 or b > 126 for b in raw):
+            raise HTTPException(400, "Invalid credential characters")
+        if not raw and request.headers.get("x-roslens-remove") != "yes":
+            raise HTTPException(400, "Empty credential")
+        if not await run_in_threadpool(
+            change_key, provider, raw.decode("ascii") or None
+        ):
+            raise HTTPException(503, "Cannot update the OS keyring")
+        return Response(status_code=204, headers={"Cache-Control": "no-store"})
+
     def copilot_reply(body: CopilotRequest, request: Request) -> CopilotAnswer:
         notes = None
         if reviewed_dashboard is not None and not body.local_only:
@@ -496,8 +544,10 @@ def create_app(
                 headers={"WWW-Authenticate": "Bearer"},
             )
         response = await call_next(request)
-        if reviewed_dashboard is not None or (
-            workspace is not None and workspace.enable_writes
+        if (
+            keyring_enabled
+            or reviewed_dashboard is not None
+            or (workspace is not None and workspace.enable_writes)
         ):
             response.headers["X-Frame-Options"] = "DENY"
         return response

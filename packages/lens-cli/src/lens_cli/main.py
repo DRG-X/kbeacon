@@ -122,6 +122,7 @@ def _serve_options(command: argparse.ArgumentParser) -> None:
     )
     command.add_argument(
         "--anthropic-config",
+        "--provider-config",
         type=Path,
         help="enable locally reviewed dashboard requests",
     )
@@ -253,7 +254,10 @@ def parser() -> argparse.ArgumentParser:
     ask.add_argument("--bag", type=Path, help="answer from an indexed recording")
     ask.add_argument("--bag-cache", type=Path, help="index cache for --bag")
     ask.add_argument(
-        "--anthropic-config", type=Path, help="opt in to reviewed Anthropic requests"
+        "--anthropic-config",
+        "--provider-config",
+        type=Path,
+        help="opt in to reviewed Anthropic requests",
     )
     ask.add_argument(
         "--provider-cap-microusd", type=int, help="authorized spend for this run"
@@ -266,6 +270,18 @@ def parser() -> argparse.ArgumentParser:
     tui.add_argument("--snapshot", type=Path)
     mcp = commands.add_parser("mcp", help="serve read-only evidence tools over MCP")
     _base_options(mcp)
+    mcp.add_argument(
+        "mcp_action",
+        nargs="?",
+        choices=["install"],
+        help="print a client configuration",
+    )
+    mcp.add_argument(
+        "--client",
+        choices=["claude-code", "claude-desktop", "cursor", "vscode", "codex"],
+    )
+    mcp.add_argument("--host", help="HTTP bind address (default 127.0.0.1)")
+    mcp.add_argument("--port", type=_port, help="HTTP port (default 8000)")
     mcp.add_argument(
         "--transport", choices=["stdio", "streamable-http"], default="stdio"
     )
@@ -486,6 +502,11 @@ def _serve(
         access_token=access_token,
         reviewed_dashboard=reviewed_dashboard,
         ui_directory=directory,
+        keyring_enabled=not demo
+        and args.host in LOOPBACK
+        and not access_token
+        and os.environ.get("ROSLENS_KEYRING") == "1",
+        product_origin=os.environ.get("PRODUCT_URL"),
         allowed_hosts=sorted(LOOPBACK) if args.host in LOOPBACK else None,
     )
     server = uvicorn.Server(
@@ -827,13 +848,9 @@ def execute(args: argparse.Namespace) -> int:
         refresh = None if args.snapshot else lambda: api.snapshot(source)
         LensTerminal(snapshot, refresh).run()
     elif args.command == "mcp":
-        from lens_cli.mcp_tools import create_mcp
+        from lens_cli.mcp_entry import run_mcp
 
-        if args.workspace_root and args.transport != "stdio":
-            raise ValueError("Workspace patch previews require MCP stdio")
-        create_mcp(api, source, workspace_root=args.workspace_root).run(
-            transport=args.transport
-        )
+        run_mcp(args, api)
     return 0
 
 

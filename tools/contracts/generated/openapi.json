@@ -2986,6 +2986,37 @@
         "title": "LaunchParameterInfo",
         "type": "object"
       },
+      "LocalPlan": {
+        "properties": {
+          "keyring_enabled": {
+            "title": "Keyring Enabled",
+            "type": "boolean"
+          },
+          "plan": {
+            "const": "Free (local)",
+            "default": "Free (local)",
+            "title": "Plan",
+            "type": "string"
+          },
+          "waitlist": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Waitlist"
+          }
+        },
+        "required": [
+          "keyring_enabled",
+          "waitlist"
+        ],
+        "title": "LocalPlan",
+        "type": "object"
+      },
       "LogEntry": {
         "properties": {
           "level": {
@@ -8828,6 +8859,47 @@
         ]
       }
     },
+    "/api/v1/settings/credential/{provider}": {
+      "post": {
+        "operationId": "changeCredential",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider",
+            "required": true,
+            "schema": {
+              "enum": [
+                "anthropic",
+                "openai"
+              ],
+              "title": "Provider",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Credential"
+      }
+    },
     "/api/v1/settings/observer-budget": {
       "get": {
         "operationId": "getObserverBudget",
@@ -8847,6 +8919,24 @@
         "tags": [
           "system"
         ]
+      }
+    },
+    "/api/v1/settings/plan": {
+      "get": {
+        "operationId": "getLocalPlan",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LocalPlan"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Local Plan"
       }
     },
     "/api/v1/sources": {

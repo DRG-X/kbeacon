@@ -61,3 +61,32 @@ test("Signal evidence chain, keyboard dock and shortcut help", async ({
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
+
+test("key entry stays opt-in and clears the field without saving it in browser storage", async ({
+  page,
+}) => {
+  await page.route("**/api/v1/settings/plan", (route) =>
+    route.fulfill({
+      json: { plan: "Free (local)", keyring_enabled: true, waitlist: null },
+    }),
+  );
+  const sent = [];
+  await page.route("**/api/v1/settings/credential/anthropic", (route) => {
+    sent.push(route.request().postData());
+    return route.fulfill({ status: 204 });
+  });
+  await page.goto("/");
+  await page.getByRole("navigation").getByText("Settings").click();
+  await expect(
+    page.getByRole("heading", { name: "Plan: Free (local)" }),
+  ).toBeVisible();
+  const field = page.getByLabel("API key", { exact: true });
+  await field.fill("synthetic-test-value");
+  await page.getByText("Save to OS keyring").click();
+  await expect(page.getByText(/Saved in the OS keyring/)).toBeVisible();
+  await expect(field).toHaveValue("");
+  expect(sent).toEqual(["synthetic-test-value"]);
+  expect(
+    await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])),
+  ).not.toContain("synthetic-test-value");
+});

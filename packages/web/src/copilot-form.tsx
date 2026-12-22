@@ -219,6 +219,12 @@ export function CopilotForm({
             </>
           )}
           {(!investigate || !result.sections?.length) && <p>{result.answer}</p>}
+          {result.fallback_reason === "provider_error" && (
+            <p>
+              Provider request failed. Check the configured destination, API key
+              and account limits. Local evidence follows.
+            </p>
+          )}
           {result.fallback_reason === "budget" && (
             <p>
               The provider budget cannot cover this request. Local evidence

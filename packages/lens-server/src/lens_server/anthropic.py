@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import json
-import os
 import re
 import secrets
 import sys
@@ -34,6 +33,7 @@ from lens_server.copilot import (
     Usage,
     investigation_stopped,
 )
+from lens_server.credentials import read_key
 from lens_server.provider_budget import DailySpendLedger
 
 ENDPOINT = "https://api.anthropic.com/v1/messages"
@@ -186,7 +186,7 @@ def review_terminal(wire: bytes, *, timeout_s: float | None = None) -> bool:
     confirmation = "send" if timeout_s is None else f"send {secrets.token_hex(4)}"
     print(wire.decode("ascii"), file=sys.stderr, flush=True)
     print(
-        f"Type {confirmation} to approve this exact Anthropic request.",
+        f"Type {confirmation} to approve this exact provider request.",
         file=sys.stderr,
         flush=True,
     )
@@ -312,7 +312,7 @@ class AnthropicProvider:
     def _invoke(self, wire: bytes, price: ModelPrice) -> tuple[dict, Usage]:
         if len(wire) > MAX_REQUEST_BYTES:
             raise ValueError("Anthropic request exceeds the local wire bound")
-        key = os.environ.get("ANTHROPIC_API_KEY")
+        key = read_key("anthropic")
         if (
             not key
             or not key.isascii()
@@ -498,9 +498,8 @@ class AnthropicProvider:
             cost_microusd=usage.cost_microusd,
         )
 
-    def _parse_turn(
-        self, call: dict, payload: ProviderInput
-    ) -> ProviderDraft | ReadRequest:
+    @staticmethod
+    def _parse_turn(call: dict, payload: ProviderInput) -> ProviderDraft | ReadRequest:
         name, arguments = call["name"], call["input"]
         if not isinstance(arguments, dict):
             raise ValueError("Expected a tool argument object")

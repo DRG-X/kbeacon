@@ -12,6 +12,7 @@ from typing import get_args
 from lens_core.bag_query import Aggregation
 from lens_core.models import Finding
 from lens_server.anthropic import AnthropicConfig, AnthropicProvider, review_terminal
+from lens_server.compatible import CompatibleConfig, CompatibleProvider
 from lens_server.copilot import (
     READ_LIMITS,
     AuditEntry,
@@ -20,6 +21,7 @@ from lens_server.copilot import (
     ProviderBudget,
     contains_provider_secret,
 )
+from lens_server.credentials import read_key
 from lens_server.explanation_cache import ExplanationCache
 from lens_server.provider_budget import DailySpendLedger
 from lens_server.reviewed_dashboard import ReviewedDashboard
@@ -35,11 +37,44 @@ _PRIVATE_ADDRESS = re.compile(
 _BAG_METRICS = (*get_args(Aggregation), "unknown")
 
 
-def _load_config(path):
+def _load_config(path, *, compatible=False):
     try:
-        return AnthropicConfig.model_validate_json(path.read_bytes())
+        data = json.loads(path.read_bytes())
+    except (ValueError, UnicodeError):
+        raise ValueError("Invalid provider configuration") from None
+    route = data.get("provider") if isinstance(data, dict) else None
+    if route == "hosted":
+        raise ValueError("Hosted Copilot is not available")
+    if route == "openai":
+        if not compatible:
+            raise ValueError(
+                "Experimental Chat Completions is available for dashboard and live graph questions only"
+            )
+        try:
+            return CompatibleConfig.model_validate(data)
+        except ValidationError:
+            raise ValueError(
+                "Invalid Chat Completions configuration. Check endpoint, model, prices and daily cap."
+            ) from None
+    if route == "anthropic":
+        data.pop("provider")
+    try:
+        return AnthropicConfig.model_validate(data)
     except ValidationError:
         raise ValueError("Invalid Anthropic model or price configuration") from None
+
+
+def _provider_class(config):
+    if isinstance(config, CompatibleConfig):
+        config.key()
+        print(
+            f"Experimental Chat Completions destination {config.base_url}",
+            file=sys.stderr,
+        )
+        return CompatibleProvider
+    if not read_key("anthropic"):
+        raise ValueError("Set ANTHROPIC_API_KEY or save the matching key in Settings")
+    return AnthropicProvider
 
 
 @contextmanager
@@ -57,15 +92,14 @@ def dashboard_provider(args):
         raise ValueError(
             "The dashboard provider cap must be between 0 and 10¹² micro-USD"
         )
-    config = _load_config(args.anthropic_config)
+    config = _load_config(args.anthropic_config, compatible=True)
     if config.daily_cap_microusd is None:
         raise ValueError("Set daily_cap_microusd in the Anthropic configuration")
     if not sys.stdin.isatty():
         raise ValueError(
-            "Start the dashboard in a terminal for Anthropic payload review"
+            "Start the dashboard in a terminal for provider payload review"
         )
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise ValueError("Set ANTHROPIC_API_KEY in the process environment")
+    adapter = _provider_class(config)
     ledger = DailySpendLedger.for_user(config.daily_cap_microusd)
     ledger.daily_usage()
     fd = os.open(args.provider_audit, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
@@ -96,7 +130,7 @@ def dashboard_provider(args):
         def record(entry: AuditEntry) -> None:
             write_audit(entry.model_dump_json(exclude={"payload"}))
 
-        provider = AnthropicProvider(config, review=review, ledger=ledger)
+        provider = adapter(config, review=review, ledger=ledger)
         assistant = Copilot(
             provider,
             budget=ProviderBudget(
@@ -115,18 +149,23 @@ def dashboard_provider(args):
 
 
 @contextmanager
-def _reviewed_provider(args, turns: int):
+def _reviewed_provider(args, turns: int, *, compatible=False):
     if args.provider_cap_microusd is None or args.provider_audit is None:
         raise ValueError(
             "Use --provider-cap-microusd and --provider-audit with Anthropic"
         )
-    config = _load_config(args.anthropic_config)
+    config = _load_config(args.anthropic_config, compatible=compatible)
     if not sys.stdin.isatty():
-        raise ValueError("Anthropic requests require a terminal for payload review")
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        raise ValueError("Set ANTHROPIC_API_KEY in the process environment")
+        raise ValueError("Provider requests require a terminal for payload review")
+    adapter = _provider_class(config)
     cap = args.provider_cap_microusd
-    provider = AnthropicProvider(config, review=review_terminal)
+    ledger = (
+        DailySpendLedger.for_user(config.daily_cap_microusd)
+        if config.daily_cap_microusd is not None
+        else None
+    )
+    options = {"ledger": ledger} if ledger is not None else {}
+    provider = adapter(config, review=review_terminal, **options)
     estimate = provider.maximum_turn_cost_microusd * turns
     if estimate > cap:
         raise ValueError(
@@ -144,16 +183,12 @@ def _reviewed_provider(args, turns: int):
             audit.flush()
             return True
 
-        if config.daily_cap_microusd is None:
-            yield AnthropicProvider(config, review=review), audit
-        else:
-            ledger = DailySpendLedger.for_user(config.daily_cap_microusd)
-            yield AnthropicProvider(config, review=review, ledger=ledger), audit
+        yield adapter(config, review=review, **options), audit
 
 
 def reviewed_answer(args, api):
     turns = READ_LIMITS[args.mode] + 2
-    with _reviewed_provider(args, turns) as (provider, audit):
+    with _reviewed_provider(args, turns, compatible=True) as (provider, audit):
         snapshot = api.snapshot(args.source)
         findings = [
             Finding.model_validate(item)

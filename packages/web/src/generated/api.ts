@@ -586,6 +586,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/settings/credential/{provider}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Credential */
+        post: operations["changeCredential"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/settings/observer-budget": {
         parameters: {
             query?: never;
@@ -595,6 +612,23 @@ export interface paths {
         };
         /** Get Observer Budget */
         get: operations["getObserverBudget"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/settings/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Local Plan */
+        get: operations["getLocalPlan"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1949,6 +1983,19 @@ export interface components {
             type: "bool" | "integer" | "double" | "string" | "array" | "unknown";
             /** Value */
             value: boolean | number | null;
+        };
+        /** LocalPlan */
+        LocalPlan: {
+            /** Keyring Enabled */
+            keyring_enabled: boolean;
+            /**
+             * Plan
+             * @default Free (local)
+             * @constant
+             */
+            plan: "Free (local)";
+            /** Waitlist */
+            waitlist: string | null;
         };
         /** LogEntry */
         LogEntry: {
@@ -4308,6 +4355,37 @@ export interface operations {
             };
         };
     };
+    changeCredential: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider: "anthropic" | "openai";
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     getObserverBudget: {
         parameters: {
             query?: never;
@@ -4324,6 +4402,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ObserverBudget"];
+                };
+            };
+        };
+    };
+    getLocalPlan: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LocalPlan"];
                 };
             };
         };

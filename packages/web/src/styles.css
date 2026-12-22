@@ -1701,14 +1701,26 @@ pre {
 }
 @keyframes score-in {
   from {
-    opacity: 0.5;
     transform: translateY(2px);
   }
   to {
-    opacity: 1;
     transform: none;
   }
 }
 .stat strong {
   animation: score-in var(--speed) ease-out;
+}
+.provider-settings {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.provider-settings label {
+  display: grid;
+  gap: 5px;
+}
+.provider-settings a {
+  color: var(--accent);
 }
