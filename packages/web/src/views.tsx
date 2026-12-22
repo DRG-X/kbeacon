@@ -31,6 +31,7 @@ import {
   type RosNode,
   type Snapshot,
 } from "./data";
+import "./frames.css";
 import { DiagnosticsPanel } from "./diagnostics";
 import { LocalDiagnosticsSettings } from "./onboarding";
 import { DataTable, Details, Empty, SearchField, Severity } from "./ui";
@@ -279,11 +280,42 @@ export function Overview({
   );
 }
 
+function RateTrend({ rates }: { rates: (number | null | undefined)[] }) {
+  const measured = rates.filter((r): r is number => r != null);
+  if (measured.length < 2) return null;
+  const max = Math.max(...measured, 1);
+  return (
+    <svg
+      className="rate-trend"
+      viewBox="0 0 60 20"
+      role="img"
+      aria-label={`Recent Hz: ${rates.map((r) => (r == null ? "unsampled" : displayNumber(r))).join(", ")}`}
+    >
+      <path
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        d={rates
+          .map((r, i) =>
+            r == null
+              ? ""
+              : (rates[i - 1] == null ? "M" : "L") +
+                (i * 58) / (rates.length - 1) +
+                " " +
+                (19 - (18 * r) / max),
+          )
+          .join(" ")}
+      />
+    </svg>
+  );
+}
 export function TopicsView({
+  history,
   snapshot,
   onSelect,
   selected,
 }: {
+  history: Snapshot[];
   snapshot: Snapshot;
   onSelect: SelectEntity;
   selected?: string | undefined;
@@ -293,6 +325,13 @@ export function TopicsView({
   const endpoints = useMemo(
     () => topicEndpoints(snapshot.nodes ?? []),
     [snapshot.nodes],
+  );
+  const trend = useMemo(
+    () =>
+      history.map(
+        (frame) => new Map(frame.topics?.map((t) => [t.name, t.stats?.hz_avg])),
+      ),
+    [history],
   );
   const pausedTopics = snapshot.monitoring?.demoted_topics;
   const rows = useMemo(() => {
@@ -320,7 +359,10 @@ export function TopicsView({
         return [
           <code title={types}>{types}</code>,
           `${publishers} / ${interfaces.length - publishers}`,
-          displayNumber(topic.stats?.hz_avg, " Hz"),
+          <span className="topic-rate">
+            {displayNumber(topic.stats?.hz_avg, " Hz")}
+            <RateTrend rates={trend.map((frame) => frame.get(topic.name))} />
+          </span>,
           topic.stats?.jitter_cv == null
             ? "—"
             : displayNumber(topic.stats.jitter_cv * 100, "%"),
@@ -334,7 +376,7 @@ export function TopicsView({
         ];
       },
     }));
-  }, [snapshot.topics, pausedTopics, endpoints, filter, order]);
+  }, [snapshot.topics, pausedTopics, endpoints, filter, order, trend]);
   return (
     <section className="panel">
       <div className="panel-toolbar">
@@ -494,9 +536,13 @@ function frameRows(frames: readonly Frame[]) {
 function FramePath({
   frames,
   source,
+  cursor,
+  onPath,
 }: {
   frames: readonly Frame[];
   source: string;
+  cursor: string | null;
+  onPath: (path: readonly string[]) => void;
 }) {
   const [from, setFrom] = useState("");
   const [to, setTo] = useState("");
@@ -509,7 +555,7 @@ function FramePath({
           body: {
             source_frame: from,
             target_frame: to,
-            at: at ? new Date(at).toISOString() : null,
+            at: at ? new Date(at).toISOString() : cursor,
           },
         }),
       ),
@@ -531,7 +577,11 @@ function FramePath({
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          lookup.mutate();
+          onPath([]);
+          lookup.mutate(undefined, {
+            onSuccess: (result) =>
+              onPath(result.status === "ok" ? (result.path ?? []) : []),
+          });
         }}
       >
         <label>
@@ -541,6 +591,7 @@ function FramePath({
             onChange={(event) => {
               setFrom(event.target.value);
               lookup.reset();
+              onPath([]);
             }}
             required
           >
@@ -557,6 +608,7 @@ function FramePath({
             onChange={(event) => {
               setTo(event.target.value);
               lookup.reset();
+              onPath([]);
             }}
             required
           >
@@ -570,13 +622,22 @@ function FramePath({
           Time (optional)
           <input
             type="datetime-local"
+            step="0.001"
             value={at}
             onChange={(event) => {
               setAt(event.target.value);
               lookup.reset();
+              onPath([]);
             }}
           />
         </label>
+        <small className="tf-time">
+          {at
+            ? "Using local time. Clear the field to restore the default."
+            : cursor
+              ? "Using timeline position · " + displayTime(cursor)
+              : "Using the latest transform. Enter local time to inspect history."}
+        </small>
         <button
           className="button"
           type="submit"
@@ -615,32 +676,138 @@ function FramePath({
   );
 }
 
-export function FramesView({
-  frames,
-  source,
-  onSelect,
-  selected,
-}: {
+type FramesProps = {
   frames: readonly Frame[];
   source: string;
   onSelect: SelectEntity;
   selected?: string | undefined;
-}) {
-  const [filter, setFilter] = useState("");
-  const rows = useMemo(() => frameRows(frames), [frames]).filter(({ frame }) =>
-    matchesSearch(frame.id + " " + (frame.parent ?? ""), filter),
+  snapshotTime: string;
+  historical: boolean;
+};
+
+export function FramesView(props: FramesProps) {
+  // Drop results from the previous source or historical cursor, even if a
+  // lookup was in flight as the user moved the timeline.
+  const cursor = props.historical ? props.snapshotTime : null;
+  return (
+    <FrameBrowser
+      key={JSON.stringify([props.source, cursor])}
+      {...props}
+      cursor={cursor}
+    />
   );
+}
+
+function FrameBrowser({
+  cursor,
+  frames,
+  source,
+  onSelect,
+  selected,
+}: FramesProps & { cursor: string | null }) {
+  const [filter, setFilter] = useState("");
+  const [tree, setTree] = useState(true);
+  const [collapsed, setCollapsed] = useState(new Set<string>());
+  const [path, setPath] = useState<readonly string[]>([]);
+  const highlighted = new Set(path);
+  const ordered = useMemo(() => frameRows(frames), [frames]);
+  const filtering = !!filter.trim();
+  let hiddenBelow = Infinity;
+  const rows = ordered.flatMap(({ frame, depth }, index) => {
+    if (depth > hiddenBelow) return [];
+    hiddenBelow = Infinity;
+    if (!matchesSearch(frame.id + " " + (frame.parent ?? ""), filter))
+      return [];
+    const branch = (ordered[index + 1]?.depth ?? 0) > depth;
+    const folded = tree && !filtering && branch && collapsed.has(frame.id);
+    if (folded) hiddenBelow = depth;
+    return [{ frame, depth, branch, folded }];
+  });
   return (
     <div className="frame-grid">
-      <section className="panel">
+      <section
+        className="panel"
+        aria-label={tree ? "Transform tree" : "Transform table"}
+      >
         <div className="panel-toolbar">
           <SearchField
             label="Filter TF frames"
             value={filter}
             onChange={setFilter}
           />
+          <div className="tf-switch">
+            <button
+              className="button"
+              aria-pressed={tree}
+              onClick={() => setTree(true)}
+            >
+              Tree
+            </button>
+            <button
+              className="button"
+              aria-pressed={!tree}
+              onClick={() => setTree(false)}
+            >
+              Table
+            </button>
+          </div>
         </div>
-        {rows.length ? (
+        {rows.length && tree ? (
+          <ul className="tf-list">
+            {rows.map(({ frame, depth, branch, folded }) => (
+              <li
+                key={frame.id}
+                data-on-path={highlighted.has(frame.id)}
+                data-selected={selected === frame.id}
+              >
+                <div
+                  className="tf-node"
+                  style={{ paddingLeft: Math.min(depth, 10) * 16 }}
+                >
+                  {branch && !filtering ? (
+                    <button
+                      type="button"
+                      aria-expanded={!folded}
+                      aria-label={(folded ? "Expand " : "Collapse ") + frame.id}
+                      onClick={() =>
+                        setCollapsed((before) => {
+                          const next = new Set(before);
+                          if (folded) next.delete(frame.id);
+                          else next.add(frame.id);
+                          return next;
+                        })
+                      }
+                    >
+                      {folded ? "▸" : "▾"}
+                    </button>
+                  ) : (
+                    <span aria-hidden="true">{depth ? "└" : "·"}</span>
+                  )}
+                  <button
+                    type="button"
+                    className="tf-frame"
+                    aria-label={frame.id}
+                    aria-pressed={selected === frame.id}
+                    onClick={() => onSelect({ kind: "frame", id: frame.id })}
+                  >
+                    <strong>{frame.id}</strong>
+                    {frame.parent && <small>Parent {frame.parent}</small>}
+                  </button>
+                </div>
+                <span className="tf-type">
+                  {frame.is_static ? "Static" : "Dynamic"}
+                  {!!frame.conflicts?.length && (
+                    <strong>⚠ {frame.conflicts.length} conflicts</strong>
+                  )}
+                </span>
+                <span>
+                  {frame.is_static ? "—" : displayNumber(frame.rate_hz, " Hz")}
+                </span>
+                <span>{displayAge(frame.age_ms)}</span>
+              </li>
+            ))}
+          </ul>
+        ) : rows.length ? (
           <DataTable
             label="Observed transforms"
             columns={[
@@ -673,7 +840,12 @@ export function FramesView({
           </Empty>
         )}
       </section>
-      <FramePath key={source} frames={frames} source={source} />
+      <FramePath
+        cursor={cursor}
+        onPath={setPath}
+        frames={frames}
+        source={source}
+      />
     </div>
   );
 }

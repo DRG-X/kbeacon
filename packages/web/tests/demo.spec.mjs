@@ -41,3 +41,23 @@ test("tour is optional and only shown on request", async ({ page }) => {
   await tour.getByText("End tour").click();
   await expect(tour).toHaveCount(0);
 });
+
+test("Signal evidence chain, keyboard dock and shortcut help", async ({
+  page,
+}) => {
+  await page.goto("/?demo=1");
+  await page.getByText("End tour").click();
+  const chain = page.getByRole("region", { name: "Evidence chain" });
+  await chain.getByText(/Observation/).click();
+  await expect(page.getByLabel("Focus topic")).toHaveValue("/fixture_qos");
+  await chain.getByText(/Remedy/).click();
+  await expect(page.locator("#signal-fix")).toBeFocused();
+  const divider = page.getByRole("separator", { name: "Inspector width" });
+  const initial = Number(await divider.getAttribute("aria-valuenow"));
+  await divider.press("ArrowLeft");
+  await expect(divider).toHaveAttribute("aria-valuenow", String(initial + 20));
+  await page.keyboard.press("?");
+  await expect(page.getByRole("dialog")).toContainText("Keyboard shortcuts");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});

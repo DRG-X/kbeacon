@@ -1,0 +1,107 @@
+.graph-panel .graph-focus label,
+.graph-key,
+.graph-key span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.graph-focus select {
+  min-width: 0;
+  max-width: min(390px, 47vw);
+  font: 12px var(--mono);
+}
+.graph-key {
+  margin-left: auto;
+  flex-wrap: wrap;
+  color: var(--muted);
+  font-size: 12px;
+}
+.graph-key span::before {
+  content: "";
+  width: 21px;
+  border-bottom: 2px solid currentColor;
+}
+.graph-key span:first-child {
+  color: var(--fail);
+}
+.graph-key span:first-child::before {
+  border-bottom-style: dashed;
+}
+.graph-key span:nth-child(2) {
+  color: var(--ok);
+}
+.graph-key span:last-child {
+  color: var(--warn);
+}
+.graph-panel .flow {
+  --edge-problem: var(--fail);
+  --edge-traffic: var(--ok);
+  --edge-stale: var(--warn);
+  --edge-idle: var(--muted);
+}
+.graph-panel .flow .graph-vertex {
+  padding: 0 9px;
+  border-radius: 5px;
+}
+.graph-vertex-body {
+  width: 100%;
+  min-width: 0;
+}
+.graph-vertex-body small {
+  display: block;
+  color: var(--muted);
+  font: 500 10px var(--mono);
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.graph-vertex-body > span {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.graph-panel .flow .vertex-topic {
+  border-radius: 24px;
+  text-align: center;
+}
+.graph-panel .flow .vertex-topic.vertex-problem {
+  color: var(--fail);
+  background: color-mix(in srgb, var(--fail) 7%, var(--bg));
+}
+.graph-panel .react-flow__minimap {
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.graph-panel .react-flow__controls {
+  border: 1px solid var(--line);
+}
+@keyframes graph-packet {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .graph-panel[data-live="true"] .traffic-active .react-flow__edge-path {
+    stroke-dasharray: 27 5;
+    animation: graph-packet 1.25s linear infinite;
+  }
+}
+.graph-panel {
+  display: flex;
+  flex-direction: column;
+}
+.graph-panel:has(.graph-canvas) {
+  min-height: min(100dvh - 256px, 1120px);
+}
+.graph-panel .flow:not(.flow-empty) {
+  flex: 1 0 320px;
+  height: auto;
+}
+.graph-panel .graph-canvas {
+  height: 100%;
+}
+.graph-panel .flow .react-flow {
+  background-color: var(--bg);
+}

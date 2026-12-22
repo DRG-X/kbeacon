@@ -33,6 +33,11 @@ class FixtureScaffoldProvider:
 fixture = Path("fixtures/snapshots/jazzy-fastrtps-qos_001.json")
 snapshot = Snapshot.model_validate_json(fixture.read_text())
 store = SnapshotStore()
+if os.environ.get("ROSLENS_CAPTURE") == "1":
+    nav = Snapshot.model_validate_json(
+        Path("fixtures/doctor_corpus/nav2.snapshot.json").read_bytes()
+    )
+    store.record(nav.model_copy(update={"ts": snapshot.ts - timedelta(seconds=3)}))
 healthy = Snapshot.model_validate_json(
     fixture.with_name("jazzy-fastrtps-healthy.json").read_bytes()
 )

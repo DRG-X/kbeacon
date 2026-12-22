@@ -1,3 +1,4 @@
+import { Dock, SignalPath, useTimeline } from "./signal";
 import {
   lazy,
   Suspense,
@@ -170,6 +171,11 @@ function SourceUnavailable({
           </button>
         )}
       </div>
+      {disconnected && (
+        <p>
+          Load demo from a terminal with <code>roslens demo --port 7778</code>.
+        </p>
+      )}
       {disconnected && showChecks && (
         <ol className="discovery">
           <li>
@@ -202,7 +208,7 @@ function CommandPalette({
   findings: readonly Finding[];
   go: (screen: Screen) => void;
   inspect: (entity: Entity, navigate?: boolean) => void;
-  doctor: () => void;
+  doctor: (() => void) | undefined;
 }) {
   const [search, setSearch] = useState("");
   const options: { title: string; kind: string; execute: () => void }[] =
@@ -234,7 +240,8 @@ function CommandPalette({
         title: `${rule_id} · ${title}`,
       })),
     ];
-    options.push({ title: "Run Doctor", kind: "Action", execute: doctor });
+    if (doctor)
+      options.push({ title: "Run Doctor", kind: "Action", execute: doctor });
     for (const { kind, id, title } of entities) {
       if (search && matchesSearch(title, search))
         options.push({
@@ -355,7 +362,7 @@ export function App() {
     queryFn: () => readGraph(source),
     refetchInterval: POLL_MS,
   });
-  const snapshot = graph.data;
+  const current = graph.data;
   const checkSource = async () => {
     count("source_check");
     const result = await graph.refetch();
@@ -372,31 +379,58 @@ export function App() {
     queryFn: () => readApi(api.GET("/api/v1/version")),
     staleTime: Infinity,
   });
-  const sourceId = snapshot?.source_id ?? source;
+  const sourceId = current?.source_id ?? source;
   const findingsQuery = useQuery({
     queryKey: ["findings", sourceId],
     queryFn: () => readFindings(sourceId),
-    enabled: !!snapshot,
+    enabled: !!current,
     refetchInterval: POLL_MS,
   });
   const logsQuery = useQuery({
     queryKey: ["logs", sourceId],
     queryFn: () => readLogs(sourceId),
-    enabled: !!snapshot,
+    enabled: !!current,
     refetchInterval: POLL_MS,
   });
   const doctor = useMutation({
     mutationFn: runDoctor,
     onSuccess: () => void findingsQuery.refetch(),
   });
+  const { samples, frozen, setCursor } = useTimeline(
+    current,
+    findingsQuery.data ?? NO_FINDINGS,
+    logsQuery.data ?? current?.logs ?? NO_LOGS,
+  );
+  const historical = !!frozen;
+  const snapshot = frozen?.snapshot ?? current;
+  const [focusTopic, setFocusTopic] = useState<string>();
+  const help = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    function keys(e: KeyboardEvent) {
+      if (
+        e.key === "?" &&
+        !document.querySelector("dialog[open]") &&
+        !(
+          e.target instanceof HTMLInputElement ||
+          e.target instanceof HTMLTextAreaElement
+        )
+      )
+        help.current?.showModal();
+    }
+    window.addEventListener("keydown", keys);
+    return () => window.removeEventListener("keydown", keys);
+  }, []);
   const report =
-    doctor.data?.source_id === snapshot?.source_id ? doctor.data : undefined;
-  const findings = findingsQuery.data ?? report?.findings ?? NO_FINDINGS;
-  const logs = logsQuery.data ?? snapshot?.logs ?? NO_LOGS;
+    !historical && doctor.data?.source_id === snapshot?.source_id
+      ? doctor.data
+      : undefined;
+  const findings =
+    frozen?.findings ?? findingsQuery.data ?? report?.findings ?? NO_FINDINGS;
+  const logs = frozen?.logs ?? logsQuery.data ?? snapshot?.logs ?? NO_LOGS;
   const age = snapshot ? Math.max(0, now - Date.parse(snapshot.ts)) : 0;
   const recorded =
     demo &&
-    (sourceId === "qos_001" || sourceId === "healthy") &&
+    ["qos_001", "healthy", "nav2-simulation"].includes(sourceId) &&
     sourceList.data?.includes("healthy") &&
     sourceList.data?.includes("qos_001");
   const fault = findings.find(
@@ -404,26 +438,29 @@ export function App() {
       finding.rule_id === "QOS-001" &&
       finding.entities.includes("/fixture_qos"),
   );
-  const stale = !!snapshot && !recorded && age > STALE_MS;
+  const stale = !historical && !!snapshot && !recorded && age > STALE_MS;
   const disconnected =
     graph.error instanceof ApiError && graph.error.status === 503;
-  const status = disconnected
-    ? "Disconnected"
-    : graph.isError
-      ? "Unavailable"
-      : recorded && snapshot
-        ? "Recorded demo"
-        : stale
-          ? "Stale"
-          : snapshot
-            ? "Live"
-            : "Connecting";
+  const status = historical
+    ? "Paused"
+    : disconnected
+      ? "Disconnected"
+      : graph.isError
+        ? "Unavailable"
+        : recorded && snapshot
+          ? "Recorded demo"
+          : stale
+            ? "Stale"
+            : snapshot
+              ? "Live"
+              : "Connecting";
   const sources = [
     ...new Set([...(sourceList.data ?? []), ...(source ? [source] : [])]),
   ].sort();
 
   function go(next: Screen, filter = "") {
     setTour(0);
+    setFocusTopic(undefined);
     setScreen(next);
     setSelected(undefined);
     setCategory(filter);
@@ -453,6 +490,24 @@ export function App() {
     "Workspace",
     "Migrate",
   ].includes(screen);
+  const activeFinding =
+    selected?.kind === "finding"
+      ? findings.find((f) => f.id === selected.id)
+      : findings.find((f) => f.status === "open");
+  const topic = activeFinding?.entities.find((id) =>
+    snapshot?.topics?.some((t) => t.name === id),
+  );
+  function reveal(fix: boolean) {
+    if (!activeFinding) return;
+    inspect({ kind: "finding", id: activeFinding.id }, true);
+    requestAnimationFrame(() => {
+      const el = document.querySelector<HTMLElement>(
+        fix ? "#signal-fix" : ".inspector .evidence summary",
+      );
+      el?.focus();
+      el?.scrollIntoView({ block: "nearest" });
+    });
+  }
   let content: ReactNode;
   if (screen === "Bags")
     content = (
@@ -526,6 +581,9 @@ export function App() {
         content = (
           <Suspense fallback={<Loading />}>
             <GraphView
+              key={sourceId}
+              live={status === "Live" && !historical}
+              {...(focusTopic ? { focusTopic } : {})}
               snapshot={snapshot}
               findings={findings}
               onSelect={inspectGraph}
@@ -536,6 +594,10 @@ export function App() {
       case "Topics":
         content = (
           <TopicsView
+            history={samples
+              .slice(0, frozen ? samples.indexOf(frozen) + 1 : undefined)
+              .slice(-20)
+              .map((sample) => sample.snapshot)}
             snapshot={snapshot}
             onSelect={inspect}
             selected={selectedId}
@@ -545,6 +607,8 @@ export function App() {
       case "TF":
         content = (
           <FramesView
+            snapshotTime={snapshot.ts}
+            historical={historical}
             frames={snapshot.tf?.frames ?? []}
             source={snapshot.source_id}
             onSelect={inspect}
@@ -614,6 +678,8 @@ export function App() {
                 value={source}
                 onChange={(event) => {
                   setTour(0);
+                  setCursor(undefined);
+                  setFocusTopic(undefined);
                   setSource(event.target.value);
                   setSelected(undefined);
                   doctor.reset();
@@ -635,10 +701,18 @@ export function App() {
             </div>
           )}
         </div>
+        <button
+          type="button"
+          className="button help-toggle"
+          aria-label="Keyboard shortcuts"
+          onClick={() => help.current?.showModal()}
+        >
+          ?
+        </button>
         <CopilotControl
           key={sourceId}
           source={sourceId}
-          available={!!snapshot}
+          available={!!snapshot && !historical}
         />
         <button
           type="button"
@@ -684,7 +758,7 @@ export function App() {
                   count("doctor_run");
                   doctor.mutate(sourceId);
                 }}
-                disabled={doctor.isPending}
+                disabled={doctor.isPending || historical}
               >
                 <Activity size={16} aria-hidden="true" />{" "}
                 {doctor.isPending ? "Checking…" : "Run Doctor"}
@@ -754,12 +828,20 @@ export function App() {
               </button>
             </section>
           )}
-          {stale && usesGraph && (
-            <p className="stale-banner">
-              <CircleAlert size={16} aria-hidden="true" /> Last snapshot is{" "}
-              {displayAge(age)} old.
-            </p>
-          )}
+          {activeFinding &&
+            ["Overview", "Graph", "Findings"].includes(screen) && (
+              <SignalPath
+                finding={activeFinding}
+                topic={topic}
+                focus={() => {
+                  if (topic) {
+                    go("Graph");
+                    setFocusTopic(topic);
+                  } else reveal(false);
+                }}
+                open={reveal}
+              />
+            )}
           {snapshot && graph.isError && (
             <p className="inline-error" role="status">
               Live updates stopped. Showing the latest available snapshot.{" "}
@@ -797,7 +879,7 @@ export function App() {
               </button>
             </p>
           )}
-          {doctor.isError && (
+          {!historical && doctor.isError && (
             <p className="inline-error" role="alert">
               Doctor could not evaluate this snapshot.{" "}
               <button
@@ -806,19 +888,6 @@ export function App() {
                 onClick={() => doctor.mutate(sourceId)}
               >
                 Retry
-              </button>
-            </p>
-          )}
-          {doctor.isSuccess && report && screen !== "Overview" && (
-            <p className="stale-banner" role="status">
-              Doctor score {report.score}/100 · {report.findings.length}{" "}
-              {report.findings.length === 1 ? "finding" : "findings"}{" "}
-              <button
-                className="text-button"
-                type="button"
-                onClick={() => go("Findings")}
-              >
-                Open findings
               </button>
             </p>
           )}
@@ -831,37 +900,146 @@ export function App() {
               {content}
             </div>
             {selected && snapshot && (
-              <Inspector
-                key={selected.kind + selected.id}
-                entity={selected}
-                snapshot={snapshot}
-                findings={findings}
-                logs={logs}
-                onSelect={inspect}
-                onClose={() => {
-                  setSelected(undefined);
-                  if (tour === 3) setTour(0);
-                }}
-              />
+              <Dock>
+                <Inspector
+                  historical={historical}
+                  key={selected.kind + selected.id}
+                  entity={selected}
+                  snapshot={snapshot}
+                  findings={findings}
+                  logs={logs}
+                  onSelect={inspect}
+                  onClose={() => {
+                    setSelected(undefined);
+                    if (tour === 3) setTour(0);
+                  }}
+                />
+              </Dock>
             )}
           </div>
           <footer className="footer">
             <ShieldCheck size={16} aria-hidden="true" /> Read-only ROS 2
-            development and diagnostics. Use dedicated systems for
-            safety-critical monitoring.
+            development and diagnostics. RosLens is not a safety-critical
+            monitor and never actuates the robot.
           </footer>
         </main>
       </div>
+      <div
+        className="signal-deck"
+        role="region"
+        aria-label="Timeline and connection"
+      >
+        {snapshot && usesGraph && (
+          <div className="time-rail">
+            <button
+              type="button"
+              className="button"
+              aria-label={
+                historical
+                  ? "Resume observation timeline"
+                  : "Pause observation timeline"
+              }
+              disabled={samples.length < 2 && !historical}
+              onClick={() => {
+                setSelected(undefined);
+                setCursor(historical ? undefined : samples.at(-1));
+              }}
+            >
+              {historical
+                ? "Resume"
+                : samples.length < 2
+                  ? "Snapshot"
+                  : "Pause"}
+            </button>
+            <time dateTime={snapshot.ts}>
+              {new Date(snapshot.ts).toISOString().slice(11, 23)} UTC
+            </time>
+            <input
+              type="range"
+              aria-label="Observed snapshot"
+              aria-valuetext={snapshot.ts}
+              min={0}
+              max={Math.max(1, samples.length - 1)}
+              disabled={samples.length < 2}
+              value={
+                frozen
+                  ? samples.indexOf(frozen)
+                  : Math.max(0, samples.length - 1)
+              }
+              onChange={(e) => {
+                setSelected(undefined);
+                setCursor(samples[Number(e.target.value)]);
+              }}
+            />
+            <span>{samples.length} observed</span>
+          </div>
+        )}
+        <div className="signal-status">
+          <strong>{historical ? "Ⅱ PAUSED" : status.toUpperCase()}</strong>
+          {snapshot && (
+            <>
+              <span>
+                Domain {snapshot.domain_id} · {snapshot.ros_distro} ·{" "}
+                {snapshot.rmw}
+              </span>
+              <span>
+                {recorded || historical ? "Frozen" : displayAge(age) + " old"}
+              </span>
+              <span>
+                Observer CPU{" "}
+                {snapshot.monitoring?.cpu_percent == null
+                  ? "unavailable"
+                  : snapshot.monitoring.cpu_percent.toFixed(1) + "%"}
+              </span>
+            </>
+          )}
+          {report && (
+            <button className="text-button" onClick={() => go("Findings")}>
+              Doctor score {report.score}/100 · Open findings
+            </button>
+          )}
+        </div>
+      </div>
+      <dialog
+        ref={help}
+        className="panel shortcuts"
+        aria-label="Keyboard shortcuts"
+      >
+        <h2>Keyboard shortcuts</h2>
+        <p>
+          <kbd>Ctrl / ⌘ K</kbd> Find a screen or entity
+        </p>
+        <p>
+          <kbd>Ctrl / ⌘ J</kbd> Toggle Copilot
+        </p>
+        <p>
+          <kbd>?</kbd> Keyboard shortcuts
+        </p>
+        <p>
+          <kbd>← →</kbd> Step through observed snapshots with the timeline
+          focused, or adjust the inspector divider
+        </p>
+        <p>
+          <kbd>Esc</kbd> Close a dialog
+        </p>
+        <button className="button" onClick={() => help.current?.close()}>
+          Close
+        </button>
+      </dialog>
       <CommandPalette
         dialog={dialog}
         snapshot={snapshot}
         findings={findings}
         go={go}
         inspect={inspect}
-        doctor={() => {
-          count("doctor_run");
-          doctor.mutate(sourceId);
-        }}
+        doctor={
+          historical
+            ? undefined
+            : () => {
+                count("doctor_run");
+                doctor.mutate(sourceId);
+              }
+        }
       />
       <SetupWizard
         dialog={setup}

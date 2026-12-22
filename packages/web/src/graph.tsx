@@ -20,6 +20,7 @@ import {
   getSmoothStepPath,
   getViewportForBounds,
   MarkerType,
+  MiniMap,
   Position,
   ReactFlow,
   useReactFlow,
@@ -31,6 +32,7 @@ import {
 } from "@xyflow/react";
 import { Download, Network } from "lucide-react";
 import "@xyflow/react/dist/style.css";
+import "./graph.css";
 
 import {
   displayBandwidth,
@@ -42,7 +44,12 @@ import {
 import { Empty, SearchField } from "./ui";
 
 type SelectionKind = "node" | "topic" | "namespace" | "interface";
-type GraphNode = Node<{ label: string; value: string; kind: SelectionKind }>;
+type GraphNode = Node<{
+  label: string;
+  value: string;
+  kind: SelectionKind;
+  role?: string;
+}>;
 type GraphEdge = Edge<{ topic: string }, "traffic">;
 type Overlay = "none" | "rate" | "bandwidth" | "latency";
 type ExportFormat = "dot" | "mermaid" | "svg" | "png";
@@ -69,8 +76,12 @@ const NODE_HANDLES: NonNullable<GraphNode["handles"]> = [
   },
 ];
 const INFRASTRUCTURE = new Set(["/rosout", "/parameter_events"]);
-const FIT_VIEW_OPTIONS = { padding: 0.24, maxZoom: 1.12 };
-const MIN_ZOOM = 0.5;
+const FIT_VIEW_OPTIONS = { padding: 0.12, maxZoom: 1.28 };
+// Keep viewport culling effective on dense graphs. The overview minimap
+// always shows all items, even when a legible fit needs scrolling.
+function minZoom(count: number) {
+  return count > 200 ? 0.5 : 0.025;
+}
 const NO_OVERLAYS = new Map<string, string>();
 const OverlayLabels = createContext<ReadonlyMap<string, string>>(NO_OVERLAYS);
 const EMPTY_NODES: GraphNode[] = [];
@@ -85,7 +96,10 @@ const GraphVertex = memo(function GraphVertex({ data }: NodeProps<GraphNode>) {
         className="react-flow__handle react-flow__handle-left target"
         data-handlepos={Position.Left}
       />
-      {data.label}
+      <span className="graph-vertex-body" title={data.label}>
+        {data.role && <small>{data.role}</small>}
+        <span>{data.label}</span>
+      </span>
       <span
         aria-hidden="true"
         className="react-flow__handle react-flow__handle-right source"
@@ -165,6 +179,8 @@ function buildGraph(
     hideInfrastructure: boolean;
     problemsOnly: boolean;
     showInterfaces: boolean;
+    cluster: boolean;
+    focus: string;
   },
 ) {
   const observedTopics = new Map(topics?.map((topic) => [topic.name, topic]));
@@ -177,10 +193,43 @@ function buildGraph(
       )
       .flatMap((finding) => finding.entities),
   );
+  // Keep traffic separate from protocol incompatibility. A finding on one
+  // subscriber must not turn every other subscriber's link red.
+  const conflicts = new Map<string, Set<string>>();
+  for (const finding of findings) {
+    if (
+      !/^QOS-00[1-4]$/.test(finding.rule_id) ||
+      (finding.status !== "open" && finding.status !== "ack")
+    )
+      continue;
+    const [topic] = finding.entities;
+    if (!topic) continue;
+    for (const evidence of finding.evidence ?? []) {
+      if (!Array.isArray(evidence.payload)) continue;
+      for (const pair of evidence.payload) {
+        if (
+          !pair ||
+          typeof pair !== "object" ||
+          ![
+            "reliability",
+            "durability",
+            "deadline",
+            "liveliness",
+            "liveliness_lease",
+          ].some((policy) => pair[policy] === "incompatible")
+        )
+          continue;
+        const affected = conflicts.get(topic) ?? new Set<string>();
+        affected.add(pair.publisher_gid);
+        affected.add(pair.subscriber_gid);
+        conflicts.set(topic, affected);
+      }
+    }
+  }
   const vertices = new Map<string, GraphNode>();
   const links = new Map<string, GraphEdge>();
   const grouped =
-    (nodes?.length ?? 0) > 300 && !options.namespace && !options.search;
+    options.cluster && !options.namespace && !options.search && !options.focus;
 
   function upsert(kind: SelectionKind, value: string, label = value) {
     const id = kind + ":" + value;
@@ -205,23 +254,27 @@ function buildGraph(
     return id;
   }
 
-  function link(source: string, target: string, topicName?: string) {
+  function link(
+    source: string,
+    target: string,
+    topicName?: string,
+    incompatible = false,
+  ) {
     const id = JSON.stringify([source, target]);
-    if (links.has(id)) return;
+    if (links.has(id) && !incompatible) return;
     const topic = topicName ? observedTopics.get(topicName) : undefined;
     const stats = topic?.stats;
     const age = stats?.last_msg_age_ms;
     const expected = stats?.hz_avg ? 1000 / stats.hz_avg : null;
     const overage =
       age != null && expected != null && age > Math.max(5 * expected, 1_000);
-    const tone =
-      topicName && problemEntities.has(topicName)
-        ? "problem"
-        : overage
-          ? "stale"
-          : stats?.msg_count
-            ? "traffic"
-            : "idle";
+    const tone = incompatible
+      ? "problem"
+      : overage
+        ? "stale"
+        : stats?.msg_count
+          ? "traffic"
+          : "idle";
     const color = `var(--edge-${tone})`;
     links.set(id, {
       id,
@@ -229,6 +282,9 @@ function buildGraph(
       target,
       ...(topicName && { data: { topic: topicName } }),
       type: "traffic",
+      className: tone === "traffic" ? "traffic-active" : "traffic-" + tone,
+      ariaLabel:
+        source + " → " + target + (incompatible ? " · QoS conflict" : ""),
       markerEnd: { type: MarkerType.ArrowClosed, color },
       style: {
         stroke: color,
@@ -247,6 +303,7 @@ function buildGraph(
   for (const node of nodes ?? []) {
     if (options.namespace && node.namespace !== options.namespace) continue;
     const endpoints = (node.endpoints ?? []).filter((endpoint) => {
+      if (options.focus) return endpoint.topic === options.focus;
       if (options.hideInfrastructure && INFRASTRUCTURE.has(endpoint.topic))
         return false;
       if (
@@ -259,7 +316,8 @@ function buildGraph(
     });
     if (
       !endpoints.length &&
-      (!matchesSearch(node.fqn, options.search) ||
+      (options.focus ||
+        !matchesSearch(node.fqn, options.search) ||
         (options.problemsOnly && !problemEntities.has(node.fqn)))
     )
       continue;
@@ -270,12 +328,26 @@ function buildGraph(
           `${node.namespace} · ${counts.get(node.namespace)} nodes`,
         )
       : upsert("node", node.fqn);
+    const vertex = vertices.get(nodeId);
+    if (!grouped && vertex) {
+      const publishes = endpoints.some((ep) => ep.kind === "pub");
+      const subscribes = endpoints.some((ep) => ep.kind === "sub");
+      vertex.data.role = publishes
+        ? subscribes
+          ? "Pub + Sub"
+          : "Publisher"
+        : subscribes
+          ? "Subscriber"
+          : "Node";
+    }
     for (const endpoint of endpoints) {
       const topicId = upsert("topic", endpoint.topic);
-      if (endpoint.kind === "pub") link(nodeId, topicId, endpoint.topic);
-      else link(topicId, nodeId, endpoint.topic);
+      const incompatible = conflicts.get(endpoint.topic)?.has(endpoint.gid);
+      if (endpoint.kind === "pub")
+        link(nodeId, topicId, endpoint.topic, incompatible);
+      else link(topicId, nodeId, endpoint.topic, incompatible);
     }
-    if (!options.showInterfaces) continue;
+    if (!options.showInterfaces || options.focus) continue;
     for (const service of node.services ?? [])
       link(nodeId, upsert("interface", service.name, `svc ${service.name}`));
     for (const client of node.clients ?? [])
@@ -335,15 +407,15 @@ function FitGraph({ scope, nodes }: { scope: string; nodes: GraphNode[] }) {
       !flow.viewportInitialized ||
       !width ||
       !height ||
-      previous.current === scope
+      previous.current === JSON.stringify([scope, width, height, nodes.length])
     )
       return;
-    previous.current = scope;
+    previous.current = JSON.stringify([scope, width, height, nodes.length]);
     const viewport = getViewportForBounds(
       getNodesBounds(nodes),
       width,
       height,
-      MIN_ZOOM,
+      minZoom(nodes.length),
       FIT_VIEW_OPTIONS.maxZoom,
       FIT_VIEW_OPTIONS.padding,
     );
@@ -378,7 +450,7 @@ const GraphCanvas = memo(function GraphCanvas({
       edgeTypes={EDGE_TYPES}
       fitView={fitOnMount}
       fitViewOptions={FIT_VIEW_OPTIONS}
-      minZoom={MIN_ZOOM}
+      minZoom={minZoom(nodes.length)}
       onlyRenderVisibleElements={cull}
       onNodeClick={onNodeClick}
       nodesConnectable={false}
@@ -387,6 +459,23 @@ const GraphCanvas = memo(function GraphCanvas({
     >
       <Background gap={24} size={1} color="var(--diagram-grid)" />
       <Controls showInteractive={false} fitViewOptions={FIT_VIEW_OPTIONS} />
+      {nodes.length > 0 && (
+        <MiniMap
+          style={{ width: 142, height: 84 }}
+          pannable
+          zoomable
+          ariaLabel="Graph overview and viewport"
+          bgColor="var(--panel)"
+          nodeColor={(node) =>
+            node.className?.includes("vertex-problem")
+              ? "var(--fail)"
+              : "var(--muted)"
+          }
+          maskColor="color-mix(in srgb,var(--bg) 72%,transparent)"
+          maskStrokeColor="var(--accent)"
+          maskStrokeWidth={1.5}
+        />
+      )}
       <FitGraph nodes={nodes} scope={scope} />
     </ReactFlow>
   );
@@ -400,6 +489,14 @@ function GraphLayer({
   return (
     <div
       className="graph-canvas"
+      onKeyDownCapture={(event) => {
+        if (event.key !== "Enter" || !(event.target instanceof HTMLElement))
+          return;
+        if (!event.target.classList.contains("graph-vertex")) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.target.click();
+      }}
       aria-hidden={!active}
       ref={(element) => {
         if (element) element.inert = !active;
@@ -512,14 +609,33 @@ async function exportGraph(
 }
 
 function GraphView({
+  focusTopic = "",
+  live = false,
   snapshot,
   findings,
   onSelect,
 }: {
+  focusTopic?: string | undefined;
+  live?: boolean | undefined;
   snapshot: Snapshot;
   findings: readonly Finding[];
   onSelect: (kind: "node" | "topic", value: string) => void;
 }) {
+  const [focus, setFocus] = useState(focusTopic);
+  useEffect(() => setFocus(focusTopic), [focusTopic]);
+  const [cluster, setCluster] = useState<boolean | null>(null);
+  const grouped = cluster ?? (snapshot.nodes?.length ?? 0) > 300;
+  const topics = useMemo(
+    () =>
+      [
+        ...new Set(
+          snapshot.nodes?.flatMap(
+            (node) => node.endpoints?.map((endpoint) => endpoint.topic) ?? [],
+          ),
+        ),
+      ].sort(),
+    [snapshot.nodes],
+  );
   const [search, setSearch] = useState("");
   const [namespace, setNamespace] = useState("");
   const [recentNamespace, setRecentNamespace] = useState("");
@@ -546,8 +662,14 @@ function GraphView({
     [onSelect, selectNamespace],
   );
   const topologyOptions = useMemo(
-    () => ({ hideInfrastructure, showInterfaces, problemsOnly }),
-    [hideInfrastructure, showInterfaces, problemsOnly],
+    () => ({
+      hideInfrastructure,
+      showInterfaces,
+      problemsOnly,
+      cluster: grouped,
+      focus,
+    }),
+    [hideInfrastructure, showInterfaces, problemsOnly, grouped, focus],
   );
   const { nodes: observedNodes, topics: observedTopics } = snapshot;
   const overview = useMemo(
@@ -572,7 +694,12 @@ function GraphView({
     [observedNodes, observedTopics, findings, topologyOptions],
   );
   useEffect(() => {
-    if (recentNamespace || !window.requestIdleCallback || namespaces.length < 2)
+    if (
+      focus ||
+      recentNamespace ||
+      !window.requestIdleCallback ||
+      namespaces.length < 2
+    )
       return;
     // Prepare one layout per idle callback, with a bounded cache for the first drill-down.
     const candidates = namespaces.slice(0, 8)[Symbol.iterator]();
@@ -586,18 +713,43 @@ function GraphView({
       request = window.requestIdleCallback(prepare);
     });
     return () => window.cancelIdleCallback(request);
-  }, [buildNamespaceGraph, namespaces, preparedNamespaces, recentNamespace]);
+  }, [
+    buildNamespaceGraph,
+    focus,
+    namespaces,
+    preparedNamespaces,
+    recentNamespace,
+  ]);
+  // A unique match is a natural starting point for exploring its namespace.
+  // Prime the existing cached layer during idle time, without changing filters.
+  useEffect(() => {
+    if (
+      focus ||
+      namespace ||
+      !search ||
+      !window.requestIdleCallback ||
+      namespaces.length < 2
+    )
+      return;
+    const matches = observedNodes?.filter((node) =>
+      matchesSearch(node.fqn, search),
+    );
+    const next = matches?.length === 1 ? matches[0]?.namespace : undefined;
+    if (!next || next === recentNamespace) return;
+    const idle = window.requestIdleCallback(() => setRecentNamespace(next));
+    return () => window.cancelIdleCallback(idle);
+  }, [focus, namespace, search, namespaces, observedNodes, recentNamespace]);
   const namespaceGraph = useMemo(
     () =>
-      recentNamespace
+      recentNamespace && !focus
         ? (preparedNamespaces.get(recentNamespace) ??
           buildNamespaceGraph(recentNamespace))
         : null,
-    [buildNamespaceGraph, preparedNamespaces, recentNamespace],
+    [buildNamespaceGraph, focus, preparedNamespaces, recentNamespace],
   );
   const searchGraph = useMemo(
     () =>
-      search
+      search && !focus
         ? buildGraph(observedNodes, observedTopics, findings, {
             ...topologyOptions,
             search,
@@ -609,6 +761,7 @@ function GraphView({
       observedTopics,
       findings,
       topologyOptions,
+      focus,
       search,
       namespace,
     ],
@@ -623,25 +776,60 @@ function GraphView({
   const topologyScope = JSON.stringify(topologyOptions);
 
   return (
-    <section className="panel graph-panel" aria-label="ROS graph">
-      <div className="panel-toolbar">
-        <SearchField
-          label="Filter nodes and topics"
-          value={search}
-          onChange={setSearch}
-        />
-        <label className="select-field">
-          <span className="sr-only">Namespace</span>
+    <section
+      className="panel graph-panel"
+      aria-label="ROS graph"
+      data-live={live}
+    >
+      <div className="panel-toolbar graph-focus">
+        <label>
+          Focus topic
           <select
-            value={namespace}
-            onChange={(event) => selectNamespace(event.target.value)}
+            value={focus}
+            onChange={(event) => setFocus(event.target.value)}
           >
-            <option value="">All namespaces</option>
-            {namespaces.map((value) => (
-              <option key={value}>{value}</option>
+            <option value="">All topics</option>
+            {focus && !topics.includes(focus) && (
+              <option value={focus}>{focus}</option>
+            )}
+            {topics.map((name) => (
+              <option key={name}>{name}</option>
             ))}
           </select>
         </label>
+        {focus && (
+          <button type="button" className="button" onClick={() => setFocus("")}>
+            Clear topic focus
+          </button>
+        )}
+        <span className="graph-key">
+          <span>× QoS conflict</span>
+          <span>Traffic</span>
+          <span>Stale</span>
+        </span>
+      </div>
+      <div className="panel-toolbar graph-options">
+        {!focus && (
+          <>
+            <SearchField
+              label="Filter nodes and topics"
+              value={search}
+              onChange={setSearch}
+            />
+            <label className="select-field">
+              <span className="sr-only">Namespace</span>
+              <select
+                value={namespace}
+                onChange={(event) => selectNamespace(event.target.value)}
+              >
+                <option value="">All namespaces</option>
+                {namespaces.map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+          </>
+        )}
         <label className="select-field">
           <span className="sr-only">Overlay</span>
           <select
@@ -654,32 +842,48 @@ function GraphView({
             <option value="latency">Latency</option>
           </select>
         </label>
-      </div>
-      <div className="panel-toolbar graph-options">
-        <label>
-          <input
-            type="checkbox"
-            checked={hideInfrastructure}
-            onChange={(event) => setHideInfrastructure(event.target.checked)}
-          />{" "}
-          Hide infrastructure
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={problemsOnly}
-            onChange={(event) => setProblemsOnly(event.target.checked)}
-          />{" "}
-          Problems only
-        </label>
-        <label>
-          <input
-            type="checkbox"
-            checked={showInterfaces}
-            onChange={(event) => setShowInterfaces(event.target.checked)}
-          />{" "}
-          Services and actions
-        </label>
+        {!focus && (
+          <>
+            <label>
+              <input
+                type="checkbox"
+                checked={hideInfrastructure}
+                onChange={(event) =>
+                  setHideInfrastructure(event.target.checked)
+                }
+              />{" "}
+              Hide infrastructure
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={problemsOnly}
+                onChange={(event) => setProblemsOnly(event.target.checked)}
+              />{" "}
+              Problems only
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={showInterfaces}
+                onChange={(event) => setShowInterfaces(event.target.checked)}
+              />{" "}
+              Services and actions
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={grouped}
+                onChange={(event) => {
+                  setCluster(event.target.checked);
+                  selectNamespace("");
+                  setSearch("");
+                }}
+              />{" "}
+              Group namespaces
+            </label>
+          </>
+        )}
         <div className="export-group">
           <label className="sr-only" htmlFor="graph-format">
             Graph export format
@@ -709,6 +913,7 @@ function GraphView({
           </button>
         </div>
       </div>
+
       {exportError && (
         <p className="inline-error" role="alert">
           {exportError}
@@ -757,8 +962,9 @@ function GraphView({
             </span>
           ) : (
             <Empty title="No graph matches">
-              Adjust the filters or check that the ROS source has discovered
-              nodes.
+              {focus
+                ? "The selected topic has no endpoints in this capture. Clear topic focus to inspect the rest of the graph."
+                : "Adjust the filters or check that the ROS source has discovered nodes."}
             </Empty>
           )}
         </div>

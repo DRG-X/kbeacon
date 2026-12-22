@@ -522,9 +522,10 @@ function FindingInspector({
         {finding.evidence.map((evidence) => (
           <details className="evidence" key={evidence.id}>
             <summary>
-              <ListTree size={15} aria-hidden="true" /> {evidence.id}{" "}
+              <ListTree size={15} aria-hidden="true" />
               <small>{formatTypeName(evidence.kind)}</small>
             </summary>
+            <code>{evidence.id}</code>
             <pre>{JSON.stringify(evidence.payload, null, 2)}</pre>
           </details>
         ))}
@@ -540,7 +541,9 @@ function FindingInspector({
         </section>
       ) : null}
       <section className="inspect-section">
-        <h3>Fix hints</h3>
+        <h3 id="signal-fix" tabIndex={-1}>
+          Fix hints
+        </h3>
         {(finding.fixes ?? []).map((fix) => (
           <div className="fix" key={fix.id}>
             <strong>{fix.title}</strong>
@@ -628,6 +631,7 @@ function FindingInspector({
 }
 
 export function Inspector({
+  historical,
   entity,
   snapshot,
   findings,
@@ -640,6 +644,7 @@ export function Inspector({
   findings: readonly Finding[];
   logs: readonly LogEntry[];
   onSelect: SelectEntity;
+  historical: boolean;
   onClose: () => void;
 }) {
   const node =
@@ -694,7 +699,16 @@ export function Inspector({
         </div>
       )}
       {node && <NodeInspector node={node} logs={logs} onSelect={onSelect} />}
-      {topic && (
+      {topic && historical && (
+        <Details
+          values={[
+            ["Selected topic", topic.name],
+            ["Observed rate", displayNumber(topic.stats?.hz_avg, " Hz")],
+            ["Mode", "Paused · resume for live tools"],
+          ]}
+        />
+      )}
+      {topic && !historical && (
         <TopicInspector
           key={JSON.stringify([snapshot.source_id, topic.name])}
           topic={topic}
@@ -713,7 +727,25 @@ export function Inspector({
           ]}
         />
       )}
-      {finding && (
+      {finding && historical && (
+        <div className="inspect-section">
+          <p>{finding.summary}</p>
+          {finding.evidence.map((e) => (
+            <details className="evidence" key={e.id}>
+              <summary>{e.id}</summary>
+              <pre>{JSON.stringify(e.payload, null, 2)}</pre>
+            </details>
+          ))}
+          <h3 id="signal-fix" tabIndex={-1}>
+            Fix hints
+          </h3>
+          {finding.fixes?.map((f) => (
+            <p key={f.id}>{f.title}</p>
+          ))}
+          <p>Resume to use live tools.</p>
+        </div>
+      )}
+      {finding && !historical && (
         <FindingInspector
           key={JSON.stringify([snapshot.source_id, finding.id])}
           finding={finding}
