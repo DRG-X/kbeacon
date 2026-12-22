@@ -53,7 +53,35 @@ const base = "http://127.0.0.1:38180";
         console.log(name, theme);
       }
       await page.goto(base + "/?demo=1");
-      await button("End tour").click();
+      if (process.env.ROSLENS_STORY === "1" && theme === "dark") {
+        await button("Trace the graph").waitFor();
+        await shot("tour");
+        await button("Trace the graph").click();
+        await page
+          .locator(".react-flow__node")
+          .getByText("/fixture_qos", { exact: true })
+          .waitFor();
+        await shot("trace");
+        await button("Inspect evidence").click();
+        await button("Compare healthy graph").waitFor();
+        await shot("compare");
+        await button("End tour").click();
+        await go("Overview");
+        await page
+          .getByRole("region", { name: "Evidence chain" })
+          .getByText(/Observation/)
+          .click();
+        const topic = page
+          .locator(".react-flow__node")
+          .getByText("/fixture_qos", { exact: true });
+        await topic.click();
+        await page
+          .getByRole("heading", { name: "Pairwise reliability" })
+          .waitFor();
+        await page.getByText("incompatible", { exact: true }).waitFor();
+        await shot("pair");
+        await go("Overview");
+      } else await button("End tour").click();
       await page.locator(".signal-rule").first().click();
       await shot("findings");
       await go("Overview");
@@ -76,6 +104,7 @@ const base = "http://127.0.0.1:38180";
         button("Run Doctor").click(),
       ]);
       await shot("healthy");
+      if (process.env.ROSLENS_STORY === "1") break;
       await source("nav2-simulation");
       await go("Graph");
       await page.getByRole("region", { name: "ROS graph" }).waitFor();
