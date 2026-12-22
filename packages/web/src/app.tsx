@@ -937,7 +937,9 @@ export function App() {
               aria-label={
                 historical
                   ? "Resume observation timeline"
-                  : "Pause observation timeline"
+                  : samples.length < 2
+                    ? "Snapshot observation timeline"
+                    : "Pause observation timeline"
               }
               disabled={samples.length < 2 && !historical}
               onClick={() => {
