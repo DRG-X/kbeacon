@@ -2,7 +2,7 @@ name: Quickstart and ROS integration
 
 on:
   push:
-    branches: [main]
+    branches: [main, launch/kbeacon-qualification]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -169,12 +169,14 @@ jobs:
 
   dashboard-performance:
     if: >-
-      github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'push' &&
-        contains(github.event.head_commit.message, '[roslens dashboard performance]')) ||
-       (github.event_name == 'workflow_dispatch' && inputs.qualify_dashboard))
+      (github.ref == 'refs/heads/main' &&
+       ((github.event_name == 'push' &&
+         contains(github.event.head_commit.message, '[roslens dashboard performance]')) ||
+        (github.event_name == 'workflow_dispatch' && inputs.qualify_dashboard))) ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/launch/kbeacon-qualification' &&
+       contains(github.event.head_commit.message, '[kbeacon qualify]'))
     runs-on: ubuntu-24.04
-    timeout-minutes: ${{ github.event_name == 'workflow_dispatch' && 20 || 8 }}
+    timeout-minutes: ${{ (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/launch/kbeacon-qualification') && 20 || 8 }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -201,7 +203,7 @@ jobs:
           "$ROSLENS_CHROMIUM" --version
           lscpu | head -25
           failed=0
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch || "$GITHUB_REF" == refs/heads/launch/kbeacon-qualification ]]; then
             npm run test:browser --prefix packages/web || failed=1
           fi
           npm run test:browser --prefix packages/web -- \

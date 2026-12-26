@@ -3,7 +3,7 @@ name: CodeQL
 # Keep the write-capable scanner away from unreviewed pull requests.
 on:
   push:
-    branches: [main]
+    branches: [main, launch/kbeacon-qualification]
   schedule:
     - cron: '37 4 * * 2'
 
@@ -17,6 +17,7 @@ jobs:
     timeout-minutes: 25
     permissions:
       contents: read
+      actions: read
       security-events: write
     strategy:
       fail-fast: false

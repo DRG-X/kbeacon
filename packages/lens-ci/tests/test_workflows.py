@@ -39,8 +39,11 @@ def test_workflow_safety(path: Path) -> None:
 
 def test_main_and_forks_run_the_full_matrix() -> None:
     workflow = read(ROOT / ".github/workflows/quickstart-smoke.yml")
-    for event in ("pull_request", "push"):
-        assert workflow["on"][event]["branches"] == ["main"]
+    assert workflow["on"]["pull_request"]["branches"] == ["main"]
+    assert workflow["on"]["push"]["branches"] == [
+        "main",
+        "launch/kbeacon-qualification",
+    ]
     jobs = workflow["jobs"]
     assert "if" not in jobs["quickstart-smoke"]
     assert "if" not in jobs["ros-matrix"]

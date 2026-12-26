@@ -3,7 +3,7 @@ name: Native VS Code Copilot smoke
 on:
   workflow_dispatch:
   push:
-    branches: [ci/editor-native, ci/editor-remote, main]
+    branches: [ci/editor-native, ci/editor-remote, main, launch/kbeacon-qualification]
 
 permissions:
   contents: read
@@ -16,6 +16,8 @@ jobs:
   editor:
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/launch/kbeacon-qualification' &&
+       contains(github.event.head_commit.message, '[kbeacon qualify]')) ||
       ((github.ref == 'refs/heads/ci/editor-native' &&
         contains(github.event.head_commit.message, '[roslens editor]')) ||
        (github.ref == 'refs/heads/main' &&
@@ -37,7 +39,7 @@ jobs:
         env:
           VSIX_PUBLISHER: ${{ vars.VSIX_PUBLISHER }}
         run: |
-          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "$VSIX_PUBLISHER" ]]; then
+          if [[ ( "$GITHUB_EVENT_NAME" == workflow_dispatch || "$GITHUB_REF" == refs/heads/launch/kbeacon-qualification ) && -n "$VSIX_PUBLISHER" ]]; then
             [[ "$VSIX_PUBLISHER" =~ ^[A-Za-z0-9][A-Za-z0-9-]*$ ]]
             npm pkg set --prefix packages/lens-vscode "publisher=$VSIX_PUBLISHER"
           fi
@@ -46,7 +48,7 @@ jobs:
           npm run build --prefix packages/lens-vscode
       - name: Launch the official VS Code extension development host
         env:
-          INSTALL_PRIVATE_VSIX: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/ci/editor-remote' || contains(github.event.head_commit.message, '[roslens editor package]') || contains(github.event.head_commit.message, '[roslens generated editor]') }}
+          INSTALL_PRIVATE_VSIX: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/launch/kbeacon-qualification' || github.ref == 'refs/heads/ci/editor-remote' || contains(github.event.head_commit.message, '[roslens editor package]') || contains(github.event.head_commit.message, '[roslens generated editor]') }}
         run: |
           stage=$(mktemp -d -p "$RUNNER_TEMP")
           printf 'ROSLENS_EDITOR_STAGE=%s\n' "$stage" >> "$GITHUB_ENV"
