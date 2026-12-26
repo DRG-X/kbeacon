@@ -919,7 +919,7 @@ export function App() {
           </div>
           <footer className="footer">
             <ShieldCheck size={16} aria-hidden="true" /> Read-only ROS 2
-            development and diagnostics. RosLens is not a safety-critical
+            development and diagnostics. KBeacon is not a safety-critical
             monitor and never actuates the robot.
           </footer>
         </main>

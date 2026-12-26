@@ -1,6 +1,6 @@
 # Local product threat model
 
-RosLens operates as the invoking developer. It observes the selected ROS graph, stores findings locally and can read workspace or recording data within explicitly configured roots. Commands that modify a workspace are opt-in and require an exact reviewed change. RosLens is a development and diagnostics tool. It is not a safety-critical monitor and never actuates the robot.
+KBeacon operates as the invoking developer. It observes the selected ROS graph, stores findings locally and can read workspace or recording data within explicitly configured roots. Commands that modify a workspace are opt-in and require an exact reviewed change. KBeacon is a development and diagnostics tool. It is not a safety-critical monitor and never actuates the robot.
 
 | Boundary | Threat | Controls and verification |
 | --- | --- | --- |

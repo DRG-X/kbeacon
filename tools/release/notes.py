@@ -17,8 +17,8 @@ def notes(changelog: str, version: str) -> str:
     if not body:
         raise ValueError("Missing changelog entry")
     return (
-        f"# RosLens {version} beta\n\n{body}\n\n"
-        "Review docs/KNOWN_LIMITS.md before live use. RosLens is a development "
+        f"# KBeacon {version} beta\n\n{body}\n\n"
+        "Review docs/KNOWN_LIMITS.md before live use. KBeacon is a development "
         "and diagnostics tool. It is not a safety-critical monitor and never "
         "actuates the robot.\n"
     )

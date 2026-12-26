@@ -1,4 +1,4 @@
-site_name: RosLens
+site_name: KBeacon
 site_description: Inspect ROS 2 failures with recorded evidence
 theme:
   name: material

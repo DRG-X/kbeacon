@@ -1,16 +1,12 @@
-# RosLens
+# KBeacon
 
 Trace a silent ROS 2 topic from a diagnostic finding to the publisher and subscriber policies behind it.
 
-![Recorded RosLens demo from QOS-001 through graph and endpoint evidence](docs/demo.gif)
+![Recorded KBeacon demo from QOS-001 through graph and endpoint evidence](docs/demo.gif)
 
 ## First run
 
-The beta is being prepared. The package index command below is for after a verified release. For a checkout today, use the local commands below.
-
-```sh
-pipx install roslens
-```
+Use the signed KBeacon Linux archive from the release page. The [quickstart](docs/QUICKSTART.md) covers installation, the recorded demo and the live handoff. The distribution is named `roslens` and installs the `roslens` and `lens` commands.
 
 1. Run `roslens demo`. Follow the QOS-001 finding to the graph and inspect the reliability mismatch. Switch to the healthy capture to compare. No ROS installation, robot or API key is needed.
 2. Stop the demo with Ctrl+C, source your ROS environment and run `roslens setup` to check the interpreter, port and dashboard.
@@ -40,6 +36,6 @@ The dashboard starts on loopback. Deterministic analysis works offline. Model ca
 
 To uninstall a pipx installation, run `pipx uninstall roslens`.
 
-RosLens is a development and diagnostics tool. It is not a safety-critical monitor and never actuates the robot.
+KBeacon is a development and diagnostics tool. It is not a safety-critical monitor and never actuates the robot.
 
 Not affiliated with or endorsed by Open Robotics.

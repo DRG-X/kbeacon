@@ -45,7 +45,7 @@ export function registerAuthoring(
       await vscode.window.showTextDocument(document, { preview: true });
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : "RosLens preview failed.";
+        error instanceof Error ? error.message : "KBeacon preview failed.";
       void vscode.window.showErrorMessage(message);
     }
   }

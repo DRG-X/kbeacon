@@ -3,7 +3,7 @@
 ## Unreleased
 - Add a guided fixture demo, environment checks, the roslens command and a searchable rule catalog.
 
-- Adopt Apache-2.0 for RosLens, document measured observer limits and add supply chain checks.
+- Adopt Apache-2.0 for KBeacon, document measured observer limits and add supply chain checks.
 
 - Establish the ROS-independent model and API contracts and generated TypeScript client.
 - Add a live ROS snapshot recorder, disposable ROS test fixtures and deterministic QOS-001 diagnostics.

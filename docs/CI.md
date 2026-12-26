@@ -236,7 +236,7 @@ uv run --locked python fixtures/ws_runtime_diff/verify_m0.py "$captures" jazzy
 
 ## Dashboard checks
 
-The `[roslens dashboard performance]` commit marker runs the strict graph and table benchmarks on `main`. At `57e3538`, the standard Ubuntu 24.04 runner and Chrome 158 passed 168 graph measurements in four repetitions, including first interactions. The maximum was 47.9 ms. Four separate 10,000-topic table runs measured 60.000–60.003 fps. Each kept the requested row mounted in every frame and mounted at most 27 rows. The workflow uses a single browser test worker and treats both budgets as failures when exceeded. [Hosted benchmark](https://github.com/DRG-X/roslens/actions/runs/49146509856/job/151183333143)
+The `[roslens dashboard performance]` commit marker runs the strict graph and table benchmarks on `main`. A manual Quickstart dispatch on `main` with `qualify_dashboard` enabled runs the full dashboard browser suite and the strict repetitions. At `57e3538`, the standard Ubuntu 24.04 runner and Chrome 158 passed 168 graph measurements in four repetitions, including first interactions. The maximum was 47.9 ms. Four separate 10,000-topic table runs measured 60.000–60.003 fps. Each kept the requested row mounted in every frame and mounted at most 27 rows. The workflow uses a single browser test worker and treats both budgets as failures when exceeded. [Hosted benchmark](https://github.com/DRG-X/roslens/actions/runs/49146509856/job/151183333143)
 
 At `1b3e0d9`, retaining the overview and most recent namespace improved many filter transitions. Later checks still reached 185.3 ms on a repeated rate overlay, 127.2 ms on a repeated search and 245.4 ms on a first inspection.
 

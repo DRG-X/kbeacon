@@ -1,6 +1,6 @@
 # Third-party dependencies
 
-No third-party source has been copied into the product. Dependencies are installed from their registries. Keep their notices with any future distributions, and review dependency and distribution scope when the locks change. RosLens source is distributed under Apache-2.0. Third-party terms remain in force.
+No third-party source has been copied into the product. Dependencies are installed from their registries. Keep their notices with any future distributions, and review dependency and distribution scope when the locks change. KBeacon source is distributed under Apache-2.0. Third-party terms remain in force.
 
 ## Python
 
@@ -75,7 +75,7 @@ The wheel carries path and digest metadata. The optional refresh creates
 local plain-text excerpts with formatting adapted and code and tables omitted.
 Each excerpt includes attribution, license URL and its original page URL.
 Keep those notices if sharing adapted excerpts. The license applies to the
-upstream documentation. RosLens source licensing is unchanged.
+upstream documentation. KBeacon source licensing is unchanged.
 
 ## Documentation build
 

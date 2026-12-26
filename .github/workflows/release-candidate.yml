@@ -1,6 +1,11 @@
 name: Offline release candidate
 on:
   workflow_dispatch:
+    inputs:
+      retain_review_evidence:
+        description: Retain review archives in this private repository for seven days
+        type: boolean
+        default: false
   push:
     branches: [main]
     tags: ['v*']
@@ -45,6 +50,33 @@ jobs:
           npm ci --prefix packages/web --ignore-scripts --no-audit --no-fund
           tools/release/install-smoke.sh "${{ matrix.distro }}"
 
+  dependency-audit:
+    if: >-
+      startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+       contains(github.event.head_commit.message, '[roslens candidate]'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78
+        with:
+          version: '0.13.9'
+          enable-cache: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: '24.22.3'
+          package-manager-cache: false
+      - name: Check the Python and npm lockfiles with advisory services
+        run: |
+          failed=0
+          uv audit --locked || failed=1
+          npm audit --prefix packages/web --package-lock-only --audit-level=high || failed=1
+          npm audit --prefix packages/lens-vscode --package-lock-only --audit-level=high || failed=1
+          exit "$failed"
+
   candidate:
     needs: install
     strategy:
@@ -82,7 +114,18 @@ jobs:
           uvx --from cyclonedx-bom==7.3.0 cyclonedx-py environment .venv/bin/python \
             --output-reproducible --of JSON -o "$RUNNER_TEMP/roslens-candidate/python.cdx.json"
       - name: Build and check the VSIX
+        env:
+          VSIX_PUBLISHER: ${{ vars.VSIX_PUBLISHER }}
+          RELEASE_SHA: ${{ vars.RELEASE_SHA }}
+          IMAGE_SOURCE_REVIEW_SHA: ${{ vars.IMAGE_SOURCE_REVIEW_SHA }}
         run: |
+          if [[ "${GITHUB_REF:-}" == refs/tags/v0.1.0 && "$RELEASE_SHA" == "$GITHUB_SHA" && "$IMAGE_SOURCE_REVIEW_SHA" == "$GITHUB_SHA" ]]; then
+            [[ "$VSIX_PUBLISHER" =~ ^[A-Za-z0-9][A-Za-z0-9-]*$ ]]
+          fi
+          if [[ -n "$VSIX_PUBLISHER" ]]; then
+            [[ "$VSIX_PUBLISHER" =~ ^[A-Za-z0-9][A-Za-z0-9-]*$ ]]
+            npm pkg set --prefix packages/lens-vscode "publisher=$VSIX_PUBLISHER"
+          fi
           npm run build --prefix packages/lens-vscode
           (
             cd packages/lens-vscode
@@ -99,6 +142,7 @@ jobs:
           output="$RUNNER_TEMP/roslens-candidate"
           context=$(mktemp -d -p "$RUNNER_TEMP")
           tools/release/wheelhouse.sh "$output" "$context/wheelhouse"
+          tools/release/linux-bundle.sh "$output" "$context/wheelhouse" "$output"
           docker build --network none -f docker/release.Dockerfile \
             --build-arg "ROSLENS_REVISION=$GITHUB_SHA" -t roslens-candidate:jazzy "$context"
           docker run --rm --network none \
@@ -114,7 +158,13 @@ jobs:
             | python3 tools/release/image_notices.py assemble --fetch \
                 --sbom "$output/ubuntu.cdx.json" --out "$output/image-notices.zip"
           python3 -m zipfile -t "$output/image-notices.zip"
+          docker image inspect --format '{{.Id}}' roslens-candidate:jazzy > "$output/IMAGE_ID"
           docker image save roslens-candidate:jazzy | gzip -n > "$output/roslens-jazzy.image.tar.gz"
+      - name: Verify the exact downloadable archive in a fresh environment
+        run: |
+          tools/release/verify-linux-bundle.sh \
+            "$RUNNER_TEMP/roslens-candidate/kbeacon-0.1.0-linux-${{ matrix.arch }}.tar.gz" \
+            "$PWD/.venv/bin/python"
       - name: Sign and verify the candidate checksums without network
         run: |
           bash tools/release/cosign.sh
@@ -126,6 +176,44 @@ jobs:
           sudo --preserve-env=COSIGN_PASSWORD unshare --net --setuid "$(id -u)" --setgid "$(id -g)" \
             tools/release/sign.sh "$RUNNER_TEMP/roslens-candidate" \
             "$keys/candidate.key" "$keys/candidate.pub"
+      - name: Confirm the review destination is private
+        id: review-visibility
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.retain_review_evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          visibility=$(gh api "repos/$GITHUB_REPOSITORY" --jq '.visibility')
+          if [[ "$visibility" != private ]]; then
+            echo 'Review evidence requires a private repository.' >&2
+            exit 1
+          fi
+          printf 'allowed=true\n' >> "$GITHUB_OUTPUT"
+      - name: Stage signed source and distribution review evidence
+        if: steps.review-visibility.outputs.allowed == 'true'
+        run: |
+          output="$RUNNER_TEMP/roslens-candidate"
+          review="$RUNNER_TEMP/roslens-review"
+          mkdir -- "$review"
+          cp -- "$output/"{REVISION,IMAGE_ID,RELEASE.md,image-notices.zip,roslens.vsix} \
+            "$output/"*.cdx.json "$output/"kbeacon-*-linux-*.tar.gz "$review/"
+          # This subset has its own manifest. The large Docker payload stays on the runner.
+          grep -F './roslens-jazzy.image.tar.gz' "$output/SHA256SUMS" > "$review/IMAGE_ARCHIVE_SHA256"
+          keys=$(mktemp -d -p "$RUNNER_TEMP")
+          export COSIGN_PASSWORD
+          COSIGN_PASSWORD=$(openssl rand -hex 32)
+          cosign generate-key-pair --output-key-prefix "$keys/review"
+          cp -- "$keys/review.pub" "$review/REHEARSAL-KEY.pub"
+          sudo --preserve-env=COSIGN_PASSWORD unshare --net --setuid "$(id -u)" --setgid "$(id -g)" \
+            tools/release/sign.sh "$review" "$keys/review.key" "$keys/review.pub"
+      - name: Retain private review evidence
+        if: steps.review-visibility.outputs.allowed == 'true'
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f
+        with:
+          name: review-${{ matrix.arch }}
+          path: ${{ runner.temp }}/roslens-review
+          retention-days: 7
+          if-no-files-found: error
+          compression-level: 0
       - name: Stage reviewed candidate only after distribution clearance
         if: >-
           github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0' &&
@@ -139,7 +227,7 @@ jobs:
           compression-level: 0
 
   testpypi:
-    needs: candidate
+    needs: [candidate, dependency-audit]
     if: >-
       github.event_name == 'push' && github.ref == 'refs/tags/v0.1.0' &&
       vars.RELEASE_SHA == github.sha && vars.IMAGE_SOURCE_REVIEW_SHA == github.sha
@@ -188,6 +276,12 @@ jobs:
               cosign verify-blob --key REHEARSAL-KEY.pub --insecure-ignore-tlog \
                 --bundle SHA256SUMS.sigstore.json SHA256SUMS
               cosign sign-blob --yes --bundle release.sigstore.json SHA256SUMS
+              archive="kbeacon-${GITHUB_REF_NAME#v}-linux-$arch.tar.gz"
+              cosign sign-blob --yes --bundle "$archive.sigstore.json" "$archive"
+              cosign verify-blob --bundle "$archive.sigstore.json" \
+                --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+                --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+                "$archive"
             )
           done
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
@@ -228,15 +322,24 @@ jobs:
             vsce publish --packagePath release/candidate-amd64/roslens.vsix
           npm_config_ignore_scripts=true npm exec --yes --package=ovsx@0.10.7 -- \
             ovsx publish release/candidate-amd64/roslens.vsix
-      - name: Publish the verified beta assets on the existing tag
+      - name: Sign the public asset index and publish on the existing tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -o pipefail
+          staged=$(mktemp -d -p "$RUNNER_TEMP")
           for arch in amd64 arm64; do
-            tar -czf "candidate-$arch.tar.gz" -C "release/candidate-$arch" \
-              --exclude=roslens-jazzy.image.tar.gz .
+            cp -- "release/candidate-$arch"/kbeacon-*-linux-"$arch".tar.gz{,.sigstore.json} "$staged/"
           done
           cd release/candidate-amd64
-          gh release create "$GITHUB_REF_NAME" --verify-tag --prerelease --notes-file RELEASE.md \
-            ../../candidate-*.tar.gz wheels/*.whl *.cdx.json *.sigstore.json SHA256SUMS roslens.vsix install.sh \
-            roslens-action.zip lens_agent.tar.gz image-notices.zip REVISION REHEARSAL-KEY.pub RELEASE.md runtime.txt
+          cp -- wheels/*.whl *.cdx.json roslens.vsix roslens-action.zip lens_agent.tar.gz \
+            image-notices.zip REVISION RELEASE.md runtime.txt "$staged/"
+          cd "$staged"
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+          cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --prerelease --notes-file RELEASE.md ./*

@@ -4,6 +4,7 @@ import json
 import os
 import signal
 import subprocess
+import sys
 import time
 from contextlib import contextmanager
 from urllib.request import urlopen
@@ -56,6 +57,8 @@ if __name__ == "__main__":
         {"/fixture_qos_publisher", "/fixture_qos_subscriber"},
         120,
     )
+    if sys.argv[1:] == ["--demo-only"]:
+        sys.exit(0)
     with (
         run("ros2", "run", "demo_nodes_cpp", "talker"),
         run("ros2", "run", "demo_nodes_cpp", "listener"),

@@ -6,4 +6,4 @@ Use **Security → Report a vulnerability** on the project repository to open a 
 
 Include the version, platform, affected boundary, impact and a minimal reproduction using synthetic data. Remove credentials, identifiers, proprietary code, bag files and network details. We aim to acknowledge a report within 48 hours and provide an initial assessment within seven days. Coordinate disclosure with the maintainers.
 
-Review the [threat model](docs/THREAT_MODEL.md) and [privacy controls](docs/PRIVACY.md). RosLens is a development and diagnostics tool. It is not a safety-critical monitor and never actuates the robot.
+Review the [threat model](docs/THREAT_MODEL.md) and [privacy controls](docs/PRIVACY.md). KBeacon is a development and diagnostics tool. It is not a safety-critical monitor and never actuates the robot.

@@ -1,4 +1,19 @@
-# RosLens quickstart
+# KBeacon quickstart
+
+## Install the Linux archive
+
+Use Ubuntu 24.04 on x86-64 or ARM64, Python 3.12 with `venv` support and a current browser. On Ubuntu, the `python3.12-venv` OS package provides the tools for creating the isolated environment. The demo has no ROS, account, robot or provider credential requirement. Live Jazzy diagnostics need a correctly sourced ROS 2 environment and compatible system Python.
+
+Download the KBeacon archive and its matching Cosign verification bundle from the approved versioned release. Use the exact workflow identity and issuer printed on the Kinatrel install page. Verify before extracting or executing anything. From the extracted folder run:
+
+```sh
+sh install.sh
+~/.local/share/kbeacon/venv-0.1.0/bin/roslens demo
+```
+
+The installer uses the bundled Python wheels offline. Specify a new directory as the first argument to choose another location. Set `ROSLENS_PYTHON` to an absolute Python 3.12 executable to override the default. Existing directories are preserved. Installing a new version creates a separate environment by default.
+
+For the commands below, activate the installed environment with `source ~/.local/share/kbeacon/venv-0.1.0/bin/activate` or use the absolute CLI path. To uninstall, stop the running processes, deactivate the environment, then remove the installation directory. Local observations, bag indexes, workspace files and OS keyring entries have separate lifetimes. [Data handling](PRIVACY.md)
 
 ## Try the recorded mismatch
 
@@ -29,14 +44,7 @@ In the Findings inspector, use **Acknowledge** after reviewing an active finding
 
 ## Wheels and live ROS
 
-Build the dashboard before producing the CLI wheel. Build all three wheels from the complete checkout in a local wheel directory.
-
-```sh
-npm run build --prefix packages/web
-uv build --package lens-core --wheel --out-dir artifacts/wheels
-uv build --package lens-server --wheel --out-dir artifacts/wheels
-uv build --package roslens --wheel --out-dir artifacts/wheels
-```
+Build the dashboard before producing the CLI wheel. For an offline install from a checkout, build the seven workspace wheels from the complete checkout and stage the hash-locked runtime wheels as described in the [release candidate guide](RELEASE_CANDIDATE.md).
 
 The CLI wheel embeds the dashboard and agent module. For live use, source ROS 2 and run `roslens setup` to diagnose interpreter compatibility. `bash packages/lens-cli/tests/verify-pipx.sh` stages an offline wheelhouse and checks a clean install, the live dashboard startup and an OpenSSH TUI session. In the checkout, source the colcon overlay with `lens_agent`, then use `uv run --locked roslens up --open`. [Agent setup and tests](../packages/lens-agent/README.md)
 
@@ -145,11 +153,11 @@ In a trusted VS Code workspace, DEP-004 and supported DEP-006 Problems offer a m
 
 ## MCP
 
-Start the local RosLens server first. The MCP server exposes read-only tools for the observed graph, diagnosis, topic statistics, endpoint policies, transform lookup, logs and parameters. With a configured bag root and an indexed recording, it can list recordings, query evidence-backed metrics and read bag anomalies. Use the full path to `lens` if the MCP client starts outside the activated environment.
+Start the local KBeacon server first. The MCP server exposes read-only tools for the observed graph, diagnosis, topic statistics, endpoint policies, transform lookup, logs and parameters. With a configured bag root and an indexed recording, it can list recordings, query evidence-backed metrics and read bag anomalies. Use the full path to `lens` if the MCP client starts outside the activated environment.
 
 Start `lens server --workspace-root PATH` to use `lens_search_code_graph` and `lens_graph_diff`. Search accepts an exact resolved entity name, an optional entity kind and a limit. Graph diff uses the selected observation and includes the available source locations and match methods. `lens ask --bag PATH` runs local recording questions without starting a server. Use `--json` for the cited measurement and time bounds.
 
-Use `lens_kb_search` to find local guidance by rule ID or keywords. An optional `distro` limits matches, for example `{"query":"QOS-001 reliability","distro":"jazzy"}`. In **Findings**, choose **Explain** for the matching guide’s checks and source links. RosLens contacts no external documentation service during search.
+Use `lens_kb_search` to find local guidance by rule ID or keywords. An optional `distro` limits matches, for example `{"query":"QOS-001 reliability","distro":"jazzy"}`. In **Findings**, choose **Explain** for the matching guide’s checks and source links. KBeacon contacts no external documentation service during search.
 
 Use `lens_run_rule` with `{"rule_id":"QOS-001"}` to evaluate one snapshot rule on the selected source. It uses active rate settings, custom rules, recent logs and suppressions without changing acknowledgement or occurrence counts. Both new tools return pages of at most 8 KiB with evidence IDs. Pass `next_cursor` as `cursor` on the same query. Restart at page one if the selected graph changed and the cursor is invalid. An unknown rule returns `unknown_rule`. An empty result with no error means the selected evaluator produced no findings.
 
@@ -219,7 +227,7 @@ lens up --open \
 
 In **Copilot**, select **Investigate** to preview the plan, then **Start investigation**. The local path ranks relevant findings in the selected snapshot and reads up to 12 evidence pages. The results show each read, ranked causes and any gaps. Use **Stop investigation** or close the dialog to cancel. A disconnected dashboard stops unconfirmed requests and subsequent provider turns. A request already sent can still finish and incur charges.
 
-Answers remain local until you select **Use Anthropic with terminal review**. Each proposed request shows its exact body and a one-time approval code in the server terminal. The approval expires after 60 seconds. The dashboard shows the current session estimate, shared daily budget usage and the provider's reported cost for each answer. If the estimated run exceeds the remaining cap, RosLens returns its local answer before sending a request.
+Answers remain local until you select **Use Anthropic with terminal review**. Each proposed request shows its exact body and a one-time approval code in the server terminal. The approval expires after 60 seconds. The dashboard shows the current session estimate, shared daily budget usage and the provider's reported cost for each answer. If the estimated run exceeds the remaining cap, KBeacon returns its local answer before sending a request.
 
 ### Support archive
 

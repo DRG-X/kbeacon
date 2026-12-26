@@ -29,7 +29,30 @@ def test_release_requires_protected_tag_and_image_clearance():
     jobs = document["jobs"]
     assert document["on"]["push"]["tags"] == ["v*"]
     assert jobs["candidate"]["needs"] == "install"
-    assert jobs["testpypi"]["needs"] == "candidate"
+    assert jobs["testpypi"]["needs"] == ["candidate", "dependency-audit"]
+    assert jobs["dependency-audit"]["if"] == jobs["install"]["if"]
+    assert (
+        document["on"]["workflow_dispatch"]["inputs"]["retain_review_evidence"][
+            "default"
+        ]
+        == "false"
+    )
+    review = next(
+        step
+        for step in jobs["candidate"]["steps"]
+        if step.get("name") == "Retain private review evidence"
+    )
+    visibility = next(
+        step
+        for step in jobs["candidate"]["steps"]
+        if step.get("id") == "review-visibility"
+    )
+    assert "github.event_name == 'workflow_dispatch'" in visibility["if"]
+    assert "inputs.retain_review_evidence" in visibility["if"]
+    assert 'gh api "repos/$GITHUB_REPOSITORY" --jq' in visibility["run"]
+    assert '[[ "$visibility" != private ]]' in visibility["run"]
+    assert review["if"] == "steps.review-visibility.outputs.allowed == 'true'"
+    assert review["with"]["name"] == "review-${{ matrix.arch }}"
     assert jobs["publish"]["needs"] == "testpypi"
     assert jobs["testpypi"]["environment"] == "testpypi"
     assert jobs["publish"]["environment"] == "production"

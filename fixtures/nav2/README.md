@@ -57,7 +57,7 @@ AMCL timestamps `map` to `odom` from the lidar scan time plus its transform tole
 
 Measure a complete 60-second parameter refresh cycle within a 70-second
 window after the normal 60-second warmup. Use the following command on a
-Linux Docker host from the root of a clean checkout.
+Linux Docker host from the root of a clean checkout. The Nav2 acceptance workflow also runs this short configured measurement on manual dispatch from `main`.
 
 ```bash
 bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint \

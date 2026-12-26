@@ -1,6 +1,7 @@
 name: Native VS Code Copilot smoke
 
 on:
+  workflow_dispatch:
   push:
     branches: [ci/editor-native, ci/editor-remote, main]
 
@@ -14,6 +15,7 @@ concurrency:
 jobs:
   editor:
     if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       ((github.ref == 'refs/heads/ci/editor-native' &&
         contains(github.event.head_commit.message, '[roslens editor]')) ||
        (github.ref == 'refs/heads/main' &&
@@ -32,13 +34,19 @@ jobs:
           node-version: '24.22.3'
           package-manager-cache: false
       - name: Build the extension and its webview
+        env:
+          VSIX_PUBLISHER: ${{ vars.VSIX_PUBLISHER }}
         run: |
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch && -n "$VSIX_PUBLISHER" ]]; then
+            [[ "$VSIX_PUBLISHER" =~ ^[A-Za-z0-9][A-Za-z0-9-]*$ ]]
+            npm pkg set --prefix packages/lens-vscode "publisher=$VSIX_PUBLISHER"
+          fi
           npm ci --prefix packages/web --ignore-scripts --no-audit --no-fund
           npm ci --prefix packages/lens-vscode --ignore-scripts --no-audit --no-fund
           npm run build --prefix packages/lens-vscode
       - name: Launch the official VS Code extension development host
         env:
-          INSTALL_PRIVATE_VSIX: ${{ github.ref == 'refs/heads/ci/editor-remote' || contains(github.event.head_commit.message, '[roslens editor package]') || contains(github.event.head_commit.message, '[roslens generated editor]') }}
+          INSTALL_PRIVATE_VSIX: ${{ github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/ci/editor-remote' || contains(github.event.head_commit.message, '[roslens editor package]') || contains(github.event.head_commit.message, '[roslens generated editor]') }}
         run: |
           stage=$(mktemp -d -p "$RUNNER_TEMP")
           printf 'ROSLENS_EDITOR_STAGE=%s\n' "$stage" >> "$GITHUB_ENV"
@@ -72,6 +80,8 @@ jobs:
             printf '%s\n' '{"name":"roslens-test-host","publisher":"roslens-private","version":"0.0.0","engines":{"vscode":"^1.95.0"},"main":"./extension.js","activationEvents":[]}' > "$development/package.json"
             printf '%s\n' 'exports.activate = () => {};' > "$development/extension.js"
             export ROSLENS_TEST_INSTALLED_EXTENSION_ROOT="$stage/extensions"
+            ROSLENS_TEST_EXTENSION_ID=$(node -p 'const p = require("./packages/lens-vscode/package.json"); p.publisher + "." + p.name')
+            export ROSLENS_TEST_EXTENSION_ID
           fi
           timeout 120s xvfb-run -a /usr/share/code/code \
             --disable-telemetry --disable-gpu --skip-welcome --skip-release-notes \

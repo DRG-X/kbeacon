@@ -129,7 +129,7 @@ function row(
 
 function localCommand(command: string, ...args: unknown[]): vscode.Command {
   return {
-    title: "RosLens",
+    title: "KBeacon",
     command: `${section}.${command}`,
     arguments: args,
   };
@@ -167,7 +167,7 @@ export function activate(context: vscode.ExtensionContext): void {
   const status = vscode.window.createStatusBarItem(
     vscode.StatusBarAlignment.Left,
   );
-  const output = vscode.window.createOutputChannel("RosLens");
+  const output = vscode.window.createOutputChannel("KBeacon");
   const diagnostics = vscode.languages.createDiagnosticCollection("RosLens");
   const lensChanged = new vscode.EventEmitter<void>();
   const index = new Map<string, Promise<Indexed | undefined>>();
@@ -183,15 +183,15 @@ export function activate(context: vscode.ExtensionContext): void {
   let publishingVersion = 0;
 
   status.command = "roslens.showLiveGraph";
-  status.name = "RosLens connection";
+  status.name = "KBeacon connection";
   status.show();
   registerAuthoring(context.subscriptions, () =>
     config().get("lensExecutable", "lens"),
   );
 
   function repaint(): void {
-    status.text = `$(pulse) RosLens ${statusSummary}${doctorScore === undefined ? "" : ` · ${doctorScore}/100`}`;
-    status.tooltip = "Open the RosLens graph";
+    status.text = `$(pulse) KBeacon ${statusSummary}${doctorScore === undefined ? "" : ` · ${doctorScore}/100`}`;
+    status.tooltip = "Open the KBeacon graph";
     lensChanged.fire();
     for (const view of views) view.refresh();
   }
@@ -527,7 +527,7 @@ export function activate(context: vscode.ExtensionContext): void {
       await connect(true);
     } catch {
       void vscode.window.showErrorMessage(
-        "RosLens could not update the server credential.",
+        "KBeacon could not update the server credential.",
       );
     }
   }
@@ -571,7 +571,7 @@ export function activate(context: vscode.ExtensionContext): void {
       repaint();
     } catch {
       void vscode.window.showErrorMessage(
-        "RosLens could not run Doctor on the current observation.",
+        "KBeacon could not run Doctor on the current observation.",
       );
     }
   }
@@ -588,7 +588,7 @@ export function activate(context: vscode.ExtensionContext): void {
       await vscode.env.openExternal(external);
     } catch {
       void vscode.window.showErrorMessage(
-        "RosLens could not open the dashboard.",
+        "KBeacon could not open the dashboard.",
       );
     }
   }
@@ -908,7 +908,7 @@ export function activate(context: vscode.ExtensionContext): void {
           (item) => ({
             ...item,
             source,
-            tooltip: "Explain observed finding with RosLens",
+            tooltip: "Explain observed finding with KBeacon",
           }),
         );
       },

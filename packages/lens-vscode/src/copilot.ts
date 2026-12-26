@@ -63,7 +63,7 @@ export function registerCopilot(
       }
       const opened = vscode.window.createWebviewPanel(
         "roslens.copilot",
-        "RosLens Copilot",
+        "KBeacon Copilot",
         vscode.ViewColumn.Beside,
         { enableScripts: true, localResourceRoots: [assets] },
       );

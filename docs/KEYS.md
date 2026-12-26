@@ -4,8 +4,8 @@ Start with the local explanation. It needs no account or key. The free build che
 
 ## Optional OS storage
 
-1. Install Python’s optional `keyring` package in the same environment as RosLens, for example with `pipx inject roslens keyring` for a pipx installation. Linux requires an unlocked Secret Service session. macOS uses Keychain and Windows uses Credential Manager. Headless systems can use the provider environment variable instead.
-2. Run `ROSLENS_KEYRING=1 roslens server` on loopback. Use the local dashboard directly, without a forwarding proxy. Open Settings and select the provider. Saving replaces the corresponding entry in the RosLens service. Removal deletes that entry. The server provides no credential read API. Demo and remote modes disable writes.
+1. Install Python’s optional `keyring` package in the same environment as KBeacon, for example with `pipx inject roslens keyring` for a pipx installation. Linux requires an unlocked Secret Service session. macOS uses Keychain and Windows uses Credential Manager. Headless systems can use the provider environment variable instead.
+2. Run `ROSLENS_KEYRING=1 roslens server` on loopback. Use the local dashboard directly, without a forwarding proxy. Open Settings and select the provider. Saving replaces the corresponding entry in the KBeacon service. Removal deletes that entry. The server provides no credential read API. Demo and remote modes disable writes.
 3. Stop the setup server. Keep ROSLENS_KEYRING set for a reviewed provider session. The environment variables ANTHROPIC_API_KEY and OPENAI_API_KEY override the corresponding saved keys. Remove those variables separately if retiring a key. Never store them in a repository, provider config or shell command history.
 4. Configure an approved model, prices, terminal review, session cap and daily limit before using a provider. Saving a key neither tests it nor permits spending. Confirm the endpoint and model before approving any request. All compatible endpoints share one key slot. Use separate environments for different destinations.
 

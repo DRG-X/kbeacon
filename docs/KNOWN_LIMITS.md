@@ -18,4 +18,4 @@ The tests used standard GitHub-hosted Ubuntu 24.04 Linux runners with Docker, RO
 
 Measuring a topic requires receiving messages. Heavy message types start on demand. Leave unneeded subscriptions off and use header or field sampling only on the topics you are investigating. The governor can demote sampled topics to on-demand mode. [PERF-008](rules/PERF-008.md) explains the evidence lost when that happens. There is no qualified low-overhead preset. Further optimization and reference hardware testing remain open.
 
-RosLens is a development and diagnostics tool. It is not a safety-critical monitor and never actuates the robot.
+KBeacon is a development and diagnostics tool. It is not a safety-critical monitor and never actuates the robot.

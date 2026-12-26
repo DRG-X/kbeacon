@@ -129,7 +129,7 @@ export function SetupWizard({
             <p>
               {source === "live"
                 ? "Source your ROS 2 environment and use the same domain and middleware as the running nodes."
-                : "Start RosLens with the folder you want to inspect and replace the example path."}
+                : "Start KBeacon with the folder you want to inspect and replace the example path."}
             </p>
             <pre>
               <code>{commands[source]}</code>

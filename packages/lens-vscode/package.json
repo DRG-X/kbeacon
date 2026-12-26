@@ -1,6 +1,6 @@
 {
   "name": "roslens-vscode",
-  "displayName": "RosLens",
+  "displayName": "KBeacon",
   "description": "Read ROS 2 graph evidence and source anchors inside VS Code.",
   "version": "0.1.0",
   "license": "Apache-2.0",
@@ -29,7 +29,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "RosLens reads source files through the local tools in a trusted workspace."
+      "description": "KBeacon reads source files through the local tools in a trusted workspace."
     },
     "virtualWorkspaces": false
   },
@@ -46,62 +46,62 @@
     "commands": [
       {
         "command": "roslens.connect",
-        "title": "RosLens: Connect"
+        "title": "KBeacon: Connect"
       },
       {
         "command": "roslens.setToken",
-        "title": "RosLens: Set Server Token"
+        "title": "KBeacon: Set Server Token"
       },
       {
         "command": "roslens.clearToken",
-        "title": "RosLens: Clear Server Token"
+        "title": "KBeacon: Clear Server Token"
       },
       {
         "command": "roslens.runDoctor",
-        "title": "RosLens: Run Doctor"
+        "title": "KBeacon: Run Doctor"
       },
       {
         "command": "roslens.showLiveGraph",
-        "title": "RosLens: Show Live Graph"
+        "title": "KBeacon: Show Live Graph"
       },
       {
         "command": "roslens.openFinding",
-        "title": "RosLens: Open Finding"
+        "title": "KBeacon: Open Finding"
       },
       {
         "command": "roslens.explainSelection",
-        "title": "RosLens: Explain Selection"
+        "title": "KBeacon: Explain Selection"
       },
       {
         "command": "roslens.openCopilot",
-        "title": "RosLens: Open Copilot"
+        "title": "KBeacon: Open Copilot"
       },
       {
         "command": "roslens.newNode",
-        "title": "RosLens: New ROS 2 Node"
+        "title": "KBeacon: New ROS 2 Node"
       },
       {
         "command": "roslens.generateFromDescription",
-        "title": "RosLens: Generate from Description"
+        "title": "KBeacon: Generate from Description"
       },
       {
         "command": "roslens.startMigration",
-        "title": "RosLens: Start Migration"
+        "title": "KBeacon: Start Migration"
       },
       {
         "command": "roslens.refreshWorkspace",
-        "title": "RosLens: Refresh Workspace Evidence"
+        "title": "KBeacon: Refresh Workspace Evidence"
       },
       {
         "command": "roslens.topicReferences",
-        "title": "RosLens: Find Publishers and Subscribers"
+        "title": "KBeacon: Find Publishers and Subscribers"
       }
     ],
     "viewsContainers": {
       "activitybar": [
         {
           "id": "roslens",
-          "title": "RosLens",
+          "title": "KBeacon",
           "icon": "media/graph.svg"
         }
       ]
@@ -145,7 +145,7 @@
       ]
     },
     "configuration": {
-      "title": "RosLens",
+      "title": "KBeacon",
       "properties": {
         "roslens.serverUrl": {
           "type": "string",

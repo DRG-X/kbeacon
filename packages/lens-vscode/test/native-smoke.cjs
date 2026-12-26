@@ -5,9 +5,9 @@ const vscode = require("vscode");
 async function run() {
   assert.equal(vscode.workspace.isTrusted, true);
   const extension = vscode.extensions.getExtension(
-    "roslens-private.roslens-vscode",
+    process.env.ROSLENS_TEST_EXTENSION_ID ?? "roslens-private.roslens-vscode",
   );
-  assert.ok(extension, "The extension development host did not load RosLens");
+  assert.ok(extension, "The extension development host did not load KBeacon");
   const installedRoot = process.env.ROSLENS_TEST_INSTALLED_EXTENSION_ROOT;
   if (installedRoot) {
     assert.equal(path.dirname(extension.extensionPath), installedRoot);
@@ -24,7 +24,7 @@ async function run() {
       .filter(
         (tab) =>
           tab.input instanceof vscode.TabInputWebview &&
-          tab.label === "RosLens Copilot",
+          tab.label === "KBeacon Copilot",
       );
   for (let attempt = 0; attempt < 40 && panels().length === 0; attempt += 1)
     await new Promise((resolve) => setTimeout(resolve, 50));

@@ -1,6 +1,6 @@
 # Privacy and security
 
-The diagnostics server binds to loopback by default. RosLens uses local SQLite storage for graph snapshots, diagnostic state, and observed log records. Graph names, timestamps, parameters, and log messages can contain environment details. Review a capture before sharing it outside the machine.
+The diagnostics server binds to loopback by default. KBeacon uses local SQLite storage for graph snapshots, diagnostic state, and observed log records. Graph names, timestamps, parameters, and log messages can contain environment details. Review a capture before sharing it outside the machine.
 
 The agent uses DDS observations and the supported read-only ROS services. Resource measurements and parameters are included when the agent can establish the relevant source. Credential-like parameter names have their values redacted. Heavy message types begin in on-demand mode, and the agent limits received samples.
 
@@ -38,7 +38,7 @@ Runtime Explain can reuse a local index of up to 256 selections in `$XDG_STATE_H
 
 Use `lens support-bundle` for a redacted local archive of software versions and, if selected, aggregate observation and finding counts. Review an archive before manually sharing it. [Support archive](QUICKSTART.md#support-archive)
 
-A reviewed `get_tf_tree` request uses a temporary finding reference. RosLens
+A reviewed `get_tf_tree` request uses a temporary finding reference. KBeacon
 returns up to eight linked frames and ancestors, with per-result integer
 identifiers, parent links, rates, ages, static flags and conflict counts.
 This can disclose part of the robot's topology. Frame names, positions,
@@ -52,4 +52,4 @@ The demo uses bundled captures on loopback. It needs no provider credentials. Th
 
 ## Optional credentials and compatible endpoints
 
-When enabled, [local key entry](KEYS.md) sends the secret through the local browser connection to the server for storage in your OS keyring. Saving a key does not initiate an external request. Remove the stored value through Settings, or remove the matching RosLens entry in the OS credential manager. The experimental Chat Completions path can send approved request bodies to OpenAI, OpenRouter or a local process. The selected endpoint may log, retain or forward this information. Review its destination and retention policy before use. Keep audit files private.
+When enabled, [local key entry](KEYS.md) sends the secret through the local browser connection to the server for storage in your OS keyring. Saving a key does not initiate an external request. Remove the stored value through Settings, or remove the matching KBeacon entry in the OS credential manager. The experimental Chat Completions path can send approved request bodies to OpenAI, OpenRouter or a local process. The selected endpoint may log, retain or forward this information. Review its destination and retention policy before use. Keep audit files private.
