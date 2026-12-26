@@ -27,7 +27,7 @@ jobs:
           version: '0.13.9'
           python-version: '3.12'
           enable-cache: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.22.3'
           package-manager-cache: false
@@ -72,7 +72,7 @@ jobs:
           ROS_DISTRO: ${{ matrix.distro }}
           ROSLENS_SNAPSHOT_DIR: ${{ contains(github.event.head_commit.message, '[roslens runtime workspaces]') && format('{0}/roslens-captures', runner.temp) || '' }}
         run: make integration ROS_DISTRO="$ROS_DISTRO"
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         if: >-
           matrix.distro == 'jazzy' && github.ref == 'refs/heads/main' &&
           contains(github.event.head_commit.message, '[roslens installation]')
@@ -178,7 +178,7 @@ jobs:
           version: '0.13.9'
           python-version: '3.12'
           enable-cache: false
-      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '24.22.3'
           package-manager-cache: false
