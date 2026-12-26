@@ -1,4 +1,4 @@
-FROM ros:jazzy-ros-base@sha256:5147d3ae250ce754afd399f6bfec15b33dd4e473ca357e30432a3182031bfad6
+FROM ros:jazzy-ros-base@sha256:72ddfbf080e5aa3f12270626523dbfd8f38a2becb494ef19d40850196bf33adb
 
 RUN apt-get -o APT::Update::Error-Mode=any update \
  && apt-get install -y --no-install-recommends \
