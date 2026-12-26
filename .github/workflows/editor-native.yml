@@ -96,7 +96,7 @@ jobs:
           printf 'Remote-SSH exit %s, Dev Container exit %s\n' "$ssh_result" "$container_result"
           test "$ssh_result" -eq 0 && test "$container_result" -eq 0
 
-      - uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v7
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         if: contains(github.event.head_commit.message, '[roslens generated editor]')
         with:
           version: '0.13.9'
