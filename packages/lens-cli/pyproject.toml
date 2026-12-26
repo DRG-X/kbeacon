@@ -9,7 +9,7 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 description = "Read-only ROS 2 diagnostics command line"
 requires-python = ">=3.10"
-dependencies = ["lens-core", "lens-server", "websockets==16.1", "mcp==1.30.0"]
+dependencies = ["lens-core", "lens-server", "websockets==16.1.1", "mcp==1.30.0"]
 
 [project.optional-dependencies]
 bag = ["lens-bags"]
