@@ -87,6 +87,41 @@ def test_reproducible_package_associations_and_deduplication():
         assert index["image"] == sbom["metadata"]["component"]
 
 
+def test_platform_inventory_uses_its_actual_notice_totals():
+    capture, _, manifest = sample()
+    capture["packages"].append(
+        dict(
+            name="platform-library",
+            version="1",
+            architecture="arm64",
+            source="platform-library",
+            source_version="1",
+            copyright=base64.b64encode(b"ARM notice").decode(),
+        )
+    )
+    sbom = inventory(
+        [
+            *(f"{n}\t1\tall\tinstalled" for n in "abc"),
+            "platform-library\t1\tarm64\tinstalled",
+        ],
+        image="image",
+        revision="sha",
+    )
+    data = notices.bundle(capture, sbom, manifest, lambda url: b"license")
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        index = json.loads(archive.read("index.json"))
+        assert index["notice_coverage"] == {
+            "installed_packages": 4,
+            "conventional_copyright_files": 2,
+            "supplemented_packages": 2,
+        }
+        assert archive.read(index["packages"][-1]["notices"][0]) == b"ARM notice"
+
+    capture["packages"][-1]["copyright"] = None
+    with pytest.raises(ValueError, match="Unreviewed.*platform-library"):
+        notices.bundle(capture, sbom, manifest, lambda url: b"license")
+
+
 @pytest.mark.parametrize(
     "change",
     [

@@ -42,11 +42,20 @@ jobs:
           version: '0.13.9'
           enable-cache: false
       - name: Qualify the configured TurtleBot3 load
+        id: configured
         if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/launch/kbeacon-qualification'
         run: >-
           bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint
           --staged-bringup --amcl-transform-tolerance 0.09 --simulated-lidar-rate 20
           --check-resources --full-refresh --include-snapshot
+      - name: Profile the configured fixture after a qualification failure
+        if: failure() && steps.configured.conclusion == 'failure'
+        env:
+          ROSLENS_NAV2_USE_LOCAL_IMAGE: '1'
+        run: >-
+          bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint
+          --staged-bringup --amcl-transform-tolerance 0.09 --simulated-lidar-rate 20
+          --phase-profile
       - name: Measure the isolated Jazzy TurtleBot3 fixture
         if: contains(github.event.head_commit.message, '[roslens nav2]')
         run: bash docker/test-nav2.sh --check-resources --include-snapshot

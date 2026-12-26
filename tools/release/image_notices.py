@@ -119,21 +119,27 @@ def bundle(captured, sbom, manifest, read):
         image=image["name"],
         revision=image["version"],
     )
-    if expected != sbom or len(packages) != manifest["installed_packages"]:
-        raise ValueError("Captured packages differ from the image inventory")
+    if expected != sbom:
+        raise ValueError("Captured package identities differ from the image inventory")
 
     def key(p):
         return p["name"], p["version"], p["architecture"]
 
     missing = manifest["missing_copyright_file_packages"]
     exceptions = {key(p): p for p in missing}
-    absent = [key(p) for p in packages if p["copyright"] is None]
-    if (
-        len(missing) != len(absent)
-        or set(absent) != exceptions.keys()
-        or len(packages) - len(absent) != manifest["conventional_copyright_files"]
-    ):
-        raise ValueError("Image copyright gaps differ from reviewed evidence")
+    absent = {key(p) for p in packages if p["copyright"] is None}
+    if len(missing) != len(exceptions) or absent != exceptions.keys():
+        unreviewed = sorted(absent - exceptions.keys())
+        unmatched = sorted(exceptions.keys() - absent)
+        raise ValueError(
+            "Image copyright gaps differ from reviewed evidence. "
+            f"Unreviewed: {unreviewed}. Unmatched: {unmatched}."
+        )
+    coverage = {
+        "installed_packages": len(packages),
+        "conventional_copyright_files": len(packages) - len(absent),
+        "supplemented_packages": len(absent),
+    }
 
     urls = sources(missing)
     fetched = {}
@@ -186,6 +192,7 @@ def bundle(captured, sbom, manifest, read):
         packages=records,
         common=common,
         upstream=urls,
+        notice_coverage=coverage,
         corresponding_source_review="pending",
     )
     output = io.BytesIO()
@@ -233,8 +240,13 @@ def main():
     )
     with args.out.open("xb") as stream:
         stream.write(data)
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        coverage = json.loads(archive.read("index.json"))["notice_coverage"]
     print(
-        f"Verified {manifest['installed_packages']} packages, {manifest['conventional_copyright_files']} installed notices, {len(manifest['missing_copyright_file_packages'])} supplements, ZIP SHA256 {hashlib.sha256(data).hexdigest()}"
+        f"Verified {coverage['installed_packages']} packages, "
+        f"{coverage['conventional_copyright_files']} installed notices, "
+        f"{coverage['supplemented_packages']} supplements, "
+        f"ZIP SHA256 {hashlib.sha256(data).hexdigest()}"
     )
 
 

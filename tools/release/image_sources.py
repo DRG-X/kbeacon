@@ -261,7 +261,17 @@ def main():
     )
     data = args.notices.read_bytes()
     index = notice_index(data)
-    if len(index["packages"]) != evidence["installed_packages"]:
+    coverage = index.get("notice_coverage")
+    if coverage is None:
+        # Historical amd64 archives recorded only the fixed evidence totals.
+        expected_packages = evidence["installed_packages"]
+    else:
+        expected_packages = coverage["installed_packages"]
+        if expected_packages != (
+            coverage["conventional_copyright_files"] + coverage["supplemented_packages"]
+        ):
+            raise ValueError("Inconsistent image notice coverage")
+    if len(index["packages"]) != expected_packages:
         raise ValueError("Unexpected number of installed packages")
     report = plan(index, indexes(args.mirror / "indexes", args.keyrings, evidence))
     report["notices_sha256"] = sha(data)
