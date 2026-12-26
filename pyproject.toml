@@ -9,7 +9,7 @@ dependencies = ["lens-core", "lens-server", "roslens[tui]", "lens-bags", "lens-w
 [dependency-groups]
 dev = [
   "httpx==0.29.0",
-  "mypy==1.19.1",
+  "mypy==2.5.0",
   "pre-commit==4.5.1; python_version >= '3.11'",
   "pytest==9.0.3",
   "ruff==0.15.13",
