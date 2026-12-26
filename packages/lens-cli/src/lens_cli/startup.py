@@ -83,6 +83,9 @@ def observer() -> list[str] | None:
 def available(port: int) -> bool:
     try:
         with socket.socket() as sock:
+            if os.name == "posix":
+                # Use the same TCP bind behavior as asyncio's Unix HTTP server.
+                sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             sock.bind(("127.0.0.1", port))
             return True
     except OSError:

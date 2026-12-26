@@ -1,5 +1,6 @@
 import io
 import socket
+import sys
 
 import pytest
 from fastapi.testclient import TestClient
@@ -46,6 +47,28 @@ def test_setup_unavailable(monkeypatch, capsys):
     output = capsys.readouterr().out
     for item in ("ROS_DISTRO", "rclpy", "roslens demo --port", "Dashboard", "OS"):
         assert item in output
+
+
+@pytest.mark.skipif(sys.platform != "linux", reason="Linux TCP TIME_WAIT binding")
+def test_startup_accepts_a_recently_stopped_http_port() -> None:
+    with socket.socket() as listener:
+        listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        address = listener.getsockname()
+        assert not startup.available(address[1])
+        with socket.create_connection(address, timeout=2) as client:
+            connection, _ = listener.accept()
+            with connection:
+                connection.settimeout(2)
+                connection.shutdown(socket.SHUT_WR)
+                assert client.recv(1) == b""
+                client.shutdown(socket.SHUT_WR)
+                assert connection.recv(1) == b""
+
+    with socket.socket() as probe, pytest.raises(OSError):
+        probe.bind(address)
+    assert startup.available(address[1])
 
 
 def test_interpreter_selection(monkeypatch):

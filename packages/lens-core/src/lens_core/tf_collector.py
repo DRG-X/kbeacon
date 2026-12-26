@@ -49,14 +49,15 @@ class TransformReader:
         retained = True
         for item in message.transforms:
             name = item.child_frame_id
-            if (
-                not name
-                or len(name) > 256
-                or (name not in frames and len(frames) >= _MAX_FRAMES)
-            ):
+            if not name or len(name) > 256:
                 retained = False
                 continue
-            frame = frames.setdefault(name, _Frame())
+            frame = frames.get(name)
+            if frame is None:
+                if len(frames) >= _MAX_FRAMES:
+                    retained = False
+                    continue
+                frame = frames[name] = _Frame()
             stamp = item.header.stamp
             stamp_ns = stamp.sec * 1_000_000_000 + stamp.nanosec
             parent = item.header.frame_id[:256]
