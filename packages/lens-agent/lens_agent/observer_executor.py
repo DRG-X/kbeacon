@@ -15,48 +15,63 @@ class ObserverExecutor:
     def __init__(self, node: ObserverNode) -> None:
         self._node = node
         self._leases = ExitStack()
-        self._subscriptions = ()
+        self._handles = ()
+        self._workers = ()
+        self._clients = {}
         self._by_pointer = {}
         self._wait_set = None
         self._size = None
 
     def shutdown(self) -> None:
         self._wait_set = None
-        self._subscriptions = ()
+        self._handles = ()
+        self._workers = ()
+        self._clients = {}
         self._by_pointer.clear()
         self._leases.close()
 
-    def _refresh_subscriptions(self) -> None:
-        # Only the owner changes subscriptions. A failed clock or TF worker
-        # can also return its subscription to us between waits.
-        subscriptions = tuple(
-            sub
-            for sub in self._node.subscriptions
-            if sub.callback_group.can_execute(sub)
-        )
-        if subscriptions == self._subscriptions:
+    def refresh_subscriptions(self) -> None:
+        # Only the owner thread reconciles and demotes subscriptions. A
+        # worker relinquishing a pump is the only change between graph polls.
+        subscriptions = []
+        workers = []
+        for sub in self._node.subscriptions:
+            if sub.callback_group.can_execute(sub):
+                subscriptions.append(sub)
+            else:
+                workers.append(sub)
+        self._workers = tuple(workers)
+        handles = tuple(sub.handle for sub in subscriptions)
+        if handles == self._handles:
             return
         self._leases.close()
-        self._subscriptions = subscriptions
+        self._handles = handles
         self._by_pointer = {}
         for sub in subscriptions:
             self._leases.enter_context(sub.handle)
             self._by_pointer[sub.handle.pointer] = sub
 
-    def spin_once(self, *, timeout_sec: float) -> None:
-        context = self._node.context
-        if not context.ok():
-            raise ExternalShutdownException()
-        self._refresh_subscriptions()
-        clients = {
+    def refresh_clients(self) -> None:
+        # NodeReader submits and retires requests in pulse() on this thread.
+        self._clients = {
             client.handle.pointer: client
             for client in self._node.clients
             if client.callback_group.can_execute(client)
         }
-        if not self._subscriptions and not clients:
+
+    def spin_once(self, *, timeout_sec: float) -> None:
+        context = self._node.context
+        if not context.ok():
+            raise ExternalShutdownException()
+        for sub in self._workers:
+            if sub.callback_group.can_execute(sub):
+                self.refresh_subscriptions()
+                break
+        clients = self._clients
+        if not self._handles and not clients:
             sleep(timeout_sec)
             return
-        size = len(self._subscriptions), len(clients)
+        size = len(self._handles), len(clients)
         if self._wait_set is None or self._size != size:
             with context.handle:
                 self._wait_set = rclpy_implementation.WaitSet(
@@ -67,8 +82,8 @@ class ObserverExecutor:
         with ExitStack() as leases:
             wait_set.clear_entities()
             try:
-                for sub in self._subscriptions:
-                    wait_set.add_subscription(sub.handle)
+                for handle in self._handles:
+                    wait_set.add_subscription(handle)
                 for client in clients.values():
                     leases.enter_context(client.handle)
                     wait_set.add_client(client.handle)

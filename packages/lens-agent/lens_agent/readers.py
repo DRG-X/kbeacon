@@ -25,6 +25,7 @@ from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.parameter import Parameter, parameter_value_to_python
 
 from lens_agent.observer import ObserverNode
+from lens_agent.refresh import PERIOD, first_delay
 from lens_agent.sampling import limited_json
 
 if TYPE_CHECKING:
@@ -419,6 +420,16 @@ class NodeReader:
                 self._timeouts.pop(node, None)
             self._due[(node, "parameters")] = now + 2.0
 
+    def _store_parameters(
+        self, node: str, values: dict[str, NodeParameter], now: float
+    ) -> None:
+        delay = (
+            PERIOD if node in self._parameters else first_delay(node, self._schedule)
+        )
+        self._parameters[node] = values
+        self._timeouts.pop(node, None)
+        self._due[(node, "parameters")] = now + delay
+
     def _apply(
         self, node: str, operation: _Operation, call: _Call, result, now: float
     ) -> None:
@@ -431,18 +442,14 @@ class NodeReader:
             if names:
                 self._start(node, "get", now, names)
             else:
-                self._parameters[node] = {}
-                self._timeouts.pop(node, None)
-                self._due[(node, "parameters")] = now + 60.0
+                self._store_parameters(node, {}, now)
         elif operation == "get":
             values = {}
             for name, value in zip(call.names, result.values):
                 parameter = self._value(name, value)
                 if parameter is not None:
                     values[name] = parameter
-            self._parameters[node] = values
-            self._timeouts.pop(node, None)
-            self._due[(node, "parameters")] = now + 60.0
+            self._store_parameters(node, values, now)
         else:
             self._lifecycle[node] = result.current_state.label
             self._due[(node, "lifecycle")] = now + 1.0

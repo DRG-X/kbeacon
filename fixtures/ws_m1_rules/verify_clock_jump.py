@@ -10,7 +10,10 @@ from types import SimpleNamespace
 
 import rclpy
 from lens_agent.metrics import TopicMeasurements
+from lens_agent.observer import ObserverNode
+from lens_agent.observer_executor import ObserverExecutor
 from lens_agent.readers import ClockReader
+from lens_agent.sample_pump import PumpCallbacks
 from lens_agent.sampling import TopicSampler, TopicSelection, _SubscriptionState
 from lens_core.models import CLOCK_MESSAGE_TYPE
 from lens_server.store import SnapshotStore
@@ -90,16 +93,53 @@ def verify_clock_drain() -> None:
     assert stats.msg_count == 4
 
 
+def verify_worker_fallback(node: Node) -> None:
+    """A stopped pump must return its raw subscription before the next graph poll."""
+    observer = ObserverNode(node.context)
+    executor = ObserverExecutor(observer)
+    group = PumpCallbacks()
+    group.worker_active.set()
+    topic = "/observer_worker_control"
+    publisher = node.create_publisher(String, topic, 5)
+    received = []
+    try:
+        sub = observer.create_subscription(
+            String,
+            topic,
+            lambda raw: received.append(raw),
+            5,
+            callback_group=group,
+            raw=True,
+        )
+        executor.refresh_subscriptions()
+        assert sub.handle not in executor._handles
+        group.worker_active.clear()
+        deadline = time.monotonic() + 5
+        while not received and time.monotonic() < deadline:
+            publisher.publish(String(data="fallback"))
+            executor.spin_once(timeout_sec=0.04)
+        assert received and deserialize_message(received[0], String).data == "fallback"
+        observer.destroy_subscription(sub)
+        executor.refresh_subscriptions()
+        assert sub.handle not in executor._handles
+    finally:
+        executor.shutdown()
+        observer.destroy_node()
+        node.destroy_publisher(publisher)
+
+
 def verify_scan_priority() -> None:
     sampler = TopicSampler(SimpleNamespace(), {}, lambda topic: None)
     for topic, kind in (
         ("/front", "sensor_msgs/msg/LaserScan"),
         ("/imu", "sensor_msgs/msg/Imu"),
+        ("/idle", "std_msgs/msg/String"),
     ):
         sampler.active[topic] = _SubscriptionState(
             kind, TopicSelection("rate_only"), False, False, TopicMeasurements(0)
         )
-    sampler.demote({"/front": 500, "/imu": 100}, cpu_only=True)
+    sampler.demote({"/front": 500, "/imu": 100, "/idle": 0}, cpu_only=True)
+    sampler.demote({"/front": 500, "/idle": 0}, cpu_only=True)
     assert sampler.demoted == {"/imu"}
     sampler.demote({"/front": 500})
     assert sampler.demoted == {"/imu", "/front"}
@@ -111,6 +151,7 @@ def main() -> None:
     verify_clock_serialization()
     verify_clock_drain()
     node = Node("fault_clock")
+    verify_worker_fallback(node)
     publisher = node.create_publisher(Clock, "/clock", 10)
     shadow_context = Context()
     rclpy.init(context=shadow_context)

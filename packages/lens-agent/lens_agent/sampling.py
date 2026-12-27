@@ -449,18 +449,21 @@ class TopicSampler:
             rates[topic.name] = topic.windows[0].bw_bytes_s
         return rates
 
-    def demote(self, rates: dict[str, float], *, cpu_only: bool = False) -> None:
+    def demote(self, costs: dict[str, float], *, cpu_only: bool = False) -> None:
         candidates = [
             topic
-            for topic in rates
+            for topic in costs
             if topic not in self.listeners
             and topic in self.active
             and not (
                 cpu_only
-                and self.active[topic].message_type == "sensor_msgs/msg/LaserScan"
+                and (
+                    not costs[topic]
+                    or self.active[topic].message_type == "sensor_msgs/msg/LaserScan"
+                )
             )
         ]
         if candidates:
-            topic = max(candidates, key=rates.__getitem__)
+            topic = max(candidates, key=costs.__getitem__)
             self.demoted.add(topic)
             self._unsubscribe(topic)

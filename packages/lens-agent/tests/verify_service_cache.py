@@ -258,11 +258,56 @@ def discover_only_owned_services() -> None:
     reader.close()
 
 
+def spread_first_refresh() -> None:
+    observer = Observer()
+    reader = NodeReader(cast(ObserverNode, observer))
+    nodes = []
+    for name in ("alpha", "beta", "gamma"):
+        node = lifecycle_node(name)
+        node.services = [
+            Service(
+                name=f"/{name}/list_parameters",
+                types=["rcl_interfaces/srv/ListParameters"],
+            ),
+            Service(
+                name=f"/{name}/get_parameters",
+                types=["rcl_interfaces/srv/GetParameters"],
+            ),
+        ]
+        nodes.append(node)
+    graph = snapshot(*nodes)
+    reader.update(graph)
+    reader.pulse(0.0)
+    reader.pulse(0.04)
+    empty = ListParameters.Response()
+    for node in nodes:
+        observer.live[f"{node.fqn}/list_parameters"].answer(empty)
+    reader.pulse(0.08)
+    # Reordering the graph cannot move existing deadlines.
+    reader.update(snapshot(*reversed(nodes)))
+    for now, node in zip((40.08, 50.08, 60.08), nodes):
+        assert isclose(reader.next_poll(now - 1), now)
+        reader.pulse(now)
+        reader.pulse(now + 0.04)
+        observer.live[f"{node.fqn}/list_parameters"].answer(empty)
+        reader.pulse(now + 0.08)
+    assert isclose(reader.next_poll(61), 100.16)
+    reader.refresh("/gamma")
+    assert reader.next_poll(62) == 0.0
+    reader.update(snapshot())
+    reader.update(graph)
+    assert reader.next_poll(63) == 0.0
+    reader.close()
+    assert not observer.live
+    print("Immediate reads, spread first refresh and 60-second repeats passed.")
+
+
 if __name__ == "__main__":
     lifecycle_cache()
     parameter_cache_and_timeout()
     capacity_and_shutdown()
     discover_only_owned_services()
+    spread_first_refresh()
     print(
         "Service cache reuse, refresh, timeout, eviction, and shutdown checks passed."
     )

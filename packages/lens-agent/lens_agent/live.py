@@ -207,6 +207,7 @@ class LiveObserver:
                     (endpoint for node in graph.nodes for endpoint in node.endpoints),
                     now,
                 )
+                self._executor.refresh_subscriptions()
                 poll = now + 1
                 if now >= output:
                     self._processes.update(graph, now)
@@ -250,7 +251,19 @@ class LiveObserver:
                         or bandwidth > self._budget.max_bandwidth_bytes_s
                     )
                     if overloaded or over_cpu_budget >= 3:
-                        self._topics.demote(rates, cpu_only=not overloaded)
+                        # CPU cost tracks callback volume. A silent subscription
+                        # has no arrivals to shed, even when CPU remains high.
+                        costs = (
+                            rates
+                            if overloaded
+                            else {
+                                topic.name: topic.windows[0].msg_count
+                                for topic in graph.topics
+                                if topic.windows
+                            }
+                        )
+                        self._topics.demote(costs, cpu_only=not overloaded)
+                        self._executor.refresh_subscriptions()
                         over_cpu_budget = 0
                     graph.monitoring = MonitoringState(
                         cpu_percent=cpu,
@@ -263,6 +276,7 @@ class LiveObserver:
             now = time.monotonic()
             if now >= next_service_poll or self._reader.response_ready():
                 self._reader.pulse(now)
+                self._executor.refresh_clients()
                 next_service_poll = self._reader.next_poll(now)
             try:
                 self._executor.spin_once(
