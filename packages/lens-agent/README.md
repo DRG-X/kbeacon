@@ -46,7 +46,9 @@ snapshots carry the requested sampling mode or refreshed parameters.
   values redacted. PID and resource values depend on a unique same-user local
   process candidate.
 - The observer reports its resource and ingress measurements. It can demote
-  nonessential sampled topics when a budget is exceeded. It can sample up to
+  nonessential sampled topics when a budget is exceeded. CPU pressure alone
+  preserves LaserScan monitoring. Memory or bandwidth overload can still
+  demote a scan. It can sample up to
   128 topics concurrently, prioritized by collector and explicit selection.
 - Linux host metrics use the available procfs view for CPU, memory, swap, load
   and per-interface byte counters. Interface counters are cumulative and scoped

@@ -26,11 +26,12 @@ from lens_core.models import (
     Snapshot,
 )
 from rclpy.context import Context
-from rclpy.executors import ExternalShutdownException, SingleThreadedExecutor
+from rclpy.executors import ExternalShutdownException
 
 from lens_agent.diagnostics import DiagnosticsCollector
 from lens_agent.host import HostReader
 from lens_agent.observer import ObserverNode
+from lens_agent.observer_executor import ObserverExecutor
 from lens_agent.processes import ProcessReader
 from lens_agent.readers import ClockReader, NodeReader, RosoutReader
 from lens_agent.sampling import TopicSampler, TopicSelection, validate_fields
@@ -121,9 +122,8 @@ class LiveObserver:
             setup.callback(context.try_shutdown)
             self._node = ObserverNode(context)
             setup.callback(self._node.destroy_node)
-            self._executor = SingleThreadedExecutor(context=context)
+            self._executor = ObserverExecutor(self._node)
             setup.callback(self._executor.shutdown)
-            self._executor.add_node(self._node)
             self._reader = NodeReader(self._node)
             setup.callback(self._reader.close)
             self._clock = ClockReader()
@@ -245,12 +245,12 @@ class LiveObserver:
                         if (cpu or 0) > self._budget.max_cpu_percent
                         else 0
                     )
-                    if (
-                        over_cpu_budget >= 3
-                        or (rss or 0) > self._budget.max_memory_bytes
+                    overloaded = (
+                        (rss or 0) > self._budget.max_memory_bytes
                         or bandwidth > self._budget.max_bandwidth_bytes_s
-                    ):
-                        self._topics.demote(rates)
+                    )
+                    if overloaded or over_cpu_budget >= 3:
+                        self._topics.demote(rates, cpu_only=not overloaded)
                         over_cpu_budget = 0
                     graph.monitoring = MonitoringState(
                         cpu_percent=cpu,

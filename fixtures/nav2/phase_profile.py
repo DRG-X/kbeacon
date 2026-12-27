@@ -120,8 +120,8 @@ def main() -> None:
         "graph_endpoints", snapshot._collect_endpoints
     )
     snapshot._collect_nodes = profile.track("graph_nodes", snapshot._collect_nodes)
-    live.SingleThreadedExecutor.spin_once = profile.track(
-        "executor", live.SingleThreadedExecutor.spin_once
+    live.ObserverExecutor.spin_once = profile.track(
+        "executor", live.ObserverExecutor.spin_once
     )
     live.NodeReader.pulse = profile.track("service_poll", live.NodeReader.pulse)
     live.HostReader.read = profile.track("host_resources", live.HostReader.read)

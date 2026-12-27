@@ -90,8 +90,24 @@ def verify_clock_drain() -> None:
     assert stats.msg_count == 4
 
 
+def verify_scan_priority() -> None:
+    sampler = TopicSampler(SimpleNamespace(), {}, lambda topic: None)
+    for topic, kind in (
+        ("/front", "sensor_msgs/msg/LaserScan"),
+        ("/imu", "sensor_msgs/msg/Imu"),
+    ):
+        sampler.active[topic] = _SubscriptionState(
+            kind, TopicSelection("rate_only"), False, False, TopicMeasurements(0)
+        )
+    sampler.demote({"/front": 500, "/imu": 100}, cpu_only=True)
+    assert sampler.demoted == {"/imu"}
+    sampler.demote({"/front": 500})
+    assert sampler.demoted == {"/imu", "/front"}
+
+
 def main() -> None:
     rclpy.init()
+    verify_scan_priority()
     verify_clock_serialization()
     verify_clock_drain()
     node = Node("fault_clock")
