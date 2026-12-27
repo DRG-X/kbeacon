@@ -82,6 +82,13 @@ For a paired diagnostic on compatible revisions, use
 `python3 docker/compare-nav2-observers.py BASELINE_SHA --configured --full-refresh`.
 A complete comparison can still contain failing observations.
 
+Run a separate diagnostic with `--phase-profile --full-refresh` in place of
+`--check-resources --full-refresh`. It captures the first lidar demotion and
+five highest observed CPU intervals from the start of warmup through the
+complete refresh cycle, including phase timings, garbage collection and CPU
+on other observer threads. Phase timings can overlap. Use the uninstrumented
+run for acceptance measurements.
+
 ## External 24-hour soak
 
 Use an always-on x86-64 or ARM64 Linux host with a local Docker Engine, Bash, Git and `uv`. The simulation container has an 8 GiB memory limit and can use up to four CPU cores. Allow disk space for the multi-gigabyte Nav2 image and Docker's writable layers. The build needs registry, ROS APT and locked Python wheel access. The simulation itself uses `--network none` and loopback-only DDS. Run in a persistent terminal so a disconnected SSH session leaves the process running.

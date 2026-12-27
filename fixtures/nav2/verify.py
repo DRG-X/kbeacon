@@ -188,6 +188,8 @@ def measure(
         if raw is None:
             raise RuntimeError("The ROS observer exited unexpectedly")
         snapshot = Snapshot.model_validate_json(raw)
+        if phase_profile and last_snapshot is None:
+            observer.send_signal(signal.SIGUSR1)
         last_snapshot = snapshot
         readiness = _readiness(snapshot)
         ready = (
@@ -227,8 +229,6 @@ def measure(
                 raise RuntimeError(
                     "Velocity route failed during observation: " + " | ".join(problems)
                 )
-        if phase_profile and not sample_count:
-            observer.send_signal(signal.SIGUSR1)
         findings = evaluate_snapshot(snapshot, log_signatures=signatures)
         max_errors = max(
             max_errors, sum(item.severity in {"critical", "error"} for item in findings)
@@ -349,12 +349,12 @@ def main() -> int:
     mode.add_argument(
         "--phase-profile",
         action="store_true",
-        help="attribute steady-state observer CPU",
+        help="attribute observer CPU beginning with warmup",
     )
     mode.add_argument(
         "--soak", action="store_true", help="run the 24 hour resource check"
     )
-    mode.add_argument(
+    parser.add_argument(
         "--full-refresh",
         action="store_true",
         help="observe 70 seconds after warmup to include a full parameter refresh cycle",
@@ -403,12 +403,14 @@ def main() -> int:
         help="set the Gazebo TurtleBot3 lidar scan rate in Hz for a navigation smoke run",
     )
     args = parser.parse_args()
+    if args.full_refresh and (args.soak or args.profile):
+        parser.error("Use --full-refresh for the short gate or its phase profile")
     duration = MEASURE_SECONDS
     if args.soak:
         duration = SOAK_SECONDS
     elif args.full_refresh:
         duration = FULL_REFRESH_SECONDS
-        args.check_resources = True
+        args.check_resources |= not args.phase_profile
     navigation_smoke = (
         args.navigation_smoke
         or args.velocity_mux

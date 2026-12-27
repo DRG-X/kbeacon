@@ -17,7 +17,8 @@ jobs:
     if: >-
       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
       (github.event_name == 'push' && github.ref == 'refs/heads/launch/kbeacon-qualification' &&
-       contains(github.event.head_commit.message, '[kbeacon qualify]')) ||
+       (contains(github.event.head_commit.message, '[kbeacon qualify]') ||
+        contains(github.event.head_commit.message, '[kbeacon nav2 profile]'))) ||
       (contains(github.event.head_commit.message, '[roslens nav2]') ||
        ((github.ref == 'refs/heads/main' || github.ref == 'refs/heads/ci/nav2-acceptance') &&
         contains(github.event.head_commit.message, '[roslens nav2 payload]')) ||
@@ -55,7 +56,7 @@ jobs:
         run: >-
           bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint
           --staged-bringup --amcl-transform-tolerance 0.09 --simulated-lidar-rate 20
-          --phase-profile
+          --phase-profile --full-refresh
       - name: Measure the isolated Jazzy TurtleBot3 fixture
         if: contains(github.event.head_commit.message, '[roslens nav2]')
         run: bash docker/test-nav2.sh --check-resources --include-snapshot
