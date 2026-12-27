@@ -154,6 +154,7 @@ def measure(
     include_snapshot: bool = False,
     velocity_mux: bool = False,
     require_resources: bool = False,
+    report_events: bool = False,
 ) -> dict:
     assert observer.stdout is not None
     output = observer.stdout
@@ -202,6 +203,25 @@ def measure(
                 or (ready_at is not None and readiness["scan_demoted"])
             )
         )
+        if report_events:
+            monitoring = snapshot.monitoring
+            elapsed = now - ready_at - WARMUP_SECONDS if ready_at is not None else -1
+            event = {
+                "timestamp": snapshot.ts.isoformat(),
+                "observer_pid": observer.pid,
+                "ready": ready,
+                "phase": "measurement" if elapsed >= 0 else "warmup",
+                "elapsed_seconds": round(now - started, 3),
+                "cpu_percent": monitoring.cpu_percent if monitoring else None,
+                "rss_bytes": monitoring.memory_bytes if monitoring else None,
+                "bandwidth_bytes_s": monitoring.bandwidth_bytes_s
+                if monitoring
+                else None,
+                "demoted_topics": monitoring.demoted_topics if monitoring else [],
+                "hz": _stream_rates(snapshot),
+            }
+            if not ready or elapsed < 0:
+                print("KBEACON_SAMPLE " + json.dumps(event), flush=True)
         if not ready:
             ready_at = None
             if now - started >= READY_LIMIT and not sample_count:
@@ -230,6 +250,16 @@ def measure(
                     "Velocity route failed during observation: " + " | ".join(problems)
                 )
         findings = evaluate_snapshot(snapshot, log_signatures=signatures)
+        if report_events:
+            event["findings"] = [
+                {
+                    "rule": item.rule_id,
+                    "severity": item.severity,
+                    "entities": item.entities,
+                }
+                for item in findings
+            ]
+            print("KBEACON_SAMPLE " + json.dumps(event), flush=True)
         max_errors = max(
             max_errors, sum(item.severity in {"critical", "error"} for item in findings)
         )
@@ -361,6 +391,11 @@ def main() -> int:
     )
     parser.add_argument(
         "--check-resources", action="store_true", help="also check observer CPU and RSS"
+    )
+    parser.add_argument(
+        "--report-events",
+        action="store_true",
+        help="stream observation records to the soak runner",
     )
     parser.add_argument(
         "--include-snapshot",
@@ -549,6 +584,7 @@ def main() -> int:
                     include_snapshot=args.include_snapshot,
                     velocity_mux=args.velocity_mux,
                     require_resources=args.check_resources,
+                    report_events=args.report_events,
                 )
                 if mission is not None and mission.poll() is not None:
                     raise RuntimeError(
@@ -587,7 +623,10 @@ def main() -> int:
                     print("Observer did not produce a phase profile", file=sys.stderr)
                     return 1
                 result["phase_profile"] = reports[0]
-            print(json.dumps(result, indent=2))
+            if args.report_events:
+                print("KBEACON_RESULT " + json.dumps(result), flush=True)
+            else:
+                print(json.dumps(result, indent=2))
             if args.phase_profile:
                 return 0
             if args.profile:

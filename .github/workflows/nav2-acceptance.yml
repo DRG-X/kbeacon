@@ -45,10 +45,16 @@ jobs:
       - name: Qualify the configured TurtleBot3 load
         id: configured
         if: github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/launch/kbeacon-qualification'
-        run: >-
-          bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint
-          --staged-bringup --amcl-transform-tolerance 0.09 --simulated-lidar-rate 20
-          --check-resources --full-refresh --include-snapshot
+        run: |
+          evidence=$(mktemp -d -p "$RUNNER_TEMP")
+          status=0
+          python3 docker/nav2-soak.py --short --output "$evidence" || status=$?
+          cat "$evidence"/*/REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          cat "$evidence"/*/report.json
+          for snapshot in "$evidence"/*/last-snapshot.json; do
+            if [[ -f "$snapshot" ]]; then cat "$snapshot"; fi
+          done
+          exit "$status"
       - name: Profile the configured fixture after a qualification failure
         if: failure() && steps.configured.conclusion == 'failure'
         env:

@@ -95,31 +95,29 @@ Use an always-on x86-64 or ARM64 Linux host with a local Docker Engine, Bash, Gi
 
 Every measured observation must include active `/clock` traffic. A silent clock stops the run even when its publisher and the scan route remain visible in the ROS graph. The final JSON records mean and minimum observed clock rates. Each five-minute heartbeat includes the current observed clock rate.
 
-From the root of a clean checkout at the revision being verified, run the following in Bash. Use the same revision for the short CPU qualification and the soak. The runner builds from the digest-pinned Jazzy base and provisions Python wheels using the repository lock. The evidence directory is outside the checkout.
+### Start a run
+
+From the root of a clean KBeacon checkout, run the following with Python 3.10 or later. Keep the host awake, connected to power, and running Docker throughout the trial. The default invocation builds the pinned simulation image, navigates a goal, warms up for 60 seconds and then measures for 86,400 seconds. Build, startup and shutdown add time. Resource failures are recorded throughout the run. A lost observer or failed simulation ends the run early.
 
 ```bash
-set -eu
-test -z "$(git status --porcelain)"
-evidence=$(mktemp -d "${ROSLENS_SOAK_EVIDENCE_DIR:-$HOME}/roslens-nav2-soak.XXXXXX")
-printf 'Evidence directory %s\n' "$evidence"
-{
-  git rev-parse HEAD
-  date -u +%FT%TZ
-  uname -srvmo
-  docker info --format 'Docker {{.ServerVersion}} on {{.Architecture}} with {{.NCPU}} CPUs and {{.MemTotal}} bytes of RAM'
-  uv --version
-} > "$evidence/environment.txt"
-
-set +e
-bash docker/test-nav2.sh --autonomous-fixture --velocity-mux --payload-footprint \
-  --staged-bringup --amcl-transform-tolerance 0.09 --simulated-lidar-rate 20 \
-  --check-resources --soak --include-snapshot 2>&1 | tee "$evidence/soak.log"
-status=("${PIPESTATUS[@]}")
-set -e
-printf '%s\n' "${status[0]}" > "$evidence/fixture-exit.txt"
-test "${status[1]}" -eq 0
-docker image inspect --format '{{.Id}}' roslens-nav2-jazzy:test > "$evidence/image-id.txt"
-test "${status[0]}" -eq 0
+python3 docker/nav2-soak.py
 ```
 
-The log reports readiness, a successful navigation goal and one observer PID in its five-minute heartbeats. Preserve the complete log, exit status, image ID and revision. The final JSON must report at least 86,400 measured seconds after warm-up, with equal `samples`, `observer_cpu_samples` and `observer_rss_samples`. The acceptance limits are peak observer CPU below 5% of one core, peak RSS at most 150,000,000 bytes, RSS growth at most 5% over the median of the first 60 measured samples, zero errors and at most three warnings. A terminal disconnect, reboot or observer restart that interrupts the run requires a fresh measurement from warm-up. Keep evidence for completed failing runs as well.
+For a preflight on the same hardware, use `python3 docker/nav2-soak.py --short`. This measures 70 seconds after warmup. Both modes run the same configured mission, including the 20 Hz lidar. For a long run over SSH, use a persistent tmux session.
+
+```bash
+tmux new-session -d -s kbeacon-soak 'python3 docker/nav2-soak.py'
+```
+
+The runner prints a new evidence directory under `~/kbeacon-soaks`. Set `--output /path/outside/checkout` to change the parent. Each run creates its own directory. Check `REPORT.md` and its UTC update time while the test runs. A running report that stops updating after the first measurements needs investigation. Keep the checkout on the same revision. After a host reboot or interruption start a fresh run.
+
+### Read the evidence
+
+- `REPORT.md` presents the outcome, measured peaks and timestamps, minimum stream rates, per-topic demotions, finding counts and gate thresholds. The summary refreshes roughly every minute during measurement and on exit.
+- `report.json` records the command, revision, Docker host, image ID, observer PID, progress, mission details and final measurements.
+- `observations.jsonl` records each emitted sample during warmup and measurement, including CPU, RSS, bandwidth, clock, TF and scan rates, demotions and measured findings. Each row is flushed immediately.
+- `run.log` contains timestamped build, readiness, mission, heartbeat and failure output. A complete run also saves `last-snapshot.json` with the final simulated graph.
+
+The exit code is zero only for a complete passing trial. A failed trial finished measuring but missed a gate. Interrupted and incomplete trials preserve the observations available so far. Preserve the whole directory for diagnosis. An abrupt power loss may leave a running status in the most recent checkpoint.
+
+Acceptance requires a complete 24-hour trial with all required streams active, zero demoted topics, peak CPU below 5% of one core, peak RSS at most 150,000,000 bytes, RSS growth at most 5% above the median of the first 60 measured observations, zero errors and at most three warnings. The short trial reports memory growth for information. A short pass alone cannot qualify the soak.

@@ -104,7 +104,7 @@ def test_soak_records_continuous_observations(
             verify.measure(observer, verify.SOAK_SECONDS)
         return
 
-    report = verify.measure(observer, verify.SOAK_SECONDS)
+    report = verify.measure(observer, verify.SOAK_SECONDS, report_events=True)
     assert report["active_streams"] is True
     assert report["stream_min_hz"] == {"/clock": 330, "/scan": 10, "/tf": 50}
     assert report["elapsed_seconds"] == 3
@@ -112,9 +112,19 @@ def test_soak_records_continuous_observations(
     assert report["observer_cpu_samples"] == report["observer_rss_samples"] == 4
     assert report["observer_rss_peak_growth_percent"] == 0
     assert report["clock_min_hz"] == report["clock_mean_hz"] == 330
+    lines = capsys.readouterr().out.splitlines()
+    events = [
+        json.loads(line.removeprefix("KBEACON_SAMPLE "))
+        for line in lines
+        if line.startswith("KBEACON_SAMPLE ")
+    ]
+    assert [row["phase"] for row in events] == ["warmup"] + ["measurement"] * 4
+    assert all(row["hz"] == report["stream_min_hz"] for row in events)
+    assert all(row["observer_pid"] == 123 and row["ready"] for row in events)
+    assert all("findings" in row for row in events[1:])
     heartbeat = next(
         line.removeprefix("Nav2 soak ")
-        for line in capsys.readouterr().out.splitlines()
+        for line in lines
         if line.startswith("Nav2 soak ")
     )
     assert json.loads(heartbeat) == {

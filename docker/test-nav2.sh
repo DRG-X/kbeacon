@@ -7,6 +7,7 @@ if [[ "${ROSLENS_NAV2_USE_LOCAL_IMAGE:-0}" != 1 ]]; then
   docker build -f "$root/docker/nav2.Dockerfile" -t "$image" "$root/docker"
 fi
 image_id=$(docker image inspect --format '{{.Id}}' "$image")
+printf 'Nav2 image %s\n' "$image_id"
 case "$(docker info --format '{{.Architecture}}')" in
   x86_64|amd64) arch=x86_64 ;;
   aarch64|arm64) arch=aarch64 ;;
@@ -23,7 +24,11 @@ uv pip install --require-hashes --only-binary :all: --python-version 3.12 \
   --python-platform "$arch-manylinux_2_28" --target "$stage/python" -r "$stage/core.txt"
 cpus=$(docker info --format '{{.NCPU}}')
 if ((cpus > 4)); then cpus=4; fi
-docker run --rm --pull never --network none --cpus "$cpus" --memory 8g --shm-size=512m \
+run_options=()
+if [[ -n ${KBEACON_NAV2_CIDFILE:-} ]]; then
+  run_options+=(--cidfile "$KBEACON_NAV2_CIDFILE")
+fi
+docker run --rm "${run_options[@]}" --pull never --network none --cpus "$cpus" --memory 8g --shm-size=512m \
   --mount "type=bind,source=$root,target=/repo,readonly" \
   --mount "type=bind,source=$stage/python,target=/python,readonly" "$image_id" bash -ec '
     source /opt/ros/jazzy/setup.bash
