@@ -288,6 +288,30 @@ jobs:
                 "$archive"
             )
           done
+      - name: Stage and sign the public asset index
+        run: |
+          set -o pipefail
+          staged=$(mktemp -d -p "$RUNNER_TEMP")
+          for arch in amd64 arm64; do
+            dir="release/candidate-$arch"
+            archive="kbeacon-${GITHUB_REF_NAME#v}-linux-$arch.tar.gz"
+            cp -- "$dir/$archive"{,.sigstore.json} "$staged/"
+            cp -- "$dir/image-notices.zip" "$staged/image-notices-linux-$arch.zip"
+            for inventory in dashboard python ubuntu; do
+              cp -- "$dir/$inventory.cdx.json" "$staged/$inventory-linux-$arch.cdx.json"
+            done
+          done
+          cd release/candidate-amd64
+          cp -- wheels/*.whl roslens.vsix roslens-action.zip lens_agent.tar.gz \
+            REVISION RELEASE.md runtime.txt "$staged/"
+          cd "$staged"
+          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          sha256sum --check SHA256SUMS
+          cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
+          cosign verify-blob --bundle SHA256SUMS.sigstore.json \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
+          printf 'PUBLIC_ASSET_DIRECTORY=%s\n' "$staged" >> "$GITHUB_ENV"
       - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086
         with:
           packages-dir: release/candidate-amd64/wheels/
@@ -326,24 +350,11 @@ jobs:
             vsce publish --packagePath release/candidate-amd64/roslens.vsix
           npm_config_ignore_scripts=true npm exec --yes --package=ovsx@0.10.7 -- \
             ovsx publish release/candidate-amd64/roslens.vsix
-      - name: Sign the public asset index and publish on the existing tag
+      - name: Publish signed assets on the existing tag
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -o pipefail
-          staged=$(mktemp -d -p "$RUNNER_TEMP")
-          for arch in amd64 arm64; do
-            cp -- "release/candidate-$arch"/kbeacon-*-linux-"$arch".tar.gz{,.sigstore.json} "$staged/"
-          done
-          cd release/candidate-amd64
-          cp -- wheels/*.whl *.cdx.json roslens.vsix roslens-action.zip lens_agent.tar.gz \
-            image-notices.zip REVISION RELEASE.md runtime.txt "$staged/"
-          cd "$staged"
-          find . -maxdepth 1 -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          cd "$PUBLIC_ASSET_DIRECTORY"
           sha256sum --check SHA256SUMS
-          cosign sign-blob --yes --bundle SHA256SUMS.sigstore.json SHA256SUMS
-          cosign verify-blob --bundle SHA256SUMS.sigstore.json \
-            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
-            --certificate-oidc-issuer https://token.actions.githubusercontent.com SHA256SUMS
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --prerelease --notes-file RELEASE.md ./*

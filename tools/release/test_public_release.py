@@ -12,6 +12,7 @@ SCRIPT = Path(__file__).with_name("verify-public-release.sh")
 REPO = "example/kbeacon"
 TAG = "v0.1.0"
 ARCHIVES = ("kbeacon-0.1.0-linux-amd64.tar.gz", "kbeacon-0.1.0-linux-arm64.tar.gz")
+ARM_NOTICE = "image-notices-linux-arm64.zip"
 
 
 @pytest.fixture
@@ -23,6 +24,10 @@ def mirror(tmp_path):
     for name in ARCHIVES:
         (assets / name).write_text(f"synthetic {name}\n")
         (assets / f"{name}.sigstore.json").write_text(f"signature for {name}")
+    for arch in ("amd64", "arm64"):
+        (assets / f"image-notices-linux-{arch}.zip").write_text(f"notices for {arch}")
+        for kind in ("dashboard", "python", "ubuntu"):
+            (assets / f"{kind}-linux-{arch}.cdx.json").write_text("synthetic inventory")
     manifest = "".join(
         f"{hashlib.sha256(path.read_bytes()).hexdigest()}  ./{path.name}\n"
         for path in sorted(assets.iterdir())
@@ -87,7 +92,8 @@ def test_verifies_both_platforms(tmp_path, mirror):
 
 
 @pytest.mark.parametrize(
-    "failure", ["wrong-index-signature", "changed-archive", "missing-entry"]
+    "failure",
+    ["wrong-index-signature", "changed-archive", "missing-notices", "missing-entry"],
 )
 def test_removes_incomplete_download(tmp_path, mirror, failure):
     assets, environment = mirror
@@ -95,6 +101,8 @@ def test_removes_incomplete_download(tmp_path, mirror, failure):
         (assets / "SHA256SUMS.sigstore.json").write_text("unverified")
     elif failure == "changed-archive":
         (assets / ARCHIVES[1]).write_text("changed")
+    elif failure == "missing-notices":
+        (assets / ARM_NOTICE).unlink()
     else:
         manifest = assets / "SHA256SUMS"
         manifest.write_text(

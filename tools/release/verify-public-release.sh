@@ -39,7 +39,8 @@ download SHA256SUMS.sigstore.json
 verify SHA256SUMS
 for arch in amd64 arm64; do
   archive="kbeacon-${tag#v}-linux-$arch.tar.gz"
-  for asset in "$archive" "$archive.sigstore.json"; do
+  for asset in "$archive" "$archive.sigstore.json" "image-notices-linux-$arch.zip" \
+    {dashboard,python,ubuntu}-linux-"$arch".cdx.json; do
     # Authenticate just the files downloaded by this preflight.
     entry=$(awk -v path="./$asset" '$2 == path { print }' SHA256SUMS)
     if [[ ! $entry =~ ^[0-9a-f]{64}[[:blank:]]{2}\./[^[:space:]]+$ ]]; then
@@ -52,5 +53,5 @@ for arch in amd64 arm64; do
   verify "$archive"
 done
 popd >/dev/null
-printf 'Verified the release manifest and both signed Linux archives in %s\n' "$output"
+printf 'Verified the release manifest, Linux archives, notices and inventories in %s\n' "$output"
 output=

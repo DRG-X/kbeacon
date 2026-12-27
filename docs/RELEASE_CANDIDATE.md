@@ -46,7 +46,7 @@ The testpypi environment uses Trusted Publishing for the seven wheels. Its job r
 
 ## Verify the public release before promoting the website
 
-After an authorized release, download the public index and both signed Linux archives. Use the actual GitHub owner and repository instead of the example. The preflight verifies the workflow’s tag-bound signing identity, the signed asset index and both archives. It leaves the verified files in a new directory.
+After an authorized release, download the signed public index and both signed Linux archives. Use the actual GitHub owner and repository instead of the example. The preflight verifies the workflow’s tag-bound signing identity, the signed asset index, both archives and both platforms’ image notices and inventories. It leaves the verified files in a new directory.
 
 ```sh
 tools/release/verify-public-release.sh OWNER/REPO v0.1.0 ./verified-kbeacon

@@ -8,6 +8,8 @@ import json
 import re
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.request
 import zipfile
 from pathlib import Path
@@ -214,8 +216,19 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 def download(url):
-    with urllib.request.build_opener(NoRedirect).open(url, timeout=30) as response:
-        return response.read(LIMIT + 1)
+    opener = urllib.request.build_opener(NoRedirect)
+    for attempt in range(3):
+        try:
+            with opener.open(url, timeout=30) as response:
+                return response.read(LIMIT + 1)
+        except urllib.error.HTTPError as error:
+            if attempt == 2 or error.code not in {429, 500, 502, 503, 504}:
+                raise
+            error.close()
+        except TimeoutError:
+            if attempt == 2:
+                raise
+        time.sleep(2**attempt)
 
 
 def main():

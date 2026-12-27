@@ -4,6 +4,7 @@ import io
 import json
 import zipfile
 from pathlib import Path
+from urllib.error import HTTPError
 
 import image_notices as notices
 import pytest
@@ -182,3 +183,31 @@ def test_release_manifest_pins_all_upstream_requests():
     for package in packages:
         for member in package.get("notice_members", []):
             assert member["sha256"] in sources
+
+
+@pytest.mark.parametrize("status, attempts", [(503, 3), (302, 1), (404, 1)])
+def test_download_retries_only_transient_http_failures(monkeypatch, status, attempts):
+    url = "https://raw.githubusercontent.com/colcon/colcon-bash/example/LICENSE"
+    requests = []
+    delays = []
+
+    class Opener:
+        def open(self, address, timeout):
+            requests.append((address, timeout))
+            if status == 503 and len(requests) == 3:
+                return io.BytesIO(b"license")
+            raise HTTPError(address, status, "synthetic response", None, None)
+
+    monkeypatch.setattr(
+        notices.urllib.request, "build_opener", lambda handler: Opener()
+    )
+    monkeypatch.setattr(notices.time, "sleep", delays.append)
+    if status == 503:
+        assert notices.download(url) == b"license"
+        assert delays == [1, 2]
+    else:
+        with pytest.raises(HTTPError) as error:
+            notices.download(url)
+        assert error.value.code == status
+        assert not delays
+    assert requests == [(url, 30)] * attempts
