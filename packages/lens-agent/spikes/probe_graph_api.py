@@ -1,6 +1,7 @@
 """Run against a real ROS graph inside the disposable integration container."""
 
 import os
+import time
 
 import rclpy
 from lens_agent.observer import ObserverNode
@@ -27,7 +28,13 @@ def main() -> None:
             subscription = observer.create_subscription(
                 TFMessage, "/tf", lambda message: None, qos_profile_sensor_data
             )
-            [endpoint] = observer.get_subscriptions_info_by_topic("/tf")
+            # In Cyclone DDS the local subscription can take another graph update.
+            deadline = time.monotonic() + 2
+            while not (endpoints := observer.get_subscriptions_info_by_topic("/tf")):
+                if time.monotonic() >= deadline:
+                    raise RuntimeError("The observer's /tf subscription did not appear")
+                time.sleep(0.02)
+            [endpoint] = endpoints
             assert endpoint.node_name == "_lens_agent"
             assert endpoint.node_namespace == "/"
             assert endpoint.topic_type == "tf2_msgs/msg/TFMessage"
